@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Trash2, X } from 'lucide-react';
 
-interface Persona { id: string; nombre: string; documento: string | null; telefono: string; activo: boolean }
+interface Persona { id: string; nombre: string; documento: string | null; telefono: string; activo: boolean; creadoPor?: string }
 const L = 'mb-1 block font-body text-caption text-steel-400';
 
 /** Nómina de personas de una empresa tercerizada: la empresa tilda de esta lista quiénes están presentes cada día. */
@@ -65,7 +65,7 @@ export function PersonalTercerizado({ empresa, onClose, onChanged }: { empresa: 
         {filas === null ? <p className="text-steel-400">Cargando…</p> : filas.length === 0 ? <p className="py-4 text-center text-body-sm text-steel-400">Todavía no hay personas cargadas.</p> : (
           <ul className="divide-y divide-steel-700/60">{filas.map(p => (
             <li key={p.id} className="flex items-center gap-2 py-2">
-              <div className={`min-w-0 flex-1 ${p.activo ? '' : 'opacity-50'}`}><p className="truncate text-body-sm text-arctic">{p.nombre}</p><p className="text-caption text-steel-500">{p.documento ? `CI ${p.documento}` : 'Sin CI'}{!p.activo && ' · inactiva'}</p></div>
+              <div className={`min-w-0 flex-1 ${p.activo ? '' : 'opacity-50'}`}><p className="truncate text-body-sm text-arctic">{p.nombre}</p><p className="text-caption text-steel-500">{p.documento ? `CI ${p.documento}` : 'Sin CI'}{!p.activo && ' · inactiva'}{p.creadoPor && ` · cargada por ${p.creadoPor}`}</p></div>
               <button onClick={() => alternar(p)} className="min-h-[44px] px-2 font-body text-caption text-steel-300 hover:text-arctic">{p.activo ? 'Desactivar' : 'Activar'}</button>
               <button onClick={() => quitar(p)} aria-label={`Quitar a ${p.nombre}`} className="flex h-11 w-11 items-center justify-center text-steel-500 hover:text-danger-bright"><Trash2 className="h-4 w-4" /></button>
             </li>))}</ul>)}

@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { MarcacionHeader } from '@/components/marcacion/header';
+import { GestionPersonal } from '@/components/marcacion/gestion-personal';
 import { api, comprimirImagen, hora, obtenerPosicion } from '@/lib/marcacion/client';
 import { EPP_ITEMS, ESTADO_LABEL, formatDist } from '@/lib/marcacion/shared';
 import type { EppMap, EstadoResponse, JornadaDTO, PersonaTercDTO } from '@/lib/marcacion/shared';
@@ -18,6 +19,7 @@ export function JornadaTercerizada({ data, recargar }: { data: EstadoResponse; r
   const [foto, setFoto] = useState<string | null>(null);
   const [decl, setDecl] = useState<EppMap>({});
   const [editando, setEditando] = useState(false);
+  const [gestion, setGestion] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const epp = j?.epp ?? null;
@@ -26,6 +28,8 @@ export function JornadaTercerizada({ data, recargar }: { data: EstadoResponse; r
   // Al abrir la edición del día, se parte de los presentes ya declarados
   useEffect(() => { if (editando) setSel(new Set((j?.asistentes ?? []).map(a => a.id))); }, [editando, j?.asistentes]);
 
+  // Al cargar una persona nueva se actualiza la nómina y queda tildada como presente
+  const cambioPersonal = async (nuevoId?: string) => { await recargar(); if (nuevoId) setSel(s => new Set(s).add(nuevoId)); };
   const alternar = (id: string) => setSel(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const todos = () => setSel(s => (s.size === personal.length ? new Set() : new Set(personal.map(p => p.id))));
 
@@ -84,8 +88,9 @@ export function JornadaTercerizada({ data, recargar }: { data: EstadoResponse; r
       </div>
       <div className="mc-row" style={{ marginTop: 8 }}><b>Personas presentes hoy</b><button type="button" className="mc-pick" style={{ minHeight: 44 }} onClick={todos} disabled={personal.length === 0}>{sel.size === personal.length && personal.length > 0 ? 'Quitar todas' : 'Marcar todas'}</button></div>
       {personal.length === 0
-        ? <div className="mc-err">Tu empresa todavía no tiene personas cargadas. Pedile al administrador que las agregue en Usuarios.</div>
+        ? <div className="mc-card"><h4>Todavía no cargaste personas</h4><span className="mc-mut">Agregá a quienes trabajan a tu cargo para poder marcarlas.</span></div>
         : lista(personal, true)}
+      <button type="button" className="mc-pick" style={{ width: '100%', minHeight: 48, marginTop: 4 }} onClick={() => setGestion(true)}>+ Agregar o administrar mi personal</button>
     </>);
     boton = <button className="mc-btn" disabled={busy || !sitioId || sel.size === 0} onClick={llegada}>{sel.size === 0 ? 'Elegí quiénes están presentes' : `Marcar llegada · ${sel.size} persona${sel.size === 1 ? '' : 's'}`}</button>;
   } else if (estado === 'EN_LUGAR') {
@@ -120,6 +125,7 @@ export function JornadaTercerizada({ data, recargar }: { data: EstadoResponse; r
       {editando ? (<>
         <p className="mc-mut">Si se sumó o se fue alguien, corregí el listado.</p>
         {lista(personal, true)}
+        <button type="button" className="mc-pick" style={{ width: '100%', minHeight: 48 }} onClick={() => setGestion(true)}>+ Agregar persona nueva</button>
         <div className="mc-two"><button className="mc-btn" disabled={busy || sel.size === 0} onClick={guardarPresentes}>Guardar</button><button className="mc-pick" onClick={() => setEditando(false)}>Cancelar</button></div>
       </>) : lista(j?.asistentes ?? [], false)}
     </>);
@@ -154,6 +160,7 @@ export function JornadaTercerizada({ data, recargar }: { data: EstadoResponse; r
         </>)}
       </div>
       <div className="mc-act">{boton}</div>
+      {gestion && <GestionPersonal onClose={() => setGestion(false)} onCambio={cambioPersonal} />}
     </div>
   );
 }

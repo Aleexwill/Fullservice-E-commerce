@@ -1078,6 +1078,7 @@ model PersonalTercerizado {
   documento String?  // CI
   telefono  String   @default("")
   activo    Boolean  @default(true)
+  creadoPor String   @default("") // quién la cargó: la administración o la propia empresa
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

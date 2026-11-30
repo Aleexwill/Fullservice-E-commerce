@@ -26,6 +26,6 @@ export async function POST(request: NextRequest) {
   if (!emp?.esTercerizado) return NextResponse.json({ error: 'El usuario no está marcado como tercerizado' }, { status: 400 });
   const doc = p.data.documento?.trim() || null;
   if (doc && await prisma.personalTercerizado.findFirst({ where: { userId: p.data.userId, documento: doc } })) return NextResponse.json({ error: 'Ya hay una persona con ese documento en esta empresa' }, { status: 409 });
-  const r = await prisma.personalTercerizado.create({ data: { userId: p.data.userId, nombre: p.data.nombre, documento: doc, telefono: p.data.telefono ?? '' } });
+  const r = await prisma.personalTercerizado.create({ data: { userId: p.data.userId, nombre: p.data.nombre, documento: doc, telefono: p.data.telefono ?? '', creadoPor: a.displayName ?? a.username } });
   return NextResponse.json(r, { status: 201 });
 }
