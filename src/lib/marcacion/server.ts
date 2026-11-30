@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import type { SessionPayload } from '@/lib/auth';
 import { can, ROLE_PERMISSIONS } from '@/lib/roles';
 import type { Role } from '@/lib/roles';
-import type { JornadaDTO, SitioDTO, EppDTO, EppMap, MarcaDTO, TipoMarca } from './shared';
+import type { JornadaDTO, SitioDTO, EppDTO, EppMap, MarcaDTO, PersonaTercDTO, TipoMarca } from './shared';
 
 /** 'strict' rechaza marcas fuera del radio; 'warn' las guarda marcadas como fuera de rango. */
 export const GEOFENCE_MODE: 'strict' | 'warn' = process.env.MARCACION_GEOFENCE === 'warn' ? 'warn' : 'strict';
@@ -41,14 +41,42 @@ export function toEpp(e: { id: string; fotoUrl: string; declarado: unknown; esta
   return { id: e.id, fotoUrl: e.fotoUrl, declarado: (e.declarado ?? {}) as EppMap, estado: e.estado as EppDTO['estado'], motivo: e.motivo, revisorName: e.revisorName, createdAt: e.createdAt.toISOString() };
 }
 
+/** Normaliza el JSON de asistentes guardado en la jornada. */
+export function toAsistentes(v: unknown): PersonaTercDTO[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((x): x is PersonaTercDTO => !!x && typeof (x as PersonaTercDTO).id === 'string' && typeof (x as PersonaTercDTO).nombre === 'string')
+    .map(x => ({ id: x.id, nombre: x.nombre, documento: x.documento ?? null }));
+}
+
+/** ¿El usuario es una empresa tercerizada? (la bandera vive en User; el admin de .env no tiene fila). */
+export async function esTercerizadoUser(userKey: string): Promise<boolean> {
+  const u = await prisma.user.findUnique({ where: { id: userKey }, select: { esTercerizado: true } }).catch(() => null);
+  return !!u?.esTercerizado;
+}
+
+/** Valida que los ids pertenezcan a la nómina activa de la empresa y devuelve el listado (sin repetidos). */
+export async function validarAsistentes(userKey: string, ids: unknown): Promise<PersonaTercDTO[] | string> {
+  if (!Array.isArray(ids) || ids.length === 0) return 'Elegí al menos una persona presente';
+  const unicos = [...new Set(ids.filter((x): x is string => typeof x === 'string'))].slice(0, 200);
+  const filas = await prisma.personalTercerizado.findMany({ where: { userId: userKey, activo: true, id: { in: unicos } }, orderBy: { nombre: 'asc' } });
+  if (filas.length !== unicos.length) return 'Hay personas que no pertenecen a tu nómina';
+  return filas.map(f => ({ id: f.id, nombre: f.nombre, documento: f.documento }));
+}
+
+export async function nominaActiva(userKey: string): Promise<PersonaTercDTO[]> {
+  const filas = await prisma.personalTercerizado.findMany({ where: { userId: userKey, activo: true }, orderBy: { nombre: 'asc' } });
+  return filas.map(f => ({ id: f.id, nombre: f.nombre, documento: f.documento }));
+}
+
 export function toJornada(j: {
   id: string; fecha: string; estado: string; enAlmuerzo: boolean; sitioId: string | null; sitioNombre: string; otRef: string;
+  esTercerizado?: boolean; asistentes?: unknown;
   marcas: { id: string; tipo: string; metodo: string; distanciaM: number | null; fueraDeRango: boolean; sitioNombre: string; createdAt: Date }[];
   epps: { id: string; fotoUrl: string; declarado: unknown; estado: string; motivo: string; revisorName: string; createdAt: Date }[];
 }): JornadaDTO {
   const marcas: MarcaDTO[] = j.marcas.map(m => ({ id: m.id, tipo: m.tipo as TipoMarca, metodo: m.metodo, distanciaM: m.distanciaM, fueraDeRango: m.fueraDeRango, sitioNombre: m.sitioNombre, createdAt: m.createdAt.toISOString() }));
   const last = j.epps[0];
-  return { id: j.id, fecha: j.fecha, estado: j.estado as JornadaDTO['estado'], enAlmuerzo: j.enAlmuerzo, sitioId: j.sitioId, sitioNombre: j.sitioNombre, otRef: j.otRef, marcas, epp: last ? toEpp(last) : null };
+  return { id: j.id, fecha: j.fecha, estado: j.estado as JornadaDTO['estado'], enAlmuerzo: j.enAlmuerzo, sitioId: j.sitioId, sitioNombre: j.sitioNombre, otRef: j.otRef, marcas, epp: last ? toEpp(last) : null, esTercerizado: !!j.esTercerizado, asistentes: toAsistentes(j.asistentes) };
 }
 
 export const JORNADA_INCLUDE = {

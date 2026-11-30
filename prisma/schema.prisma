@@ -381,6 +381,7 @@ model User {
   role               String   @default("vendedor") // admin | vendedor | tecnico
   isActive           Boolean  @default(true)
   mustChangePassword Boolean  @default(false)
+  esTercerizado      Boolean  @default(false) // empresa tercerizada: marca llegada con foto grupal y listado de personas
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -562,6 +563,8 @@ model Jornada {
   sitioNombre String   @default("")
   otRef       String   @default("")
   enAlmuerzo  Boolean  @default(false)
+  esTercerizado Boolean @default(false)
+  asistentes  Json     @default("[]") // tercerizados: [{id, nombre, documento}] presentes ese día
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   marcas      Marca[]
@@ -1062,4 +1065,22 @@ model Traslado {
   @@index([estado, createdAt])
   @@index([origenId])
   @@index([destinoId])
+}
+
+// ------------------------------------------------------------
+// Personal de empresas tercerizadas (nómina que declara cada empresa)
+// ------------------------------------------------------------
+
+model PersonalTercerizado {
+  id        String   @id @default(cuid())
+  userId    String   // User (esTercerizado) de la empresa a la que pertenece
+  nombre    String
+  documento String?  // CI
+  telefono  String   @default("")
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, documento])
+  @@index([userId, activo])
 }

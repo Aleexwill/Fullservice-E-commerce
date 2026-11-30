@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { UserPlus, Trash2, ToggleLeft, ToggleRight, Shield, X, Eye, EyeOff, AlertTriangle, KeyRound, RefreshCw } from 'lucide-react';
+import { UserPlus, Trash2, ToggleLeft, ToggleRight, Shield, X, Eye, EyeOff, AlertTriangle, KeyRound, RefreshCw, HardHat, Users } from 'lucide-react';
+import { PersonalTercerizado } from '@/components/admin/personal-tercerizado';
 import { ROLE_LABELS } from '@/lib/roles';
 import type { Role } from '@/lib/roles';
 
@@ -12,6 +13,8 @@ interface User {
   name: string;
   role: string;
   isActive: boolean;
+  esTercerizado?: boolean;
+  personalCount?: number;
   mustChangePassword: boolean;
   createdAt: string;
 }
@@ -28,6 +31,8 @@ export default function UsuariosPage() {
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [resetUser, setResetUser] = useState<User | null>(null);
+  const [personalDe, setPersonalDe] = useState<User | null>(null);
+  const [esTerc, setEsTerc] = useState(false);
   const [resetPass, setResetPass] = useState('');
   const [showResetPass, setShowResetPass] = useState(false);
   const [resetSaving, setResetSaving] = useState(false);
@@ -115,7 +120,7 @@ export default function UsuariosPage() {
       const res = await fetch('/api/usuarios', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name, role, password: tempPass }),
+        body: JSON.stringify({ email, name, role, password: tempPass, esTercerizado: esTerc }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -130,6 +135,15 @@ export default function UsuariosPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function toggleTerc(user: User) {
+    const nuevo = !user.esTercerizado;
+    if (!confirm(nuevo ? `¿Marcar a ${user.name} como empresa tercerizada? Pasará a marcar la llegada con foto grupal y listado de personas, y dejará de medirse por horario.` : `¿Quitar la marca de tercerizado a ${user.name}?`)) return;
+    const res = await fetch(`/api/usuarios/${user.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ esTercerizado: nuevo }) });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); alert(d.error || 'No se pudo cambiar'); return; }
+    load();
+    if (nuevo) setPersonalDe({ ...user, esTercerizado: true });
   }
 
   async function toggleActive(user: User) {
@@ -222,6 +236,12 @@ export default function UsuariosPage() {
                     )
                   }
                 </select>
+              </div>
+              <div>
+                <label className="flex min-h-[44px] cursor-pointer items-start gap-2 font-body text-body-sm text-steel-100">
+                  <input type="checkbox" checked={esTerc} onChange={e => { setEsTerc(e.target.checked); if (e.target.checked && availableRoles.some(r => r.name === 'tercerizado')) setRole('tercerizado'); }} className="mt-1 h-5 w-5" />
+                  <span>Es una empresa tercerizada<span className="block text-caption text-steel-500">Solo marca la llegada al lugar con una foto del grupo y el listado de sus personas. Se recomienda el rol “Tercerizado” (sin accesos al panel).</span></span>
+                </label>
               </div>
               <div>
                 <label className="mb-1 block font-body text-caption text-steel-400">Contraseña temporal</label>
@@ -363,6 +383,9 @@ export default function UsuariosPage() {
                         <p className="font-body text-body-sm font-medium text-arctic">{user.name}</p>
                         <p className="font-body text-caption text-steel-500">{user.email}</p>
                       </div>
+                      {user.esTercerizado && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-orange-muted px-2 py-0.5 font-body text-[0.65rem] font-semibold text-orange-bright"><HardHat className="h-3 w-3" aria-hidden="true" />Tercerizado</span>
+                      )}
                       {user.mustChangePassword && (
                         <span title="Debe cambiar contraseña al ingresar">
                           <AlertTriangle className="h-3.5 w-3.5 text-yellow-bright" />
@@ -372,7 +395,7 @@ export default function UsuariosPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex rounded-full px-2 py-0.5 font-body text-[0.65rem] font-semibold ${ROLE_BADGE[user.role] ?? 'bg-steel-900 text-steel-300'}`}>
-                      {ROLE_LABELS[user.role as Role] ?? user.role}
+                      {ROLE_LABELS[user.role as Role] ?? availableRoles.find(r => r.name === user.role)?.label ?? user.role}
                     </span>
                   </td>
                   <td className="px-4 py-3">
@@ -382,6 +405,24 @@ export default function UsuariosPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
+                      {user.esTercerizado && (
+                        <button
+                          onClick={() => setPersonalDe(user)}
+                          aria-label={`Personal de ${user.name}`}
+                          title="Personal de la empresa"
+                          className="flex items-center gap-1 rounded p-1.5 text-orange-bright hover:bg-steel-900"
+                        >
+                          <Users className="h-4 w-4" /><span className="font-body text-caption">{user.personalCount ?? 0}</span>
+                        </button>
+                      )}
+                      <button
+                        onClick={() => toggleTerc(user)}
+                        aria-label={user.esTercerizado ? 'Quitar la marca de tercerizado' : 'Marcar como tercerizado'}
+                        title={user.esTercerizado ? 'Quitar la marca de tercerizado' : 'Marcar como tercerizado'}
+                        className={`rounded p-1.5 hover:bg-steel-900 ${user.esTercerizado ? 'text-orange-bright' : 'text-steel-500 hover:text-arctic'}`}
+                      >
+                        <HardHat className="h-4 w-4" />
+                      </button>
                       <button
                         onClick={() => openReset(user)}
                         aria-label="Restablecer contraseña"
@@ -412,6 +453,8 @@ export default function UsuariosPage() {
           </table>
         )}
       </div>
+
+      {personalDe && <PersonalTercerizado empresa={personalDe} onClose={() => setPersonalDe(null)} onChanged={load} />}
 
       {/* Permissions legend */}
       <div className="mt-4 flex items-center gap-2 text-caption text-steel-500">

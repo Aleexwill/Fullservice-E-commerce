@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getParametros } from '@/lib/marcacion/config-server';
-import { hoy, userKeyOf, userNameOf, getOficina, toSitio, toJornada, JORNADA_INCLUDE, puedeAprobar, puedeAdministrar, puedeVerReportes } from '@/lib/marcacion/server';
+import { hoy, esTercerizadoUser, nominaActiva, userKeyOf, userNameOf, getOficina, toSitio, toJornada, JORNADA_INCLUDE, puedeAprobar, puedeAdministrar, puedeVerReportes } from '@/lib/marcacion/server';
 import type { EstadoResponse } from '@/lib/marcacion/shared';
 
 export async function GET() {
@@ -18,6 +18,7 @@ export async function GET() {
       prisma.rostroPlantilla.findUnique({ where: { userKey: userKeyOf(session) }, select: { id: true } }),
       getParametros(),
     ]);
+    const terc = await esTercerizadoUser(userKeyOf(session));
     const destino = j?.sitioId ? await prisma.sitio.findUnique({ where: { id: j.sitioId } }) : null;
     const body: EstadoResponse = {
       jornada: j ? toJornada(j) : null,
@@ -25,6 +26,7 @@ export async function GET() {
       destino: destino ? toSitio(destino) : null,
       sitios: sitios.map(toSitio),
       user: { name: userNameOf(session), aprueba: puedeAprobar(session.role), administra: puedeAdministrar(session.role), reportes: puedeVerReportes(session.role), rostroEnrolado: !!plantilla, rostroObligatorio: params.rostroObligatorio },
+      tercerizado: terc ? { personal: await nominaActiva(userKeyOf(session)) } : null,
     };
     return NextResponse.json(body);
   } catch (e) {

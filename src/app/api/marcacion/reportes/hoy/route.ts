@@ -23,7 +23,7 @@ export async function GET() {
       prisma.ausencia.findMany({ where: { estado: 'APROBADA', desde: { lte: fecha }, hasta: { gte: fecha } } }),
     ]);
     const jBy = new Map(jornadas.map(j => [j.userKey, j]));
-    const filas = usuarios.filter(u => u.marca || jBy.has(u.userKey)).map(u => {
+    const filas = usuarios.filter(u => !u.tercerizado && (u.marca || jBy.has(u.userKey))).map(u => {
       const j = jBy.get(u.userKey);
       const au = ausencias.find(x => x.userKey === u.userKey);
       const h = (u.dias ?? params.dias)[String(diaSemana(fecha))];

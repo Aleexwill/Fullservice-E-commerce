@@ -21,7 +21,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
   const parsed = await parseBody(request, UpdateUserSchema);
   if (parsed.error) return parsed.error;
-  const { name, role, isActive, password } = parsed.data;
+  const { name, role, isActive, password, esTercerizado } = parsed.data;
 
   const passwordHash = password ? await bcrypt.hash(password, 12) : undefined;
 
@@ -31,9 +31,10 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       ...(name && { name }),
       ...(role && { role }),
       ...(isActive !== undefined && { isActive }),
+      ...(esTercerizado !== undefined && { esTercerizado }),
       ...(passwordHash && { passwordHash, mustChangePassword: true }),
     },
-    select: { id: true, email: true, name: true, role: true, isActive: true, mustChangePassword: true, createdAt: true },
+    select: { id: true, email: true, name: true, role: true, isActive: true, esTercerizado: true, mustChangePassword: true, createdAt: true },
   });
 
   return NextResponse.json({ user });

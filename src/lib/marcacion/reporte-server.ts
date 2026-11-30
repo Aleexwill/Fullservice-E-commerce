@@ -26,7 +26,7 @@ export async function generarReporte(o: { desde: string; hasta: string; userKey?
   const params = await getParametros();
   const [usuarios, jornadas, feriados, ausencias] = await Promise.all([
     getUsuariosMarca(params),
-    prisma.jornada.findMany({ where: { fecha: { gte: desde, lte: hasta }, ...(filtro ? { userKey: filtro } : {}) }, include: { marcas: { orderBy: { createdAt: 'asc' } } } }),
+    prisma.jornada.findMany({ where: { fecha: { gte: desde, lte: hasta }, esTercerizado: false, ...(filtro ? { userKey: filtro } : {}) }, include: { marcas: { orderBy: { createdAt: 'asc' } } } }),
     prisma.feriado.findMany({ where: { fecha: { gte: desde, lte: hasta } } }),
     prisma.ausencia.findMany({ where: { estado: 'APROBADA', desde: { lte: hasta }, hasta: { gte: desde }, ...(filtro ? { userKey: filtro } : {}) } }),
   ]);

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { rateLimit } from '@/lib/rate-limit';
-import { hoy, userKeyOf, userNameOf, getOficina, GEOFENCE_MODE, MAX_PRECISION_M, JORNADA_INCLUDE, toJornada } from '@/lib/marcacion/server';
+import { hoy, userKeyOf, userNameOf, getOficina, esTercerizadoUser, validarAsistentes, GEOFENCE_MODE, MAX_PRECISION_M, JORNADA_INCLUDE, toJornada } from '@/lib/marcacion/server';
 import { verificarRostro, validarVector } from '@/lib/marcacion/face';
 import { getParametros } from '@/lib/marcacion/config-server';
 import { haversineM, TIPOS_MARCA, TIPOS_CON_ROSTRO, formatDist } from '@/lib/marcacion/shared';
@@ -61,7 +61,37 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, jornada: toJornada(saved) });
     }
 
-    const regla = FLUJO[tipo];
+    // Empresas tercerizadas: sin oficina ni rostro. Marcan la llegada al lugar (con las personas presentes y una foto grupal que
+    // aprueba el encargado) y la salida del lugar.
+    const terc = await esTercerizadoUser(userKey);
+    if (terc) {
+      if (tipo !== 'LLEGADA_LUGAR' && tipo !== 'SALIDA_LUGAR') return NextResponse.json({ error: 'Esta marca no corresponde a una empresa tercerizada' }, { status: 400 });
+      if (tipo === 'LLEGADA_LUGAR') {
+        if (await prisma.jornada.findUnique({ where: { userKey_fecha: { userKey, fecha } }, select: { id: true } })) return NextResponse.json({ error: 'Ya marcaste la llegada de hoy' }, { status: 409 });
+        if (typeof body.sitioId !== 'string') return NextResponse.json({ error: 'Elegí el lugar de trabajo' }, { status: 400 });
+        const destino = await prisma.sitio.findFirst({ where: { id: body.sitioId, tipo: 'OBRA', isActive: true } });
+        if (!destino) return NextResponse.json({ error: 'Lugar de trabajo no encontrado' }, { status: 404 });
+        const asistentes = await validarAsistentes(userKey, body.asistentes);
+        if (typeof asistentes === 'string') return NextResponse.json({ error: asistentes }, { status: 400 });
+        const dist = haversineM({ lat, lng }, destino);
+        let fuera = false;
+        if (dist > destino.radioM) {
+          if (GEOFENCE_MODE === 'strict') return NextResponse.json({ error: `Estás a ${formatDist(dist)} de ${destino.nombre}. Acercate a menos de ${destino.radioM} m.`, distanciaM: dist }, { status: 422 });
+          fuera = true;
+        }
+        const otRef = typeof body.otRef === 'string' ? body.otRef.trim().slice(0, 60) : '';
+        const saved = await prisma.jornada.create({
+          data: {
+            userKey, userName: userNameOf(session), fecha, estado: 'EN_LUGAR', sitioId: destino.id, sitioNombre: destino.nombre, otRef, esTercerizado: true, asistentes: asistentes as unknown as object[],
+            marcas: { create: { tipo, metodo: 'GPS', lat, lng, precisionM, distanciaM: dist, fueraDeRango: fuera, sitioNombre: destino.nombre } },
+          },
+          include: JORNADA_INCLUDE,
+        });
+        return NextResponse.json({ ok: true, jornada: toJornada(saved) });
+      }
+    }
+
+    const regla = terc ? { desde: 'TRABAJANDO' as Estado, hasta: 'CERRADA' as Estado, sitio: null } : FLUJO[tipo];
     let jornada = await prisma.jornada.findUnique({ where: { userKey_fecha: { userKey, fecha } } });
 
     if (regla.desde === null) {
@@ -107,7 +137,7 @@ export async function POST(request: NextRequest) {
     // Rostro: en ingreso/salida el teléfono envía la huella facial (128 números, sin imagen) y se compara con la enrolada
     let rostroEstado: string | null = null;
     let rostroScore: number | null = null;
-    if (TIPOS_CON_ROSTRO.includes(tipo)) {
+    if (!terc && TIPOS_CON_ROSTRO.includes(tipo)) {
       if (!rateLimit(`rostro:${userKey}`, 15, 10 * 60_000).allowed) return NextResponse.json({ error: 'Demasiados intentos de verificación. Esperá unos minutos o pedile ayuda al encargado.' }, { status: 429 });
       const vector = validarVector(body.rostro);
       if (!vector) return NextResponse.json({ error: 'Falta la verificación de rostro' }, { status: 400 });

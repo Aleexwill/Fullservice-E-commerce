@@ -144,6 +144,7 @@ export const RESTRICTED_API_ROUTES: RouteRestriction[] = [
   { path: '/api/productos', requiredPermission: 'canManageProducts' },
   { path: '/api/materiales', requiredPermission: 'canManageInventory' },
   { path: '/api/depositos', requiredPermission: 'canManageInventory' },
+  { path: '/api/tercerizados', requiredPermission: 'canManageUsers' },
   { path: '/api/leads', requiredPermission: 'canManageLeads' },
   { path: '/api/clientes', requiredPermission: 'canManageClients' },
   { path: '/api/pedidos', requiredPermission: 'canManageOrders' },

@@ -7,7 +7,7 @@ import { api, hora } from '@/lib/marcacion/client';
 import { EPP_ITEMS, MOTIVOS_RECHAZO, formatDist } from '@/lib/marcacion/shared';
 import type { EppDTO, EppMap } from '@/lib/marcacion/shared';
 
-type Item = EppDTO & { trabajador: string; sitio: string; otRef: string; llegada: string | null; distanciaM: number | null; revisadoAt: string | null };
+type Item = EppDTO & { esTercerizado: boolean; asistentes: { id: string; nombre: string; documento: string | null }[]; trabajador: string; sitio: string; otRef: string; llegada: string | null; distanciaM: number | null; revisadoAt: string | null };
 interface Cola { pendientes: Item[]; revisadas: Item[] }
 
 export default function AprobacionesPage() {
@@ -54,10 +54,17 @@ export default function AprobacionesPage() {
           {!cola ? <p className="mc-mut">Cargando…</p> : actual ? (<>
             <h1 className="mc-h">Revisar equipo</h1>
             <div className="mc-card">
-              <div className="mc-row"><b>{actual.trabajador}</b><span className="mc-chip o">Pendiente</span></div>
+              <div className="mc-row"><b>{actual.trabajador}</b>{actual.esTercerizado && <span className="mc-chip b" style={{ marginLeft: 6 }}>Tercerizado</span>}<span className="mc-chip o">Pendiente</span></div>
               <span className="mc-mut">{actual.sitio}{actual.otRef ? ` · ${actual.otRef}` : ''}{actual.llegada ? ` · llegó ${hora(actual.llegada)}` : ''}{actual.distanciaM !== null ? ` · a ${formatDist(actual.distanciaM)} del punto` : ''}</span>
             </div>
             <div className="mc-photo f">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={actual.fotoUrl} alt={`Foto del equipo de ${actual.trabajador}`} /></div>
+            {actual.esTercerizado && (
+              <div className="mc-card" style={{ margin: '8px 0' }}>
+                <h4>{actual.asistentes.length} persona(s) declaradas por la empresa</h4>
+                <span className="mc-mut">Verificá que en la foto estén todas y con su equipo de seguridad.</span>
+                <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{actual.asistentes.map(p => <li key={p.id}>{p.nombre}{p.documento ? ` · CI ${p.documento}` : ''}</li>)}</ul>
+              </div>
+            )}
             <p className="mc-mut" style={{ margin: '10px 0 2px' }}>Marcá lo que ves en la foto</p>
             {EPP_ITEMS.map(it => (
               <label key={it.key} className="mc-chk">

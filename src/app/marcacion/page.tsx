@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FaceCapture } from '@/components/marcacion/face-capture';
 import { MarcacionHeader } from '@/components/marcacion/header';
+import { JornadaTercerizada } from '@/components/marcacion/jornada-tercerizada';
 import { api, comprimirImagen, hora, obtenerPosicion, seguirPosicion } from '@/lib/marcacion/client';
 import type { Posicion } from '@/lib/marcacion/client';
 import {
@@ -91,6 +92,8 @@ export default function MarcacionPage() {
   if (!data) {
     return <div className="mc-app"><div className="mc-main"><p className="mc-mut" style={{ marginTop: 40 }}>{error || 'Cargando jornada…'}</p></div></div>;
   }
+
+  if (data.tercerizado) return <JornadaTercerizada data={data} recargar={cargar} />;
 
   const m = MARCA_ACTUAL[estado];
   const sinOficina = !data.oficina;

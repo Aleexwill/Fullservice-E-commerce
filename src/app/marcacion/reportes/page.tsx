@@ -9,15 +9,18 @@ import type { EstadoDia, FilaDia } from '@/lib/marcacion/reglas';
 
 interface Resumen { userKey: string; userName: string; diasTrabajados: number; trabajadoMin: number; tardanzas: number; tardanzaMin: number; ausencias: number; justificados: number; extraMin: number; anticipadas: number; trasladoMin: number; enSitioMin: number; sinSalida: number }
 interface Rep { desde: string; hasta: string; filas: FilaDia[]; resumen: Resumen[]; personas: { userKey: string; nombre: string }[] }
+interface FilaTerc { fecha: string; empresaId: string; empresa: string; sitio: string; otRef: string; llegada: string; salida: string; permanenciaMin: number | null; fueraDeRango: boolean; cantidad: number; personas: { id: string; nombre: string; documento: string | null }[]; equipo: string; estado: string }
+interface RepTerc { filas: FilaTerc[]; empresas: { id: string; nombre: string }[]; totalPersonasDia: number }
 interface Vivo { fecha: string; filas: { userKey: string; nombre: string; estado: string; sitio: string; entrada: string; tarde: boolean; eppPendiente: boolean; ausenciaTipo: string | null }[] }
 
 const hoyIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion' }).format(new Date());
 const fechaCorta = (f: string) => { const [y, m, d] = f.split('-'); return `${d}/${m}/${y}`; };
+const EQUIPO: Record<string, string> = { APROBADA: 'Aprobado', RECHAZADA: 'Rechazado', PENDIENTE: 'Por aprobar', SIN_FOTO: 'Sin foto' };
 const TONO: Partial<Record<EstadoDia, string>> = { PRESENTE: 'g', TARDE: 'o', INCOMPLETA: 'o', AUSENTE: 'r', PENDIENTE: 'b' };
 
 export default function ReportesPage() {
   const h = hoyIso();
-  const [tab, setTab] = useState<'vivo' | 'dias' | 'personas'>('vivo');
+  const [tab, setTab] = useState<'vivo' | 'dias' | 'personas' | 'terc'>('vivo');
   const [desde, setDesde] = useState(`${h.slice(0, 7)}-01`);
   const [hasta, setHasta] = useState(h);
   const [userKey, setUserKey] = useState('');
@@ -25,6 +28,8 @@ export default function ReportesPage() {
   const [pdfUser, setPdfUser] = useState('');
   const [rep, setRep] = useState<Rep | null>(null);
   const [vivo, setVivo] = useState<Vivo | null>(null);
+  const [terc, setTerc] = useState<RepTerc | null>(null);
+  const [empresa, setEmpresa] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
 
@@ -38,6 +43,11 @@ export default function ReportesPage() {
     try { setVivo(await api<Vivo>('/api/marcacion/reportes/hoy')); } catch (e) { setError(e instanceof Error ? e.message : 'Error'); }
   }, []);
 
+  const cargarTerc = useCallback(async () => {
+    try { setTerc(await api<RepTerc>(`/api/marcacion/reportes/tercerizados?desde=${desde}&hasta=${hasta}${empresa ? `&empresa=${encodeURIComponent(empresa)}` : ''}`)); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Error'); }
+  }, [desde, hasta, empresa]);
+  useEffect(() => { if (tab === 'terc') cargarTerc(); }, [tab, cargarTerc]);
   useEffect(() => { cargarRep(); }, [cargarRep]);
   useEffect(() => { cargarVivo(); const t = setInterval(cargarVivo, 20000); return () => clearInterval(t); }, [cargarVivo]);
 
@@ -64,10 +74,36 @@ export default function ReportesPage() {
           <button aria-pressed={tab === 'vivo'} onClick={() => setTab('vivo')}>Hoy en vivo</button>
           <button aria-pressed={tab === 'personas'} onClick={() => setTab('personas')}>Resumen por persona</button>
           <button aria-pressed={tab === 'dias'} onClick={() => setTab('dias')}>Detalle por día</button>
+          <button aria-pressed={tab === 'terc'} onClick={() => setTab('terc')}>Tercerizados</button>
         </div>
         {error && <div className="mc-err" role="alert">{error}</div>}
 
-        {tab === 'vivo' ? (<>
+        {tab === 'terc' ? (<>
+          <h1 className="mc-h">Empresas tercerizadas</h1>
+          <p className="mc-mut">Aparte del personal propio: no cuentan para horas, tardanzas ni ausencias. Cada línea es un día de trabajo de una empresa.</p>
+          <div className="mc-filters">
+            <div className="mc-field"><label htmlFor="td">Desde</label><input id="td" type="date" className="mc-input" value={desde} max={hasta} onChange={e => setDesde(e.target.value)} /></div>
+            <div className="mc-field"><label htmlFor="th">Hasta</label><input id="th" type="date" className="mc-input" value={hasta} min={desde} onChange={e => setHasta(e.target.value)} /></div>
+            <div className="mc-field"><label htmlFor="te">Empresa</label>
+              <select id="te" className="mc-input" value={empresa} onChange={e => setEmpresa(e.target.value)}><option value="">Todas</option>{terc?.empresas.map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></div>
+            <button className="mc-btn sm" disabled={!terc || terc.filas.length === 0} onClick={() => terc && descargarCsv(`tercerizados-${desde}_${hasta}.csv`, aCsv(
+              ['Fecha', 'Empresa', 'Lugar', 'OT', 'Llegada', 'Salida', 'Permanencia', 'Fuera de rango', 'Equipo', 'Persona', 'CI'],
+              terc.filas.flatMap(f => (f.personas.length ? f.personas : [{ id: '', nombre: '', documento: null }]).map(p => [fechaCorta(f.fecha), f.empresa, f.sitio, f.otRef, f.llegada, f.salida, f.permanenciaMin !== null ? horasTxt(f.permanenciaMin) : '', f.fueraDeRango ? 'Sí' : 'No', EQUIPO[f.equipo] ?? f.equipo, p.nombre, p.documento ?? ''])),
+            ))}>Exportar CSV</button>
+          </div>
+          {terc && <div className="mc-kpis"><div><b>{terc.filas.length}</b><span>Jornadas</span></div><div><b>{terc.totalPersonasDia}</b><span>Personas-día</span></div></div>}
+          <div className="mc-scroll"><table className="mc-table">
+            <thead><tr><th>Fecha</th><th>Empresa</th><th>Lugar</th><th>Llegada</th><th>Salida</th><th className="n">Personas</th><th>Equipo</th><th>Quiénes</th></tr></thead>
+            <tbody>
+              {terc?.filas.map(f => (
+                <tr key={f.empresaId + f.fecha}><td>{fechaCorta(f.fecha)}</td><td>{f.empresa} <span className="mc-chip b">Tercerizado</span></td><td>{f.sitio}{f.otRef ? ` · ${f.otRef}` : ''}</td><td>{f.llegada || '—'}</td><td>{f.salida || '—'}</td>
+                  <td className="n">{f.cantidad}</td><td><span className={`mc-chip ${f.equipo === 'APROBADA' ? 'g' : f.equipo === 'RECHAZADA' ? 'r' : 'o'}`}>{EQUIPO[f.equipo] ?? f.equipo}</span></td>
+                  <td>{f.personas.map(p => p.nombre).join(', ') || '—'}</td></tr>
+              ))}
+              {terc && terc.filas.length === 0 && <tr><td colSpan={8} className="mc-mut">Sin jornadas de tercerizados en el período.</td></tr>}
+            </tbody>
+          </table></div>
+        </>) : tab === 'vivo' ? (<>
           <h1 className="mc-h">Hoy, {vivo ? fechaCorta(vivo.fecha) : ''}</h1>
           <div className="mc-scroll"><table className="mc-table">
             <thead><tr><th>Persona</th><th>Estado</th><th>Entrada</th><th>Lugar</th><th>Aviso</th></tr></thead>

@@ -27,12 +27,14 @@ export const CreateUserSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio').max(120),
   role: z.string().min(1, 'El rol es obligatorio').max(60),
   password: z.string().min(6, 'La contraseña temporal debe tener al menos 6 caracteres').max(128),
+  esTercerizado: z.boolean().optional(),
 });
 
 export const UpdateUserSchema = z.object({
   name: z.string().min(1).max(120).optional(),
   role: z.string().min(1).max(60).optional(),
   isActive: z.boolean().optional(),
+  esTercerizado: z.boolean().optional(),
   password: z.string().min(6).max(128).optional(),
 }).refine(d => Object.keys(d).length > 0, { message: 'Se requiere al menos un campo' });
 

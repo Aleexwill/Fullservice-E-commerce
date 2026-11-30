@@ -72,9 +72,12 @@ export function formatDist(m: number): string {
 export interface SitioDTO { id: string; nombre: string; tipo: string; lat: number; lng: number; radioM: number }
 export interface MarcaDTO { id: string; tipo: TipoMarca; metodo: string; distanciaM: number | null; fueraDeRango: boolean; sitioNombre: string; createdAt: string }
 export interface EppDTO { id: string; fotoUrl: string; declarado: EppMap; estado: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA'; motivo: string; revisorName: string; createdAt: string }
+/** Persona de la nómina de una empresa tercerizada. */
+export interface PersonaTercDTO { id: string; nombre: string; documento: string | null }
 export interface JornadaDTO {
   id: string; fecha: string; estado: Estado; enAlmuerzo: boolean; sitioId: string | null; sitioNombre: string; otRef: string;
   marcas: MarcaDTO[]; epp: EppDTO | null;
+  esTercerizado: boolean; asistentes: PersonaTercDTO[];
 }
 export interface EstadoResponse {
   jornada: JornadaDTO | null;
@@ -82,6 +85,8 @@ export interface EstadoResponse {
   destino: SitioDTO | null;
   sitios: SitioDTO[];
   user: { name: string; aprueba: boolean; administra: boolean; reportes: boolean; rostroEnrolado: boolean; rostroObligatorio: boolean };
+  /** Si el usuario es una empresa tercerizada: su nómina de personas activas. null = personal propio. */
+  tercerizado: { personal: PersonaTercDTO[] } | null;
 }
 
-export interface MeDTO { name: string; rol: string; aprueba: boolean; administra: boolean; reportes: boolean }
+export interface MeDTO { name: string; rol: string; aprueba: boolean; administra: boolean; reportes: boolean; tercerizado?: boolean }

@@ -28,7 +28,7 @@ export function MarcacionHeader({ chip, titulo }: Props) {
       </div>
       <nav className="mc-nav" aria-label="Secciones">
         {link('/marcacion', 'Mi jornada')}
-        {link('/marcacion/ausencias', 'Ausencias')}
+        {!me?.tercerizado && link('/marcacion/ausencias', 'Ausencias')}
         {me?.aprueba && link('/marcacion/aprobaciones', 'Aprobaciones')}
         {me?.reportes && link('/marcacion/reportes', 'Reportes')}
         {me?.administra && link('/marcacion/parametros', 'Parámetros')}
