@@ -57,7 +57,7 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith('/marcacion')) {
     // Páginas y archivos públicos de la PWA: login, service worker, manifest, íconos, logo y modelos de reconocimiento
     // (el navegador los pide sin sesión, por ejemplo los íconos del manifest al instalar)
-    if (pathname === '/marcacion/login' || /^\/marcacion\/(sw\.js|manifest\.webmanifest|isotipo\.png|apple-touch-icon\.png|icon-[\w-]+\.png|models\/[\w.-]+)$/.test(pathname)) {
+    if (pathname === '/marcacion/login' || /^\/marcacion\/(sw\.js|manifest\.webmanifest|isotipo\.png|logo-horizontal\.png|apple-touch-icon\.png|icon-[\w-]+\.png|models\/[\w.-]+)$/.test(pathname)) {
       return NextResponse.next();
     }
     const session = await getSession(token);

@@ -182,9 +182,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const SidebarContent = () => (
     <>
-      <div className="flex h-[60px] items-center justify-between border-b border-steel-900/40 px-4">
+      <div className="flex h-[60px] items-center justify-between border-b border-steel-900/40 pl-4 pr-12 lg:px-4">
         <Image src="/logo.png" alt="Full Service & Clean" width={130} height={44} className="object-contain" />
-        <span className="badge-blue text-[0.6rem] font-bold tracking-widest">ADMIN</span>
+        <span className="badge-blue hidden text-[0.6rem] font-bold tracking-widest lg:inline-flex">ADMIN</span>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label="Navegación principal">
         {navGroupsWithBadges.map((group, gi) => {

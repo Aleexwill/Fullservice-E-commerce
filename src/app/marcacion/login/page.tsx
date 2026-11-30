@@ -25,7 +25,7 @@ function Form() {
   return (
     <div className="mc-app mc-login">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/marcacion/isotipo.png" alt="Full Service" />
+      <img src="/marcacion/logo-horizontal.png" alt="Full Service & Clean" width={489} height={110} />
       <h1 className="mc-h">Marcación</h1>
       <p className="mc-mut">Ingresá con tu usuario de Full Service.</p>
       <form onSubmit={entrar}>
