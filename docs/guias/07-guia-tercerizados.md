@@ -22,5 +22,8 @@ Para la **empresa que presta el servicio** (marca desde el teléfono) y para **a
 ## 3. Aprobar (encargado)
 En **Aprobaciones** la solicitud muestra la etiqueta **Tercerizado**, la foto y el **listado de personas declaradas**. Contá que estén todas y con el equipo; aprobá o rechazá con el motivo.
 
-## 4. Control (administración)
+## 4. Avisos al encargado
+Cuando la empresa agrega personal, el encargado recibe un aviso en la **campana** y una **notificación en el teléfono**. Para activarla: **Marcación → Aprobaciones → Activar avisos** (una vez por teléfono). En iPhone, primero agregá la app a la pantalla de inicio. Al tocar el aviso se abre Aprobaciones, que muestra el personal agregado en los últimos 7 días.
+
+## 5. Control (administración)
 **Reportes → Tercerizados:** días y horarios por empresa, cuántas personas y quiénes, y el estado de la foto. Exportá el CSV para contrastar con la facturación de la empresa. No se mezcla con el personal propio.

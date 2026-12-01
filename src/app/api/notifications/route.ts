@@ -3,12 +3,13 @@ import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/auth';
 import { ROLE_PERMISSIONS } from '@/lib/roles';
 import { ESTADO_LABEL, esTI, quienEs } from '@/lib/ti/tickets';
+import { agruparPorEmpresaDia, personasNuevas } from '@/lib/marcacion/personal-nuevo';
 
 export const dynamic = 'force-dynamic';
 
 interface NotificationItem {
   id: string;
-  type: 'pedido' | 'presupuesto' | 'lead' | 'aprobacion' | 'ticket' | 'traslado';
+  type: 'pedido' | 'presupuesto' | 'lead' | 'aprobacion' | 'ticket' | 'traslado' | 'persona';
   title: string;
   subtitle: string;
   href: string;
@@ -89,6 +90,17 @@ export async function GET(request: NextRequest) {
       } catch (err) { console.error('notificaciones de traslados:', err); }
     }
 
+    // Personal que las empresas tercerizadas agregaron por su cuenta: aviso para los encargados (quienes aprueban)
+    let personaItems: NotificationItem[] = [];
+    if (isAdmin) {
+      try {
+        personaItems = agruparPorEmpresaDia(await personasNuevas(7)).map((g) => ({
+          id: g.id, type: 'persona' as const, title: `${g.empresa} agregó ${g.cantidad} persona${g.cantidad === 1 ? '' : 's'}`,
+          subtitle: g.nombres.join(', ') + (g.cantidad > g.nombres.length ? '…' : ''), href: '/marcacion/aprobaciones', createdAt: g.createdAt, urgent: false,
+        }));
+      } catch (err) { console.error('notificaciones de personal nuevo:', err); }
+    }
+
     const [orders, presupuestos, leads, pendingApproval] = await Promise.all([
       verComercial ? prisma.order.findMany({ orderBy: { createdAt: 'desc' }, take: LIMIT }) : Promise.resolve([]),
       verComercial ? prisma.presupuesto.findMany({ orderBy: { createdAt: 'desc' }, take: LIMIT }) : Promise.resolve([]),
@@ -120,6 +132,7 @@ export async function GET(request: NextRequest) {
       ...approvalItems,
       ...ticketItems,
       ...trasladoItems,
+      ...personaItems,
       ...orders.map((o) => {
         const customer = o.customer as { name?: string } | null;
         return {

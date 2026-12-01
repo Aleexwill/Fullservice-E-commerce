@@ -7,6 +7,8 @@ const nextConfig = {
     ];
   },
   trailingSlash: false,
+  // web-push es CommonJS con dependencias nativas de Node: se carga desde node_modules, sin empaquetarlo
+  experimental: { serverComponentsExternalPackages: ['web-push'] },
   images: {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days

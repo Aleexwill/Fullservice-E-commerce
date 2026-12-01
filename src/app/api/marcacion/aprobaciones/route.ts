@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { requireRole } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { hoy, toEpp, toAsistentes } from '@/lib/marcacion/server';
+import { personasNuevas } from '@/lib/marcacion/personal-nuevo';
 
 /** Cola del encargado: fotos pendientes + revisadas hoy. */
 export async function GET() {
@@ -26,7 +27,7 @@ export async function GET() {
       distanciaM: e.jornada.marcas[0]?.distanciaM ?? null,
       revisadoAt: e.revisadoAt?.toISOString() ?? null,
     });
-    return NextResponse.json({ pendientes: pendientes.map(map), revisadas: revisadas.map(map) });
+    return NextResponse.json({ pendientes: pendientes.map(map), revisadas: revisadas.map(map), personasNuevas: (await personasNuevas(7)).slice(0, 50) });
   } catch (e) {
     console.error('GET /api/marcacion/aprobaciones:', e);
     return NextResponse.json({ error: 'Error al cargar solicitudes' }, { status: 500 });

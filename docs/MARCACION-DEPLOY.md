@@ -21,7 +21,7 @@ npm install
 | Archivos de la PWA | `public/marcacion/` (manifest, service worker, íconos) y `public/marcacion/models/` (3 modelos de reconocimiento facial, ~6,7 MB: **no borrar ni ignorar**; se sirven como archivos estáticos) |
 | Reconocimiento facial | `src/lib/marcacion/face.ts` (servidor), `face-client.ts` y `src/components/marcacion/face-capture.tsx` (teléfono), `src/app/api/marcacion/rostro` |
 | Funcionarios (admin) | `src/app/admin/funcionarios`, `src/app/api/funcionarios/*`, `src/lib/funcionarios-store.ts`, `src/lib/funcionarios-schema.ts` |
-| Base de datos | `prisma/schema.prisma` + migraciones `16_add_marcacion`, `17_marcacion_parametros`, `18_add_funcionario`, `19_rostro_plantilla`, `20_rrhh`, `21_ia_uso`, `22_ti`, `23_depositos`, `24_movimientos`, `25_deposito_encargado`, `26_traslado_receptor`, `27_tercerizados`, `28_personal_creado_por` |
+| Base de datos | `prisma/schema.prisma` + migraciones `16_add_marcacion`, `17_marcacion_parametros`, `18_add_funcionario`, `19_rostro_plantilla`, `20_rrhh`, `21_ia_uso`, `22_ti`, `23_depositos`, `24_movimientos`, `25_deposito_encargado`, `26_traslado_receptor`, `27_tercerizados`, `28_personal_creado_por`, `29_push_avisos` |
 
 Archivos existentes que se modificaron (revisar si unificás con otros cambios): `src/middleware.ts` (protege `/marcacion/*`),
 `src/lib/roles.ts` (restringe `/admin/funcionarios` y `/api/funcionarios`), `src/app/admin/layout.tsx` (ítem "Funcionarios" en el menú),
@@ -44,6 +44,7 @@ Las migraciones nuevas son solo las 6 últimas y se aplican con el mismo comando
 | `26_traslado_receptor` | Columnas `Traslado.receptorId`, `receptor` y `designadoPor`; solo agrega columnas |
 | `27_tercerizados` | `User.esTercerizado`, `Jornada.esTercerizado`/`asistentes`, tabla `PersonalTercerizado` y el rol "Tercerizado" (sin permisos) |
 | `28_personal_creado_por` | Columna `PersonalTercerizado.creadoPor`; solo agrega |
+| `29_push_avisos` | Tabla `PushSuscripcion` y columna `PersonalTercerizado.cargadaPorEmpresa`; solo agrega |
 | `22_ti` | Tablas `Ticket`, `TicketComentario`, `TicketEvento`, `DbSnapshot` y `TiConfig` (módulo TI) |
 | `20_rrhh` | Legajo del funcionario (columnas nuevas en `Funcionario`) y tablas de RRHH: cargos, salarios, documentos, EPP, capacitaciones, parámetros, planillas, recibos y conceptos |
 
@@ -122,8 +123,8 @@ Detalle en [`TI.md`](TI.md). Menú nuevo **TI** (panel, tickets, base de datos, 
 ## 8e. Depósitos e inventario (migraciones `23_depositos` a `26_traslado_receptor`)
 Detalle en [`DEPOSITOS.md`](DEPOSITOS.md). Tablas `Deposito`, `ItemInventario`, `MovimientoInventario` y `Traslado`; incluye historial, traslados con confirmación (avisan en la campana al encargado del depósito de destino: asignar un encargado a cada depósito) y solo el encargado (o quien se designe) confirma la recepción, y etiquetas QR (**`npm install`** trae `qrcode` y `jsqr`); sin permisos nuevos (`canManageInventory`). Las fotos usan `BLOB_READ_WRITE_TOKEN` (carpeta `inventario/`).
 
-## 8f. Empresas tercerizadas (migraciones `27_tercerizados` y `28_personal_creado_por`)
-Detalle en [`TERCERIZADOS.md`](TERCERIZADOS.md). Bandera **Tercerizado** en Usuarios y nómina de personas por empresa; la empresa marca llegada/salida con foto grupal y listado de presentes (sin rostro, con aprobación del encargado) y tiene su propio reporte. La empresa carga y da de baja a su propio personal desde el teléfono. Crear sus usuarios con el rol **Tercerizado** (lo crea la migración, sin permisos de administración).
+## 8f. Empresas tercerizadas (migraciones `27_tercerizados`, `28_personal_creado_por` y `29_push_avisos`)
+Detalle en [`TERCERIZADOS.md`](TERCERIZADOS.md). Bandera **Tercerizado** en Usuarios y nómina de personas por empresa; la empresa marca llegada/salida con foto grupal y listado de presentes (sin rostro, con aprobación del encargado) y tiene su propio reporte. La empresa carga y da de baja a su propio personal desde el teléfono y **los encargados reciben aviso en la campana y notificación push**: para el push, `npm install` (trae `web-push`), generar claves con `npm run push:keys` y cargar `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` (sin ellas el push se omite; no cambiarlas después). Cada encargado activa los avisos en Marcación → Aprobaciones. Crear sus usuarios con el rol **Tercerizado** (lo crea la migración, sin permisos de administración).
 
 ## 9. Material para usuarios
 `docs/guias/` trae las guías de **modo de uso** (trabajador, encargado, administración, RRHH y una tarjeta rápida de una hoja), en Markdown y en PDF listo para imprimir (`docs/guias/pdf/`). Las capturas usan datos de ejemplo. Entregar el PDF del trabajador y la tarjeta rápida a quienes marquen, y el del encargado a quienes aprueban.

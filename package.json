@@ -15,7 +15,9 @@
     "db:deploy": "prisma migrate deploy",
     "vercel-build": "npm run db:deploy && npm run build",
     "test:rrhh": "tsx scripts/test-planilla.ts && tsx scripts/test-numero-letras.ts",
-    "test:ia": "tsx scripts/test-ia.ts"
+    "test:ia": "tsx scripts/test-ia.ts",
+    "test:push": "tsx scripts/test-push.ts",
+    "push:keys": "web-push generate-vapid-keys"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",
@@ -41,6 +43,7 @@
     "sonner": "^1.4.0",
     "tailwind-merge": "^2.3.0",
     "typescript": "^5.4.0",
+    "web-push": "^4.0.0",
     "xlsx": "^0.18.5",
     "zod": "^3.23.0",
     "zustand": "^4.5.0"
@@ -51,6 +54,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "@types/web-push": "^3.6.4",
     "autoprefixer": "^10.4.0",
     "eslint": "^8.57.0",
     "eslint-config-next": "^14.2.0",

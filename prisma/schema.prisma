@@ -1079,9 +1079,26 @@ model PersonalTercerizado {
   telefono  String   @default("")
   activo    Boolean  @default(true)
   creadoPor String   @default("") // quién la cargó: la administración o la propia empresa
+  cargadaPorEmpresa Boolean @default(false) // true = la agregó la propia empresa desde su teléfono (avisa a los encargados)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([userId, documento])
   @@index([userId, activo])
+}
+
+// ------------------------------------------------------------
+// Notificaciones push (Web Push) de la app de marcación
+// ------------------------------------------------------------
+
+model PushSuscripcion {
+  id        String   @id @default(cuid())
+  userId    String   // User.id del encargado que activó los avisos en ese teléfono
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

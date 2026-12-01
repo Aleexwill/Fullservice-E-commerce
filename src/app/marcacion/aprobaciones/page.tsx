@@ -3,12 +3,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { MarcacionHeader } from '@/components/marcacion/header';
+import { AvisosPush } from '@/components/marcacion/avisos-push';
 import { api, hora } from '@/lib/marcacion/client';
 import { EPP_ITEMS, MOTIVOS_RECHAZO, formatDist } from '@/lib/marcacion/shared';
 import type { EppDTO, EppMap } from '@/lib/marcacion/shared';
 
 type Item = EppDTO & { esTercerizado: boolean; asistentes: { id: string; nombre: string; documento: string | null }[]; trabajador: string; sitio: string; otRef: string; llegada: string | null; distanciaM: number | null; revisadoAt: string | null };
-interface Cola { pendientes: Item[]; revisadas: Item[] }
+interface PersonaNueva { id: string; empresa: string; nombre: string; documento: string | null; createdAt: string }
+interface Cola { pendientes: Item[]; revisadas: Item[]; personasNuevas?: PersonaNueva[] }
 
 export default function AprobacionesPage() {
   const [cola, setCola] = useState<Cola | null>(null);
@@ -51,6 +53,7 @@ export default function AprobacionesPage() {
         <MarcacionHeader titulo="Aprobación de equipo" chip={{ texto: cola?.pendientes.length ? `${cola.pendientes.length} pendiente${cola.pendientes.length > 1 ? 's' : ''}` : 'Al día', tono: cola?.pendientes.length ? 'o' : 'g' }} />
         <div className="mc-main">
           {error && <div className="mc-err" role="alert">{error}</div>}
+          <AvisosPush />
           {!cola ? <p className="mc-mut">Cargando…</p> : actual ? (<>
             <h1 className="mc-h">Revisar equipo</h1>
             <div className="mc-card">
@@ -94,6 +97,16 @@ export default function AprobacionesPage() {
               </li>
             ))}
           </ul>
+          {cola?.personasNuevas && cola.personasNuevas.length > 0 && (<>
+            <h2 className="mc-h4">Personal agregado por empresas (7 días)</h2>
+            <ul className="mc-log">
+              {cola.personasNuevas.map(p => (
+                <li key={p.id}><span className="mc-mono">{hora(p.createdAt)}</span>
+                  <div>{p.nombre}<span className="mc-chip b" style={{ marginLeft: 4 }}>Tercerizado</span><span className="s">{p.empresa}{p.documento ? ` · CI ${p.documento}` : ''} · {new Date(p.createdAt).toLocaleDateString('es-PY', { day: '2-digit', month: '2-digit', timeZone: 'America/Asuncion' })}</span></div>
+                </li>
+              ))}
+            </ul>
+          </>)}
         </div>
       </div>
     </div>
