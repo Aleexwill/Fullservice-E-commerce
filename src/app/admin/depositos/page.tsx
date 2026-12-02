@@ -106,7 +106,7 @@ function Pagina() {
       {err && <p role="alert" className="mb-3 flex justify-between gap-2 rounded-md bg-danger-light/10 px-3 py-2 text-caption text-danger-bright">{err}<button onClick={() => setErr('')} aria-label="Cerrar aviso"><X className="h-4 w-4" /></button></p>}
 
       <section aria-label="Depósitos" className="mb-5 flex gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
-        {deps.length === 0 && <div className="card col-span-full w-full p-6 text-center text-body-sm text-steel-400">Todavía no hay depósitos. Creá el primero con "Nuevo depósito".</div>}
+        {deps.length === 0 && <div className="card col-span-full w-full p-6 text-center text-body-sm text-steel-400">Todavía no hay depósitos. Creá el primero con &quot;Nuevo depósito&quot;.</div>}
         {deps.map(d => (
           <div key={d.id} className={`card w-64 flex-none p-3 sm:w-auto ${filtro.depositoId === d.id ? 'ring-1 ring-blue-bright' : ''} ${d.activo ? '' : 'opacity-60'}`}>
             <div className="flex items-start justify-between gap-2">
@@ -156,7 +156,7 @@ function Pagina() {
 
       {tab === 'traslados' && (
         <section aria-label="Traslados">
-          <div className="mb-3 flex items-center gap-3"><label htmlFor="e-t" className="sr-only">Estado</label><select id="e-t" value={estadoT} onChange={e => setEstadoT(e.target.value)} className="input text-base sm:text-sm"><option value="EN_TRANSITO">En tránsito (por recibir)</option><option value="RECIBIDO">Recibidos</option><option value="CANCELADO">Cancelados</option><option value="">Todos</option></select><p className="text-caption text-steel-500">Para crear uno, abrí un artículo y tocá "Trasladar".</p></div>
+          <div className="mb-3 flex items-center gap-3"><label htmlFor="e-t" className="sr-only">Estado</label><select id="e-t" value={estadoT} onChange={e => setEstadoT(e.target.value)} className="input text-base sm:text-sm"><option value="EN_TRANSITO">En tránsito (por recibir)</option><option value="RECIBIDO">Recibidos</option><option value="CANCELADO">Cancelados</option><option value="">Todos</option></select><p className="text-caption text-steel-500">Para crear uno, abrí un artículo y tocá &quot;Trasladar&quot;.</p></div>
           {trasList === null ? <p className="text-steel-400">Cargando…</p> : trasList.length === 0 ? <div className="card p-6 text-center text-body-sm text-steel-400">No hay traslados {estadoT === 'EN_TRANSITO' ? 'pendientes de recibir' : 'con ese estado'}.</div> : (
             <ul className="space-y-3">{trasList.map(t => (
               <li key={t.id} className="card p-3 sm:p-4">

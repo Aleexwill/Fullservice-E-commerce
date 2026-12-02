@@ -3,6 +3,8 @@
 Todo el trabajo está en la rama `claude/optimistic-euler-5wkeqd` (sin PR abierto). No se compiló nada para entregarlo:
 los archivos generados (`.next`, `node_modules`) están ignorados por git y no forman parte de la rama.
 
+> **Despliegue automático:** el procedimiento recomendado es el de [`DEPLOY.md`](DEPLOY.md) (GitHub Actions publica en el servidor al fusionar a `main`, con respaldo, migraciones y vuelta atrás). Lo de abajo describe qué contiene la rama y qué configurar después de publicar.
+
 ## 1. Traer el código
 ```bash
 git fetch origin

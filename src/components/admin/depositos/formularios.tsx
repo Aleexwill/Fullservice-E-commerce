@@ -80,7 +80,7 @@ export function FormItem({ inicial, deps, onClose, onSaved }: { inicial: typeof 
     <Modal titulo={editando ? 'Editar artículo' : 'Cargar artículo al inventario'} onClose={onClose} ancho>
       <form onSubmit={guardar} className="space-y-3">
         <div><label htmlFor="i-dep" className={L}>Depósito *</label>
-          {editando ? <p className="rounded-lg bg-steel-900/60 px-3 py-3 text-body-sm text-steel-100">{deps.find(x => x.id === d.depositoId)?.nombre}<span className="block text-caption text-steel-500">Para cambiarlo usá "Trasladar" (queda registrado).</span></p>
+          {editando ? <p className="rounded-lg bg-steel-900/60 px-3 py-3 text-body-sm text-steel-100">{deps.find(x => x.id === d.depositoId)?.nombre}<span className="block text-caption text-steel-500">Para cambiarlo usá &quot;Trasladar&quot; (queda registrado).</span></p>
             : <select id="i-dep" required value={d.depositoId} onChange={e => set('depositoId', e.target.value)} className={IN}><option value="">Elegí el depósito…</option>{activos.map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select>}</div>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2"><label htmlFor="i-n" className={L}>Nombre *</label><input id="i-n" required minLength={2} maxLength={140} value={d.nombre} onChange={e => set('nombre', e.target.value)} className={IN} /></div>

@@ -49,7 +49,7 @@ Nunca subir credenciales al repositorio.
 | `npm run db:studio` | Abre Prisma Studio |
 
 `vercel.json` fija el comando de despliegue en `npm run vercel-build`.
-Configurar las variables de cada entorno en Vercel. Una compilación local no valida
+Configurar las variables de cada entorno en Vercel. Para el servidor propio (PM2 + SSH) y la publicación automática desde GitHub, ver [`docs/DEPLOY.md`](docs/DEPLOY.md). Una compilación local no valida
 la conexión ni los circuitos de negocio: las pruebas de login, CRUD y checkout
 requieren una base de prueba configurada. No usar datos de producción para esas pruebas.
 

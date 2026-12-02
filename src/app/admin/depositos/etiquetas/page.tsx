@@ -29,7 +29,7 @@ export default function Etiquetas() {
         <div>
           <Link href="/admin/depositos" className="mb-2 inline-flex items-center gap-1 text-caption text-steel-400 hover:text-arctic"><ArrowLeft className="h-3 w-3" />Depósitos</Link>
           <h1 className="font-display text-h1 text-arctic">Etiquetas QR</h1>
-          <p className="font-body text-body-sm text-steel-400">Imprimí las etiquetas y pegalas en el estante o la caja. Con "Escanear QR" se abre el artículo para registrar una entrada, salida o traslado.</p>
+          <p className="font-body text-body-sm text-steel-400">Imprimí las etiquetas y pegalas en el estante o la caja. Con &quot;Escanear QR&quot; se abre el artículo para registrar una entrada, salida o traslado.</p>
         </div>
         <div className="flex gap-2"><label htmlFor="e-d" className="sr-only">Depósito</label><select id="e-d" value={dep} onChange={e => setDep(e.target.value)} className="input text-base sm:text-sm"><option value="">Todos los depósitos</option>{deps.map(d => <option key={d.id} value={d.id}>{d.nombre}</option>)}</select><button onClick={() => window.print()} className="btn-primary inline-flex min-h-[44px] items-center gap-2"><Printer className="h-4 w-4" />Imprimir</button></div>
       </div>

@@ -5,6 +5,7 @@ import { can, RESTRICTED_ROUTES, RESTRICTED_API_ROUTES } from '@/lib/roles';
 // Rutas de API que deben quedar abiertas al público (formularios del sitio, tracking).
 // Todo lo demás bajo /api requiere sesión de admin.
 function isPublicApi(pathname: string, method: string): boolean {
+  if (method === 'GET' && pathname === '/api/health') return true; // verificación del despliegue (no expone datos)
   if (pathname.startsWith('/api/auth/')) return true;
   if (pathname.startsWith('/api/invitaciones/')) return true; // token lookup + activation
   // Customer portal routes manage their own auth via requireCustomerAuth

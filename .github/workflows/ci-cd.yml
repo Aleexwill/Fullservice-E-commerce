@@ -1,0 +1,110 @@
+name: CI/CD
+
+# Cada rama y cada PR: se verifican tipos, estilo, migraciones, pruebas y compilación.
+# Al fusionar a main: si todo pasa, se publica en el servidor por SSH (ver docs/DEPLOY.md).
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: verificar-${{ github.ref }}
+      cancel-in-progress: true
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fsc
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fsc
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/fsc
+      SESSION_SECRET: ci-clave-de-prueba-no-es-real-0123456789
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Tipos (TypeScript)
+        run: npx tsc --noEmit
+
+      - name: Estilo y errores comunes (ESLint)
+        run: npx next lint
+
+      - name: Migraciones (aplican sobre el esquema de main y reproducen schema.prisma)
+        run: bash scripts/verificar-migraciones.sh postgresql://postgres:postgres@localhost:5432/postgres
+
+      - name: Preparar base de pruebas
+        run: npx prisma db push --skip-generate
+
+      - name: Pruebas (RRHH, IA y avisos push)
+        run: |
+          npm run test:rrhh
+          npm run test:ia
+          npm run test:push
+
+      - name: Compilar
+        run: npm run build
+
+  publicar:
+    name: Publicar en producción
+    needs: verificar
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Con el "Environment" production se puede exigir la aprobación de una persona antes de publicar (Settings → Environments).
+    environment: production
+    concurrency:
+      group: publicar-produccion
+      cancel-in-progress: false   # nunca se corta una publicación a la mitad
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/srv/fullservice' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar la conexión SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Subir la versión al servidor
+        run: |
+          VERSION="${GITHUB_SHA:0:12}"
+          SSH="ssh -i $HOME/.ssh/id_deploy -p $DEPLOY_PORT -o StrictHostKeyChecking=yes -o BatchMode=yes $DEPLOY_USER@$DEPLOY_HOST"
+          git archive --format=tar.gz "$GITHUB_SHA" | $SSH "mkdir -p '$DEPLOY_PATH/releases/$VERSION' && tar -xz -C '$DEPLOY_PATH/releases/$VERSION'"
+
+      - name: Publicar (respaldo, migraciones, compilación y verificación)
+        run: |
+          VERSION="${GITHUB_SHA:0:12}"
+          SSH="ssh -i $HOME/.ssh/id_deploy -p $DEPLOY_PORT -o StrictHostKeyChecking=yes -o BatchMode=yes $DEPLOY_USER@$DEPLOY_HOST"
+          $SSH "bash -l -c \"cd '$DEPLOY_PATH/releases/$VERSION' && DEPLOY_BASE='$DEPLOY_PATH' bash scripts/deploy.sh '$VERSION'\""
