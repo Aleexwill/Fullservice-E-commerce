@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f6f5f2;font-family:'IBM Plex Sans',sans-serif;color:#1b1a18}
+a{color:#1a6fb0}a:hover{color:#0f4f82}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{background:#fff}[data-noprint]{display:none!important}[data-pr]{box-shadow:none!important;border:1px solid #dedbd5!important}input,select{border:0!important;background:transparent!important;padding:0!important;appearance:none}tr{break-inside:avoid}[data-carpeta]{break-inside:avoid-page}[data-soloprint]{display:block!important}}
+[data-soloprint]{display:none}
+</style>
+</helmet>
+<div style="max-width: 1400px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+  <div data-noprint="{{ hdrNoPrint }}" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;">Full Service &amp; Clean · Control de mantenimientos</span>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em;">Mantenimiento de aires acondicionados</h1>
+      <span style="font-size: 13px; color: #6f6b64;">Fecha de hoy: {{ hoyTxt }} · aviso con {{ aviso }} días de anticipación</span>
+    </div>
+    <div data-noprint="1" style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button onClick="{{ onAddCarpeta }}" style="padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 7px; cursor: pointer;">+ Carpeta de cliente</button>
+      <button onClick="{{ onImportar }}" title="Busca en los presupuestos los trabajos de aire acondicionado que aún no están en la lista" style="padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 7px; cursor: pointer;">Traer de presupuestos</button>
+      <button onClick="{{ onTodas }}" style="padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 7px; cursor: pointer;">{{ txtTodas }}</button>
+      <button onClick="{{ onPrint }}" style="padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 7px; cursor: pointer;">🖨 Imprimir</button>
+    </div>
+  </div>
+
+  <div data-noprint="1" style="display: flex; gap: 4px; border-bottom: 2px solid #dedbd5;">
+    <button onClick="{{ onTabEq }}" style="padding: 10px 18px; margin-bottom: -2px; font-family: inherit; font-size: 13.5px; font-weight: 700; color: {{ tabEqC }}; background: transparent; border: 0; border-bottom: 3px solid {{ tabEqB }}; cursor: pointer;">📁 Equipos por cliente</button>
+    <button onClick="{{ onTabHist }}" style="padding: 10px 18px; margin-bottom: -2px; font-family: inherit; font-size: 13.5px; font-weight: 700; color: {{ tabHiC }}; background: transparent; border: 0; border-bottom: 3px solid {{ tabHiB }}; cursor: pointer;">🕘 Historial · {{ nRegs }}</button>
+  </div>
+  <sc-if value="{{ tabEq }}" hint-placeholder-val="{{ true }}">
+  <sc-if value="{{ haySolo }}" hint-placeholder-val="{{ false }}">
+    <div data-soloprint="1" style="font-family: 'IBM Plex Sans', sans-serif; color: #1b1a18;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 12px; border-bottom: 3px solid #1a9be0;">
+        <div style="display: flex; align-items: center; gap: 14px;"><img src="logo-fullservice-clean.png" alt="Full Service &amp; Clean" style="height: 64px; width: auto;" /><div style="display: flex; flex-direction: column; gap: 1px; font-size: 9pt; color: #55524d;"><b style="font-size: 11pt; color: #1b1a18;">Full Service &amp; Clean</b><span>The Wealth Group Import Export S.A.</span><span>Mantenimiento · Construcción · Limpieza</span></div></div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;"><b style="font-size: 15pt; color: #1a9be0;">Equipos de aire acondicionado</b><span style="font-size: 10.5pt;">Cliente: <b>{{ soloCli }}</b></span><span style="font-size: 9.5pt; color: #55524d;">Emitido: {{ hoyTxt }}</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin: 14px 0 16px; border: 1px solid #dedbd5; border-radius: 6px; overflow: hidden;">
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-right: 1px solid #dedbd5;"><span style="font-size: 8pt; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">Cliente</span><b style="font-size: 11pt;">{{ soloCli }}</b><span style="font-size: 9pt; color: #55524d;">{{ soloInfo }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-right: 1px solid #dedbd5;"><span style="font-size: 8pt; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">Equipos</span><b style="font-size: 11pt;">{{ soloN }}</b></div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 12px;"><span style="font-size: 8pt; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">Próximo mantenimiento</span><b style="font-size: 11pt; font-family: 'IBM Plex Mono', monospace;">{{ soloProx }}</b></div>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
+        <thead><tr><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left; width: 26px;">N°</th><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left;">Equipo</th><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left;">Ubicación</th><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left;">Marca / modelo</th><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left; text-align: right;">BTU</th><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left;">Último mant.</th><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left;">Frecuencia</th><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left;">Próximo</th><th style="padding: 7px 8px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; background: #1a9be0; text-align: left; text-align: right;">Precio</th></tr></thead>
+        <tbody><sc-for list="{{ soloEq }}" as="e" hint-placeholder-count="3"><tr style="background: {{ e.bg }};"><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top; font-family: 'IBM Plex Mono', monospace; color: #86817b;">{{ e.n }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top; font-weight: 700;">{{ e.equipo }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top;">{{ e.sitio }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top;">{{ e.marca }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top; font-family: 'IBM Plex Mono', monospace; text-align: right;">{{ e.btu }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top; font-family: 'IBM Plex Mono', monospace;">{{ e.ultimo }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top;">{{ e.frec }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">{{ e.prox }}</td><td style="padding: 7px 8px; border-bottom: 1px solid #e3e0da; vertical-align: top; font-family: 'IBM Plex Mono', monospace; text-align: right; font-weight: 600; white-space: nowrap;">{{ e.precio }}</td></tr></sc-for></tbody>
+        <tfoot><tr><td colspan="7"></td><td style="padding: 9px 8px; font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; text-align: right; background: #f0eee9;">Total</td><td style="padding: 9px 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11pt; font-weight: 700; text-align: right; white-space: nowrap; background: #f0eee9; border-top: 2px solid #1b1a18;">{{ soloTotal }}</td></tr></tfoot>
+      </table>
+      <div style="margin-top: 10px; font-size: 8.5pt; color: #6f6b64;">Precios en guaraníes por servicio de mantenimiento de cada equipo.</div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 30px; break-inside: avoid;">
+        <div style="position: relative; width: 260px; display: flex; flex-direction: column; align-items: center; padding-top: 70px;">
+          <img src="sello-full-service.png" alt="" style="position: absolute; top: 0; left: 50%; width: 150px; transform: translateX(-50%); opacity: 0.9;" />
+          <img src="firma-edgar-mendez.png" alt="" style="position: absolute; top: 18px; left: 50%; width: 90px; transform: translateX(-40%);" />
+          <div style="width: 100%; border-top: 1px solid #1b1a18; padding-top: 4px; text-align: center; font-size: 9.5pt;"><b>Ing. Edgar Mendez</b><br />Dpto. Comercial · Full Service &amp; Clean</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <div data-noprint="1" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+    <sc-for list="{{ tarjetas }}" as="t" hint-placeholder-count="5">
+      <button onClick="{{ t.on }}" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; text-align: left; font-family: inherit; background: #ffffff; border: 2px solid {{ t.borde }}; border-radius: 10px; cursor: pointer;">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{ t.color }};">{{ t.n }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: #1b1a18;">{{ t.v }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div data-noprint="1" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+    <input value="{{ q }}" onInput="{{ onQ }}" placeholder="Buscar cliente, sitio, equipo, presupuesto…" style="flex: 1 1 260px; min-width: 0; padding: 9px 12px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff;" />
+    <select value="{{ cli }}" onChange="{{ onCli }}" style="padding: 9px 10px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff; max-width: 240px;">
+      <sc-for list="{{ clientes }}" as="c" hint-placeholder-count="1"><option value="{{ c.v }}">{{ c.n }}</option></sc-for>
+    </select>
+    <sc-if value="{{ hayFiltro }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onLimpiar }}" style="padding: 8px 12px; font-family: inherit; font-size: 12px; font-weight: 600; color: #6f6b64; background: #f0eee9; border: 1px solid #dedbd5; border-radius: 7px; cursor: pointer;">Quitar filtros</button></sc-if>
+    <span style="font-size: 12px; color: #86817b;">{{ cuenta }}</span>
+  </div>
+
+  <sc-for list="{{ carpetas }}" as="g" hint-placeholder-count="3">
+    <div data-carpeta="1" data-pr="1" data-noprint="{{ g.noPrint }}" style="background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; background: #f0eee9; border-bottom: 1px solid #dedbd5;">
+        <button data-noprint="1" onClick="{{ g.onAbrir }}" title="Abrir / cerrar carpeta" style="width: 30px; height: 30px; flex: none; font-size: 15px; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 6px; cursor: pointer;">{{ g.flecha }}</button>
+        <span style="font-size: 20px;">{{ g.icono }}</span>
+        <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 220px;">
+          <div data-noprint="1" style="display: flex; align-items: center; gap: 6px;"><input value="{{ g.nombre }}" onChange="{{ g.onRenombrar }}" placeholder="Nombre del cliente" title="Nombre del cliente (cambia en todos sus equipos)" style="flex: 1 1 260px; min-width: 160px; max-width: 420px; padding: 6px 9px; font-family: inherit; font-size: 16px; font-weight: 700; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" style-focus="border-color: #1a9be0; outline: none;" /><span style="font-size: 13px; color: #86817b;">✎</span></div>
+          <input data-noprint="1" value="{{ g.info }}" onChange="{{ g.onInfo }}" placeholder="Contacto, teléfono, dirección…" title="Datos del cliente" style="max-width: 420px; padding: 4px 9px; font-family: inherit; font-size: 12.5px; color: #3f3b35; border: 1px dashed #c9c5bd; border-radius: 6px; background: #ffffff;" style-focus="border-style: solid; border-color: #1a9be0; outline: none;" />
+          <span style="padding: 0 4px; font-size: 12px; color: #6f6b64;">{{ g.resumen }}</span>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <sc-for list="{{ g.chips }}" as="c" hint-placeholder-count="2"><span style="padding: 3px 9px; font-size: 11px; font-weight: 700; color: {{ c.c }}; background: {{ c.b }}; border-radius: 999px;">{{ c.t }}</span></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px;">
+          <span style="font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">Próximo del cliente</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: {{ g.proxC }};">{{ g.prox }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding-left: 12px; border-left: 1px solid #dedbd5;">
+          <span style="font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">Total por mantenimiento</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 700; color: #1b1a18;">{{ g.total }}</span>
+        </div>
+        <div data-noprint="1" style="display: flex; gap: 6px;">
+          <button onClick="{{ g.onPrint }}" title="Imprimir solo esta carpeta" style="padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 600; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 6px; cursor: pointer; white-space: nowrap;">🖨 Imprimir</button>
+          <button onClick="{{ g.onAdd }}" style="padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;">+ Equipo</button>
+          <button onClick="{{ g.onHechoTodos }}" title="Marca hoy como último mantenimiento de todos los equipos de este cliente" style="padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 600; color: #2e7d4f; background: #ffffff; border: 1px solid #b9dcc6; border-radius: 6px; cursor: pointer; white-space: nowrap;">✓ Todos hoy</button>
+          <button onClick="{{ g.onDel }}" title="Borrar carpeta y todos sus equipos" style="padding: 6px 9px; font-family: inherit; font-size: 12px; color: #a3261c; background: #ffffff; border: 1px solid #e3b5b0; border-radius: 6px; cursor: pointer;">✕</button>
+        </div>
+      </div>
+      <sc-if value="{{ g.abierta }}" hint-placeholder-val="{{ true }}">
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1100px;">
+            <thead>
+              <tr style="text-align: left; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">
+                <th style="padding: 8px 10px; font-weight: 600;">Estado</th>
+                <th style="padding: 8px 8px; font-weight: 600;">Sitio / obra</th>
+                <th style="padding: 8px 8px; font-weight: 600;">Equipo · ubicación</th>
+                <th style="padding: 8px 8px; font-weight: 600;">Marca / modelo</th>
+                <th style="padding: 8px 8px; font-weight: 600;">BTU</th>
+                <th style="padding: 8px 8px; font-weight: 600;">Último mant.</th>
+                <th style="padding: 8px 8px; font-weight: 600;">Cada</th>
+                <th style="padding: 8px 8px; font-weight: 600; text-align: right;">Precio Gs.</th>
+                <th style="padding: 8px 8px; font-weight: 600;">Próximo</th>
+                <th style="padding: 8px 8px; font-weight: 600;">Presup.</th>
+                <th style="padding: 8px 8px; font-weight: 600;">Notas</th>
+                <th data-noprint="1" style="padding: 8px 8px;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ g.filas }}" as="f" hint-placeholder-count="3">
+                <tr style="border-top: 1px solid #ebe8e2; background: {{ f.fondo }};">
+                  <td style="padding: 6px 8px; white-space: nowrap;">
+                    <select value="{{ f.estM }}" onChange="{{ f.onEstM }}" title="Automático según fechas, o elegir a mano" style="padding: 4px 6px; font-family: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; color: {{ f.ec }}; background: {{ f.eb }}; border: 1px solid {{ f.eb }}; border-radius: 999px; cursor: pointer;">
+                      <option value="">{{ f.estAuto }}</option>
+                      <option value="ven">VENCIDO ✎</option>
+                      <option value="pro">PRÓXIMO ✎</option>
+                      <option value="ok">AL DÍA ✎</option>
+                      <option value="prog">PROGRAMADO ✎</option>
+                      <option value="rep">EN REPARACIÓN ✎</option>
+                      <option value="fs">FUERA DE SERVICIO ✎</option>
+                      <option value="sin">SIN FECHA ✎</option>
+                    </select>
+                  </td>
+                  <td style="padding: 5px 6px;"><input value="{{ f.sitio }}" onChange="{{ f.onSitio }}" style="width: 100%; min-width: 140px; box-sizing: border-box; padding: 5px 6px; font-family: inherit; font-size: 12.5px; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+                  <td style="padding: 5px 6px;"><div style="display: flex; align-items: center; gap: 4px;"><input value="{{ f.equipo }}" onChange="{{ f.onEquipo }}" style="flex: 1; width: 100%; min-width: 90px; box-sizing: border-box; padding: 5px 6px; font-family: inherit; font-size: 12.5px; font-weight: 600; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /><button data-noprint="1" onClick="{{ f.onHist }}" title="Ver el historial de este equipo" style="flex: none; display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 7px; font-family: inherit; font-size: 11px; font-weight: 600; color: #1a5fa0; background: #eef5fc; border: 1px solid #c6dcf0; border-radius: 5px; cursor: pointer; white-space: nowrap;">🕘 {{ f.nHist }}</button></div></td>
+                  <td style="padding: 5px 6px;"><input value="{{ f.marca }}" onChange="{{ f.onMarca }}" placeholder="—" style="width: 100%; min-width: 100px; box-sizing: border-box; padding: 5px 6px; font-family: inherit; font-size: 12.5px; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+                  <td style="padding: 5px 6px;"><input value="{{ f.btu }}" onChange="{{ f.onBtu }}" placeholder="—" style="width: 72px; box-sizing: border-box; padding: 5px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+                  <td style="padding: 5px 6px;"><input type="date" value="{{ f.ultimo }}" onChange="{{ f.onUltimo }}" style="padding: 4px 5px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;" /></td>
+                  <td style="padding: 5px 6px;"><select value="{{ f.frec }}" onChange="{{ f.onFrec }}" style="padding: 4px 4px; font-family: inherit; font-size: 12px; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;"><option value="1">1 mes</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></td>
+                  <td style="padding: 5px 6px;"><input value="{{ f.precioTxt }}" onChange="{{ f.onPrecio }}" placeholder="0" inputmode="numeric" title="Precio del mantenimiento de este equipo (Gs.)" style="width: 100px; box-sizing: border-box; padding: 5px 6px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;" /></td>
+                  <td style="padding: 5px 6px; white-space: nowrap;"><div style="display: flex; flex-direction: column; gap: 2px;"><input type="date" value="{{ f.proxV }}" onChange="{{ f.onProx }}" title="Se calcula solo; podés cargar otra fecha a mano" style="padding: 4px 5px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; border: 1px solid {{ f.proxB }}; border-radius: 5px; background: #ffffff;" /><span style="font-size: 11px; color: {{ f.ec }};">{{ f.dias }}</span></div></td>
+                  <td style="padding: 5px 6px;"><input value="{{ f.pres }}" onChange="{{ f.onPres }}" placeholder="—" style="width: 92px; box-sizing: border-box; padding: 5px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+                  <td style="padding: 5px 6px;"><input value="{{ f.notas }}" onChange="{{ f.onNotas }}" placeholder="—" style="width: 100%; min-width: 120px; box-sizing: border-box; padding: 5px 6px; font-family: inherit; font-size: 12px; color: #55524d; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+                  <td data-noprint="1" style="padding: 5px 8px; white-space: nowrap;"><div style="display: flex; gap: 5px;"><button onClick="{{ f.onHecho }}" title="Marcar mantenimiento hecho hoy" style="padding: 5px 9px; font-family: inherit; font-size: 11.5px; font-weight: 600; color: #ffffff; background: #2e7d4f; border: 0; border-radius: 5px; cursor: pointer;">✓ Hecho hoy</button><button onClick="{{ f.onDel }}" title="Borrar equipo" style="padding: 5px 8px; font-family: inherit; font-size: 12px; color: #a3261c; background: #ffffff; border: 1px solid #e3b5b0; border-radius: 5px; cursor: pointer;">✕</button></div></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <sc-if value="{{ g.vacia }}" hint-placeholder-val="{{ false }}"><div style="padding: 18px; text-align: center; font-size: 12.5px; color: #86817b;">Carpeta sin equipos. Usá «+ Equipo» para cargar el primero.</div></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+  <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div style="padding: 28px; text-align: center; font-size: 13px; color: #86817b; background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px;">No hay carpetas ni equipos con ese filtro.</div></sc-if>
+  <span data-noprint="1" style="font-size: 11.5px; color: #86817b;">Todo se guarda solo. El estado y la fecha del próximo se calculan solos; si los cambiás a mano quedan marcados con ✎ (elegí el primer valor del estado o borrá la fecha para volver al cálculo automático).</span>
+  </sc-if>
+
+  <sc-if value="{{ tabHist }}" hint-placeholder-val="{{ false }}">
+    <div data-noprint="1" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <select value="{{ hCli }}" onChange="{{ onHCli }}" style="padding: 9px 10px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff; max-width: 260px;">
+        <sc-for list="{{ hClientes }}" as="c" hint-placeholder-count="1"><option value="{{ c.v }}">{{ c.n }}</option></sc-for>
+      </select>
+      <sc-if value="{{ hayCli }}" hint-placeholder-val="{{ false }}"><input value="{{ hCli }}" onChange="{{ onHRen }}" title="Editar el nombre del cliente (cambia en su carpeta y en todos sus equipos)" placeholder="Nombre del cliente" style="flex: 0 1 220px; min-width: 120px; padding: 9px 10px; font-family: inherit; font-size: 13px; font-weight: 600; border: 1px solid #1a9be0; border-radius: 7px; background: #ffffff;" /></sc-if>
+      <select value="{{ hEq }}" onChange="{{ onHEq }}" style="padding: 9px 10px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff; max-width: 320px;">
+        <sc-for list="{{ hEquipos }}" as="c" hint-placeholder-count="1"><option value="{{ c.v }}">{{ c.n }}</option></sc-for>
+      </select>
+      <button onClick="{{ onAddReg }}" style="padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 7px; cursor: pointer;">+ Registro</button>
+      <button onClick="{{ onPrintHist }}" title="Imprime el historial del cliente con membrete, sugerencias y firma" style="padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 7px; cursor: pointer;">🖨 Imprimir historial para el cliente</button>
+      <label title="El informe impreso muestra cada equipo por separado: lo realizado y lo que se debe hacer en el próximo mantenimiento" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 13px; font-weight: 600; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 7px; cursor: pointer;"><input type="checkbox" checked="{{ hDes }}" onChange="{{ onHDes }}" style="width: 15px; height: 15px; margin: 0; accent-color: #1a9be0;" />Imprimir desglosado por equipo</label>
+      <span style="font-size: 12px; color: #86817b;">{{ hCuenta }}</span>
+    </div>
+
+    <div data-noprint="1" style="background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 980px;">
+        <thead>
+          <tr style="background: #f0eee9; text-align: left; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #6f6b64;">
+            <th style="padding: 9px 10px; font-weight: 600;">Fecha</th>
+            <th style="padding: 9px 8px; font-weight: 600;">Cliente · equipo</th>
+            <th style="padding: 9px 8px; font-weight: 600;">Trabajo</th>
+            <th style="padding: 9px 8px; font-weight: 600;">Detalle / observaciones</th>
+            <th style="padding: 9px 8px; font-weight: 600;">Técnico</th>
+            <th style="padding: 9px 8px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ hRegs }}" as="r" hint-placeholder-count="3">
+            <tr style="border-top: 1px solid #ebe8e2;">
+              <td style="padding: 5px 6px; white-space: nowrap;"><input type="date" value="{{ r.fecha }}" onChange="{{ r.onFecha }}" style="padding: 4px 5px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;" /></td>
+              <td style="padding: 5px 6px;"><div style="display: flex; flex-direction: column; gap: 1px;"><input value="{{ r.equipo }}" onChange="{{ r.onEquipo }}" title="Nombre del equipo" style="width: 100%; min-width: 120px; box-sizing: border-box; padding: 3px 5px; font-family: inherit; font-size: 12.5px; font-weight: 700; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /><input value="{{ r.sitioE }}" onChange="{{ r.onSitio }}" placeholder="Sitio / obra" title="Sitio / obra" style="width: 100%; min-width: 120px; box-sizing: border-box; padding: 2px 5px; font-family: inherit; font-size: 11.5px; color: #6f6b64; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></div></td>
+              <td style="padding: 5px 6px;"><select value="{{ r.tipo }}" onChange="{{ r.onTipo }}" style="padding: 4px 4px; font-family: inherit; font-size: 12px; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;"><option>Mantenimiento preventivo</option><option>Limpieza general</option><option>Recarga de gas</option><option>Reparación</option><option>Cambio de repuesto</option><option>Instalación</option><option>Inspección / diagnóstico</option></select></td>
+              <td style="padding: 5px 6px;"><input value="{{ r.obs }}" onChange="{{ r.onObs }}" placeholder="Qué se hizo, repuestos, presiones, estado del equipo…" style="width: 100%; box-sizing: border-box; padding: 5px 6px; font-family: inherit; font-size: 12.5px; border: 1px solid transparent; border-radius: 5px; background: transparent; min-width: 260px;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+              <td style="padding: 5px 6px;"><input value="{{ r.tec }}" onChange="{{ r.onTec }}" placeholder="—" style="width: 100%; box-sizing: border-box; padding: 5px 6px; font-family: inherit; font-size: 12.5px; border: 1px solid transparent; border-radius: 5px; background: transparent; min-width: 110px;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+              <td style="padding: 5px 8px;"><button onClick="{{ r.onDel }}" title="Borrar registro" style="padding: 5px 8px; font-family: inherit; font-size: 12px; color: #a3261c; background: #ffffff; border: 1px solid #e3b5b0; border-radius: 5px; cursor: pointer;">✕</button></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <sc-if value="{{ hVacio }}" hint-placeholder-val="{{ false }}"><div style="padding: 24px; text-align: center; font-size: 13px; color: #86817b;">Sin registros todavía. Se crean solos con «✓ Hecho hoy», o elegí un equipo y usá «+ Registro».</div></sc-if>
+    </div>
+
+    <sc-if value="{{ hayCli }}" hint-placeholder-val="{{ false }}">
+      <div data-noprint="1" style="display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;"><span style="font-size: 13px; font-weight: 700;">A realizar en el próximo mantenimiento · {{ hCli }} <span style="font-weight: 400; color: #86817b;">· una tarea por línea · lista general para todos los equipos</span></span><button onClick="{{ onSugReset }}" style="padding: 5px 10px; font-family: inherit; font-size: 11.5px; font-weight: 600; color: #6f6b64; background: #f0eee9; border: 1px solid #dedbd5; border-radius: 5px; cursor: pointer;">Restaurar lista estándar</button></div>
+        <textarea value="{{ sugTxt }}" onChange="{{ onSug }}" rows="7" style="width: 100%; box-sizing: border-box; padding: 10px; font-family: inherit; font-size: 12.5px; line-height: 1.5; border: 1px solid #c9c5bd; border-radius: 7px; resize: vertical;"></textarea>
+      </div>
+      <sc-if value="{{ hDes }}" hint-placeholder-val="{{ false }}">
+        <div data-noprint="1" style="display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px;">
+          <span style="font-size: 13px; font-weight: 700;">A realizar en el próximo mantenimiento · por equipo <span style="font-weight: 400; color: #86817b;">· si queda vacío se usa la lista general</span></span>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px;">
+            <sc-for list="{{ hUnidades }}" as="u" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12.5px; font-weight: 700;">{{ u.equipo }} <span style="font-weight: 400; color: #86817b;">· {{ u.sitio }}</span></span><textarea value="{{ u.tareas }}" onChange="{{ u.onTareas }}" rows="4" placeholder="Usa la lista general" style="width: 100%; box-sizing: border-box; padding: 8px; font-family: inherit; font-size: 12px; line-height: 1.45; border: 1px solid #c9c5bd; border-radius: 6px; resize: vertical;"></textarea></div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <div data-soloprint="1" style="font-family: 'IBM Plex Sans', sans-serif; color: #1b1a18; font-size: 11pt;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 12px; border-bottom: 3px solid #1a9be0;">
+        <div style="display: flex; align-items: center; gap: 14px;"><img src="logo-fullservice-clean.png" alt="Full Service &amp; Clean" style="height: 64px; width: auto;" /><div style="display: flex; flex-direction: column; gap: 1px; font-size: 9pt; color: #55524d;"><b style="font-size: 11pt; color: #1b1a18;">Full Service &amp; Clean</b><span>The Wealth Group Import Export S.A.</span><span>Mantenimiento · Construcción · Limpieza</span></div></div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;"><b style="font-size: 15pt; color: #1a9be0;">Historial de mantenimiento</b><span style="font-size: 9.5pt;">Aires acondicionados</span><span style="font-size: 9.5pt; color: #55524d;">Emitido: {{ hoyTxt }}</span></div>
+      </div>
+      <div style="display: flex; gap: 30px; padding: 12px 0; font-size: 10.5pt;"><div><span style="color: #6f6b64;">Cliente: </span><b>{{ hCli }}</b></div><div><span style="color: #6f6b64;">Equipos: </span><b>{{ pNEq }}</b></div><div><span style="color: #6f6b64;">Servicios registrados: </span><b>{{ pNReg }}</b></div></div>
+      <div style="margin: 6px 0 4px; font-size: 10pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f26b21;">Estado de los equipos</div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
+        <thead><tr style="background: #eef6fc; text-align: left;"><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Equipo</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Ubicación</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Marca / modelo</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">BTU</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Último mant.</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Próximo</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0; text-align: right;">Precio</th></tr></thead>
+        <tbody><sc-for list="{{ pEquipos }}" as="e" hint-placeholder-count="2"><tr><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2; font-weight: 600;">{{ e.equipo }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2;">{{ e.sitio }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2;">{{ e.marca }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2; font-family: 'IBM Plex Mono', monospace;">{{ e.btu }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2; font-family: 'IBM Plex Mono', monospace;">{{ e.ultimo }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">{{ e.prox }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2; font-family: 'IBM Plex Mono', monospace; text-align: right; white-space: nowrap;">{{ e.precio }}</td></tr></sc-for></tbody><tfoot><tr><td colspan="6" style="padding: 6px 6px; text-align: right; font-weight: 700;">Total por mantenimiento</td><td style="padding: 6px 6px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700; white-space: nowrap; border-top: 2px solid #1b1a18;">{{ pTotal }}</td></tr></tfoot>
+      </table>
+      <sc-if value="{{ pNoDes }}" hint-placeholder-val="{{ true }}">
+      <div style="margin: 16px 0 4px; font-size: 10pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f26b21;">Trabajos realizados</div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
+        <thead><tr style="background: #eef6fc; text-align: left;"><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Fecha</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Equipo</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Trabajo</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Detalle</th><th style="padding: 5px 6px; border-bottom: 1px solid #c6dcf0;">Técnico</th></tr></thead>
+        <tbody><sc-for list="{{ pRegs }}" as="r" hint-placeholder-count="2"><tr><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ r.fechaTxt }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2; font-weight: 600;">{{ r.equipo }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2;">{{ r.tipo }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2;">{{ r.obs }}</td><td style="padding: 4px 6px; border-bottom: 1px solid #ebe8e2;">{{ r.tec }}</td></tr></sc-for></tbody>
+      </table>
+      <sc-if value="{{ pHaySug }}" hint-placeholder-val="{{ true }}">
+        <div style="margin: 16px 0 4px; font-size: 10pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f26b21;">A realizar en el próximo mantenimiento</div>
+        <ul style="margin: 0; padding-left: 18px; font-size: 10pt; line-height: 1.5;"><sc-for list="{{ pSug }}" as="s" hint-placeholder-count="3"><li>{{ s.t }}</li></sc-for></ul>
+      </sc-if>
+      </sc-if>
+      <sc-if value="{{ pDes }}" hint-placeholder-val="{{ false }}">
+        <div style="margin: 16px 0 2px; font-size: 10pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f26b21;">Detalle por equipo</div>
+        <sc-for list="{{ pUnid }}" as="u" hint-placeholder-count="2">
+          <div style="margin-top: 10px; border: 1px solid #dedbd5; border-radius: 6px; overflow: hidden; break-inside: avoid;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 7px 10px; background: #eef6fc; border-bottom: 1px solid #c6dcf0;"><b style="font-size: 10.5pt;">{{ u.n }}. {{ u.equipo }}</b><span style="font-size: 9pt; color: #55524d;">{{ u.datos }}</span></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr;">
+              <div style="padding: 8px 10px; border-right: 1px solid #ebe8e2;">
+                <div style="margin-bottom: 4px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #2e7d4f;">Realizado</div>
+                <ul style="margin: 0; padding-left: 16px; font-size: 9.5pt; line-height: 1.45;"><sc-for list="{{ u.hechos }}" as="x" hint-placeholder-count="1"><li><b style="font-family: 'IBM Plex Mono', monospace;">{{ x.f }}</b> · {{ x.t }}</li></sc-for></ul>
+                <sc-if value="{{ u.sinHechos }}" hint-placeholder-val="{{ false }}"><span style="font-size: 9pt; color: #86817b;">Sin registros.</span></sc-if>
+              </div>
+              <div style="padding: 8px 10px;">
+                <div style="margin-bottom: 4px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #f26b21;">Próximo mantenimiento · {{ u.prox }}</div>
+                <ul style="margin: 0; padding-left: 16px; font-size: 9.5pt; line-height: 1.45;"><sc-for list="{{ u.tareas }}" as="x" hint-placeholder-count="3"><li>{{ x.t }}</li></sc-for></ul>
+              </div>
+            </div>
+            <div style="padding: 5px 10px; text-align: right; font-size: 9pt; background: #fafaf8; border-top: 1px solid #ebe8e2;">Precio del mantenimiento: <b style="font-family: 'IBM Plex Mono', monospace;">{{ u.precio }}</b></div>
+          </div>
+        </sc-for>
+      </sc-if>
+      <div style="display: flex; justify-content: flex-end; margin-top: 26px; break-inside: avoid;">
+        <div style="position: relative; width: 260px; display: flex; flex-direction: column; align-items: center; padding-top: 70px;">
+          <img src="sello-full-service.png" alt="" style="position: absolute; top: 0; left: 50%; width: 150px; transform: translateX(-50%); opacity: 0.9;" />
+          <img src="firma-edgar-mendez.png" alt="" style="position: absolute; top: 18px; left: 50%; width: 90px; transform: translateX(-40%);" />
+          <div style="width: 100%; border-top: 1px solid #1b1a18; padding-top: 4px; text-align: center; font-size: 9.5pt;"><b>Ing. Edgar Mendez</b><br />Dpto. Comercial · Full Service &amp; Clean</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;diasAviso&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:30,&quot;min&quot;:7,&quot;max&quot;:90,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Avisos&quot;},&quot;frecuenciaDefault&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;6&quot;,&quot;options&quot;:[&quot;3&quot;,&quot;4&quot;,&quot;6&quot;,&quot;12&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Avisos&quot;}}">
+class Component extends DCLogic {
+  constructor(p) { super(p); let rows = null, carp = null, ab = null;
+    try { rows = JSON.parse(localStorage.getItem('twg-mant-aa-v1')); } catch (e) {}
+    try { carp = JSON.parse(localStorage.getItem('twg-mant-aa-carpetas-v1')); } catch (e) {}
+    try { ab = JSON.parse(localStorage.getItem('twg-mant-aa-abiertas-v1')); } catch (e) {}
+    if (!Array.isArray(rows)) rows = this.semilla();
+    if (!Array.isArray(carp)) carp = [];
+    rows.forEach(r => { if (r.cliente && carp.indexOf(r.cliente) < 0) carp.push(r.cliente); });
+    let sug = null, info = null; try { sug = JSON.parse(localStorage.getItem('twg-mant-aa-sug-v1')); info = JSON.parse(localStorage.getItem('twg-mant-aa-info-v1')); } catch (e) {}
+    this.state = { rows, carp, ab: ab || {}, q: '', cli: '', est: '', sug: sug || {}, info: info || {}, tab: 'eq', hCli: '', hEq: '' }; }
+  addH(x, f, tipo) { return (x.hist || []).concat([{ id: Date.now() + Math.random(), fecha: f, tipo: tipo || 'Mantenimiento preventivo', obs: 'Limpieza de filtros, serpentinas y bandeja; control de presión de gas y funcionamiento.', tec: '' }]); }
+  semilla() { let id = 1; const r = (cliente, sitio, equipo, btu, pres) => ({ id: id++, cliente, sitio, equipo, marca: '', btu, ultimo: '', frec: '6', prox: '', estM: '', pres, notas: '' });
+    return [r('David Lovera', 'Mantenimiento de 3 equipos', 'Split 1', '18.000', 'P-2026-241'), r('David Lovera', 'Mantenimiento de 3 equipos', 'Split 2', '18.000', 'P-2026-241'), r('David Lovera', 'Mantenimiento de 3 equipos', 'Split 3', '12.000', 'P-2026-241'),
+      r('Sr. propietario', 'Vivienda · Luque', 'Equipo 1', '18.000', 'P-2026-002'), r('Sr. propietario', 'Vivienda · Luque', 'Equipo 2', '60.000', 'P-2026-002'), r('Sr. propietario', 'Vivienda · Luque', 'Equipo 3', '24.000', 'P-2026-002'), r('Sr. propietario', 'Vivienda · Luque', 'Equipo 4', '18.000', 'P-2026-002'),
+      r('La Administradora', 'Edificio Rivera', 'Equipo 1', '', 'P-2026-136'), r('La Administradora', 'Edificio Rivera', 'Equipo 2', '', 'P-2026-136'), r('La Administradora', 'Edificio Rivera', 'Equipo 3', '', 'P-2026-136'), r('La Administradora', 'Edificio Rivera', 'Equipo 4', '', 'P-2026-136')]; }
+  guardar(rows, carp) { carp = carp || this.state.carp; this.setState({ rows, carp }); try { localStorage.setItem('twg-mant-aa-v1', JSON.stringify(rows)); localStorage.setItem('twg-mant-aa-carpetas-v1', JSON.stringify(carp)); } catch (e) {} }
+  setAb(ab) { this.setState({ ab }); try { localStorage.setItem('twg-mant-aa-abiertas-v1', JSON.stringify(ab)); } catch (e) {} }
+  dig(v) { return String(v || '').replace(/\D/g, ''); }
+  gs(v, pre) { const n = this.dig(v); return n ? (pre ? 'Gs. ' : '') + Number(n).toLocaleString('es-PY').replace(/,/g, '.') : (pre ? '—' : ''); }
+  set(id, k, v) { this.guardar(this.state.rows.map(r => r.id === id ? { ...r, [k]: v } : r)); }
+  nid() { return Math.max(0, ...this.state.rows.map(r => r.id)) + 1; }
+  iso(d) { const z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  txt(s) { if (!s) return '—'; const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; }
+  calc(r, hoy, aviso) { let prox = r.prox || ''; if (!prox && r.ultimo) { const [y, m, d] = r.ultimo.split('-').map(Number); prox = this.iso(new Date(y, m - 1 + (+r.frec || 6), d)); }
+    let dias = null, k = 'sin'; if (prox) { const [y, m, d] = prox.split('-').map(Number); dias = Math.round((new Date(y, m - 1, d) - hoy) / 864e5); k = dias < 0 ? 'ven' : dias <= aviso ? 'pro' : 'ok'; }
+    return { prox, dias, kA: k, k: r.estM || k, manualProx: !!r.prox }; }
+  importar() { let A = { items: [] }; try { A = JSON.parse(localStorage.getItem('twg-archivo-presupuestos-v1')) || A; } catch (e) {} const rx = /mantenimiento de .*aire|aire acondicionado|equipos? de aire|split/i, ya = new Set(this.state.rows.map(r => r.pres)); let id = this.nid(); const nuevos = [], carp = this.state.carp.slice();
+    A.items.forEach(i => { const d = i.datos || {}; if (ya.has(i.nro) || !rx.test(d.obra || '')) return; const t = (d.rubros || []).filter(Boolean).map(q => q.nombre + ' ' + (q.descMat || '')).join(' '); const n = +((t.match(/(\d+)\s*(equipos|splits?)/i) || [])[1] || 1); const c = d.cliente || 'Sin cliente'; if (carp.indexOf(c) < 0) carp.push(c);
+      for (let k = 0; k < Math.min(n, 30); k++) nuevos.push({ id: id++, cliente: c, sitio: (d.obra || '').split('·')[0].trim(), equipo: 'Equipo ' + (k + 1), marca: '', btu: '', ultimo: '', frec: String(this.props.frecuenciaDefault ?? '6'), prox: '', estM: '', pres: i.nro, notas: '' }); });
+    this.guardar(this.state.rows.concat(nuevos), carp); alert(nuevos.length ? 'Se agregaron ' + nuevos.length + ' equipos de presupuestos nuevos.' : 'No hay presupuestos de aire acondicionado nuevos para agregar.'); }
+  histVals(rows, carp, hoyIso, all) {
+    const { tab, hCli, hEq, sug } = this.state, hDes = !!this.state.hDes;
+    const SUG = 'Limpieza de filtros de la unidad interior.\nLimpieza de serpentinas de evaporadora y condensadora con producto desincrustante.\nLimpieza y desobstrucción de bandeja y desagüe de condensado.\nControl de presión del gas refrigerante y recarga si es necesario.\nControl de consumo eléctrico, conexiones y capacitor.\nVerificación del control remoto, termostato y funcionamiento general.';
+    const regs = []; rows.forEach(r => (r.hist || []).forEach(h => regs.push({ r, h })));
+    const vis = regs.filter(({ r }) => (!hCli || r.cliente === hCli) && (!hEq || String(r.id) === hEq)).sort((a, b) => (b.h.fecha || '').localeCompare(a.h.fecha || ''));
+    const setH = (rid, hid, k) => (e) => { const v = e.target.value; this.guardar(this.state.rows.map(x => x.id === rid ? { ...x, hist: (x.hist || []).map(q => q.id === hid ? { ...q, [k]: v } : q) } : x)); };
+    const eqC = rows.filter(r => !hCli || r.cliente === hCli), cB = {}; all.forEach(x => { cB[x.r.id] = x.c; });
+    const sugTxt = hCli ? (sug[hCli] ?? SUG) : '';
+    const saveSug = (v) => { const s = { ...this.state.sug, [hCli]: v }; this.setState({ sug: s }); try { localStorage.setItem('twg-mant-aa-sug-v1', JSON.stringify(s)); } catch (e) {} };
+    const pr = vis.map(({ r, h }) => ({ fecha: h.fecha || '', fechaTxt: this.txt(h.fecha), cliente: r.cliente, equipo: r.equipo, sitio: r.sitio || '—', tipo: h.tipo || 'Mantenimiento preventivo', obs: h.obs || '', tec: h.tec || '',
+      sitioE: r.sitio || '', onEquipo: (e) => this.set(r.id, 'equipo', e.target.value), onSitio: (e) => this.set(r.id, 'sitio', e.target.value), onFecha: setH(r.id, h.id, 'fecha'), onTipo: setH(r.id, h.id, 'tipo'), onObs: setH(r.id, h.id, 'obs'), onTec: setH(r.id, h.id, 'tec'),
+      onDel: () => { if (confirm('¿Borrar este registro del historial?')) this.guardar(this.state.rows.map(x => x.id === r.id ? { ...x, hist: (x.hist || []).filter(q => q.id !== h.id) } : x)); } }));
+    const prC = regs.filter(({ r }) => !hCli || r.cliente === hCli).sort((a, b) => (b.h.fecha || '').localeCompare(a.h.fecha || '')).map(({ r, h }) => ({ fechaTxt: this.txt(h.fecha), equipo: r.equipo, tipo: h.tipo || 'Mantenimiento preventivo', obs: h.obs || '', tec: h.tec || '' }));
+    const on = tab === 'hist';
+    return { tabEq: !on, tabHist: on, tabEqB: on ? 'transparent' : '#1b1a18', tabEqC: on ? '#86817b' : '#1b1a18', tabHiB: on ? '#1b1a18' : 'transparent', tabHiC: on ? '#1b1a18' : '#86817b', hdrNoPrint: on || this.state.soloCli ? '1' : undefined, haySolo: !!this.state.soloCli, soloCli: this.state.soloCli || '', soloInfo: (this.state.info || {})[this.state.soloCli] || '',
+      ...(() => { const s = this.state.soloCli; if (!s) return { soloEq: [], soloN: '0', soloTotal: '—', soloProx: '—' }; const L = all.filter(x => x.r.cliente === s);
+        const px = L.filter(x => x.c.prox && x.c.k !== 'fs').sort((a, b) => a.c.dias - b.c.dias)[0];
+        return { soloN: String(L.length), soloProx: px ? this.txt(px.c.prox) : '—', soloTotal: this.gs(L.reduce((t, x) => t + (+this.dig(x.r.precio) || 0), 0), true),
+          soloEq: L.map((x, i) => ({ n: String(i + 1), bg: i % 2 ? '#fafaf8' : '#ffffff', equipo: x.r.equipo, sitio: x.r.sitio || '—', marca: x.r.marca || '—', btu: x.r.btu || '—', ultimo: this.txt(x.r.ultimo), frec: (x.r.frec || '6') + ((x.r.frec || '6') === '1' ? ' mes' : ' meses'), prox: this.txt(x.c.prox), precio: this.gs(x.r.precio, true) })) }; })(),
+      onTabEq: () => this.setState({ tab: 'eq' }), onTabHist: () => this.setState({ tab: 'hist' }), nRegs: String(regs.length),
+      hCli, hEq, hClientes: [{ v: '', n: 'Todas las carpetas' }].concat(carp.map(c => ({ v: c, n: c }))),
+      hEquipos: [{ v: '', n: 'Todos los equipos' }].concat(eqC.map(r => ({ v: String(r.id), n: (hCli ? '' : r.cliente + ' · ') + r.equipo + (r.sitio ? ' · ' + r.sitio : '') }))),
+      onHCli: (e) => this.setState({ hCli: e.target.value, hEq: '' }), onHEq: (e) => this.setState({ hEq: e.target.value }),
+      hRegs: pr, hVacio: pr.length === 0, hCuenta: pr.length + (pr.length === 1 ? ' registro' : ' registros'),
+      onAddReg: () => { const t = hEq ? rows.find(r => String(r.id) === hEq) : (eqC.length === 1 ? eqC[0] : null); if (!t) { alert('Elegí el equipo al que corresponde el registro.'); return; } this.guardar(rows.map(x => x.id === t.id ? { ...x, hist: this.addH(x, hoyIso) } : x)); },
+      hayCli: !!hCli, sugTxt, hDes, onHDes: (e) => this.setState({ hDes: e.target.checked }), pDes: hDes, pNoDes: !hDes,
+      hUnidades: eqC.map(r => ({ equipo: r.equipo, sitio: r.sitio || '—', tareas: r.tareas || '', onTareas: (e) => this.set(r.id, 'tareas', e.target.value) })),
+      pUnid: eqC.map((r, i) => { const H = (r.hist || []).slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+        const lst = (t) => String(t || '').split('\n').map(x => x.replace(/^[-•\s]+/, '').trim()).filter(Boolean).map(x => ({ t: x }));
+        const tar = lst(r.tareas); const c = cB[r.id] || {};
+        return { n: String(i + 1), equipo: r.equipo, datos: [r.sitio, r.marca, r.btu ? r.btu + ' BTU' : '', 'último ' + this.txt(r.ultimo)].filter(Boolean).join(' · '), prox: this.txt(c.prox), precio: this.gs(r.precio, true),
+          hechos: H.map(x => ({ f: this.txt(x.fecha), t: (x.tipo || 'Mantenimiento preventivo') + (x.obs ? ': ' + x.obs : '') + (x.tec ? ' · Técnico: ' + x.tec : '') })), sinHechos: H.length === 0,
+          tareas: tar.length ? tar : lst(sugTxt) }; }),
+      onHRen: (e) => { const n = e.target.value.trim(); if (!n || n === hCli) return; const ex = carp.indexOf(n) >= 0; if (ex && !confirm('Ya existe la carpeta «' + n + '». ¿Unir los equipos en esa carpeta?')) return;
+        const s = { ...this.state.sug }; if (s[hCli] != null && s[n] == null) s[n] = s[hCli]; delete s[hCli]; try { localStorage.setItem('twg-mant-aa-sug-v1', JSON.stringify(s)); } catch (er) {}
+        this.guardar(rows.map(r => r.cliente === hCli ? { ...r, cliente: n } : r), ex ? carp.filter(c => c !== hCli) : carp.map(c => c === hCli ? n : c)); this.setState({ hCli: n, sug: s }); }, onSug: (e) => saveSug(e.target.value), onSugReset: () => saveSug(SUG),
+      onPrintHist: () => { if (!hCli) { alert('Elegí la carpeta del cliente para imprimir su historial.'); return; } window.print(); },
+      pNEq: String(eqC.length), pNReg: String(prC.length),
+      pEquipos: eqC.map(r => ({ equipo: r.equipo, sitio: r.sitio || '—', marca: r.marca || '—', btu: r.btu || '—', ultimo: this.txt(r.ultimo), prox: this.txt((cB[r.id] || {}).prox), precio: this.gs(r.precio, true) })),
+      pTotal: this.gs(eqC.reduce((s, r) => s + (+this.dig(r.precio) || 0), 0), true),
+      pRegs: prC, pSug: sugTxt.split('\n').map(t => t.replace(/^[-•\s]+/, '').trim()).filter(Boolean).map(t => ({ t })), pHaySug: !!sugTxt.trim() };
+  }
+  renderVals() { const { rows, carp, ab, q, cli, est } = this.state, aviso = +(this.props.diasAviso ?? 30), h0 = new Date(), hoy = new Date(h0.getFullYear(), h0.getMonth(), h0.getDate()), hoyIso = this.iso(hoy);
+    const C = { ven: ['#b3261e', '#fbe4e1', '#fff7f6', 'VENCIDO'], pro: ['#b4570f', '#fdecd9', '#fffaf3', 'PRÓXIMO'], ok: ['#2e7d4f', '#ddf1e4', '#ffffff', 'AL DÍA'], sin: ['#6f6b64', '#ece9e3', '#ffffff', 'SIN FECHA'], prog: ['#1a5fa0', '#dcebf8', '#f7fbff', 'PROGRAMADO'], rep: ['#7a4fb0', '#ece3f7', '#fbf8ff', 'EN REPARACIÓN'], fs: ['#55524d', '#dedbd5', '#f6f5f2', 'FUERA DE SERVICIO'] };
+    const all = rows.map(r => ({ r, c: this.calc(r, hoy, aviso) }));
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const okF = ({ r, c }) => (!est || c.k === est) && (!q || norm([r.cliente, r.sitio, r.equipo, r.marca, r.btu, r.pres, r.notas].join(' ')).includes(norm(q)));
+    const ord = { ven: 0, pro: 1, rep: 2, prog: 3, sin: 4, ok: 5, fs: 6 };
+    const cnt = (k) => all.filter(x => x.c.k === k).length, tog = (k) => () => this.setState({ est: est === k ? '' : k });
+    const tarjetas = [['', 'Carpetas · equipos', carp.length + ' · ' + all.length, '#1b1a18'], ['ven', 'Vencidos', cnt('ven'), C.ven[0]], ['pro', 'Próximos ' + aviso + ' días', cnt('pro'), C.pro[0]], ['ok', 'Al día', cnt('ok'), C.ok[0]], ['sin', 'Sin fecha', cnt('sin'), C.sin[0]]]
+      .map(([k, n, v, color]) => ({ n, v: String(v), color, borde: est === k && (k || !est) ? color : '#dedbd5', on: k ? tog(k) : () => this.setState({ est: '' }) }));
+    const F = (id, k) => (e) => this.set(id, k, e.target.value);
+    const filtrando = !!(q || est);
+    const solo = this.state.soloCli || '';
+    const carpetas = carp.filter(n => solo ? n === solo : (!cli || n === cli)).map(nombre => {
+      const mios = all.filter(x => x.r.cliente === nombre), vis = mios.filter(okF);
+      vis.sort((a, b) => ord[a.c.k] - ord[b.c.k] || (a.c.dias ?? 1e9) - (b.c.dias ?? 1e9));
+      const abierta = filtrando || solo ? true : ab[nombre] !== false;
+      const proxs = mios.filter(x => x.c.prox && x.c.k !== 'fs').sort((a, b) => a.c.dias - b.c.dias); const p0 = proxs[0];
+      const chips = ['ven', 'pro', 'ok', 'sin', 'prog', 'rep', 'fs'].map(k => [k, mios.filter(x => x.c.k === k).length]).filter(([, n]) => n).map(([k, n]) => ({ t: n + ' ' + C[k][3].toLowerCase(), c: C[k][0], b: C[k][1] }));
+      const sitios = [...new Set(mios.map(x => x.r.sitio).filter(Boolean))];
+      return { nombre, abierta, flecha: abierta ? '▾' : '▸', icono: abierta ? '📂' : '📁', vacia: mios.length === 0, chips,
+        resumen: mios.length + (mios.length === 1 ? ' equipo' : ' equipos') + (sitios.length ? ' · ' + sitios.slice(0, 3).join(' · ') + (sitios.length > 3 ? '…' : '') : ''),
+        prox: p0 ? this.txt(p0.c.prox) + (p0.c.dias < 0 ? ' · vencido' : ' · en ' + p0.c.dias + ' d') : '—', proxC: p0 ? C[p0.c.kA][0] : '#86817b',
+        _vis: vis.length, _mios: mios.length, info: (this.state.info || {})[nombre] || '',
+        onInfo: (e) => { const o = { ...(this.state.info || {}), [nombre]: e.target.value }; this.setState({ info: o }); try { localStorage.setItem('twg-mant-aa-info-v1', JSON.stringify(o)); } catch (er) {} }, noPrint: solo ? '1' : undefined, total: this.gs(mios.reduce((s, x) => s + (+this.dig(x.r.precio) || 0), 0), true),
+        onPrint: () => this.setState({ soloCli: nombre, q: '', est: '' }, () => setTimeout(() => { window.print(); this.setState({ soloCli: '' }); }, 350)),
+        onAbrir: () => this.setAb({ ...ab, [nombre]: !abierta }),
+        onRenombrar: (e) => { const n = e.target.value.trim(); if (!n || n === nombre) return; if (carp.indexOf(n) >= 0 && !confirm('Ya existe la carpeta «' + n + '». ¿Unir los equipos en esa carpeta?')) return; { const o = { ...(this.state.info || {}) }, s = { ...this.state.sug }; if (o[nombre] != null && o[n] == null) o[n] = o[nombre]; delete o[nombre]; if (s[nombre] != null && s[n] == null) s[n] = s[nombre]; delete s[nombre]; this.setState({ info: o, sug: s }); try { localStorage.setItem('twg-mant-aa-info-v1', JSON.stringify(o)); localStorage.setItem('twg-mant-aa-sug-v1', JSON.stringify(s)); } catch (er) {} } this.guardar(rows.map(r => r.cliente === nombre ? { ...r, cliente: n } : r), carp.filter(c => c !== nombre).concat(carp.indexOf(n) >= 0 ? [] : [n]).sort((a, b) => carp.indexOf(a === n ? nombre : a) - carp.indexOf(b === n ? nombre : b))); },
+        onAdd: () => { this.guardar([{ id: this.nid(), cliente: nombre, sitio: sitios[0] || '', equipo: 'Equipo ' + (mios.length + 1), marca: '', btu: '', ultimo: '', frec: String(this.props.frecuenciaDefault ?? '6'), prox: '', estM: '', pres: '', notas: '' }].concat(rows)); this.setAb({ ...ab, [nombre]: true }); this.setState({ est: '', q: '' }); },
+        onHechoTodos: () => { if (mios.length && confirm('¿Marcar hoy como último mantenimiento de los ' + mios.length + ' equipos de ' + nombre + '?')) this.guardar(rows.map(r => r.cliente === nombre && r.estM !== 'fs' ? { ...r, ultimo: hoyIso, prox: '', estM: '', hist: this.addH(r, hoyIso) } : r)); },
+        onDel: () => { if (confirm('¿Borrar la carpeta «' + nombre + '»' + (mios.length ? ' y sus ' + mios.length + ' equipos' : '') + '?')) this.guardar(rows.filter(r => r.cliente !== nombre), carp.filter(c => c !== nombre)); },
+        filas: vis.map(({ r, c }) => { const k = c.k; return { ...r, estM: r.estM || '', estAuto: C[c.kA][3] + ' (auto)', ec: C[k][0], eb: C[k][1], fondo: C[k][2], proxV: c.prox, proxB: c.manualProx ? '#1a5fa0' : '#dedbd5',
+          dias: c.dias == null ? 'cargar último o próximo' : (c.dias < 0 ? 'hace ' + (-c.dias) + ' días' : c.dias === 0 ? 'hoy' : 'en ' + c.dias + ' días') + (c.manualProx ? ' · ✎ manual' : ''),
+          onEstM: F(r.id, 'estM'), onSitio: F(r.id, 'sitio'), onEquipo: F(r.id, 'equipo'), onMarca: F(r.id, 'marca'), onBtu: F(r.id, 'btu'), onFrec: F(r.id, 'frec'), onPres: F(r.id, 'pres'), onNotas: F(r.id, 'notas'), nHist: String((r.hist || []).length), precioTxt: this.gs(r.precio), onPrecio: (e) => this.set(r.id, 'precio', this.dig(e.target.value)), onHist: () => this.setState({ tab: 'hist', hCli: r.cliente, hEq: String(r.id) }),
+          onUltimo: (e) => this.guardar(rows.map(x => x.id === r.id ? { ...x, ultimo: e.target.value, prox: '' } : x)),
+          onProx: F(r.id, 'prox'),
+          onHecho: () => this.guardar(rows.map(x => x.id === r.id ? { ...x, ultimo: hoyIso, prox: '', estM: x.estM === 'fs' ? 'fs' : '', hist: this.addH(x, hoyIso) } : x)),
+          onDel: () => { if (confirm('¿Borrar ' + r.equipo + ' de ' + r.cliente + '?')) this.guardar(rows.filter(x => x.id !== r.id)); } }; }) };
+    }).filter(g => !filtrando || g._vis > 0);
+    const algunaAbierta = carpetas.some(g => g.abierta);
+    const clis = carp.slice().sort();
+    const nVis = carpetas.reduce((s, g) => s + g._vis, 0);
+    return {
+      hoyTxt: this.txt(hoyIso), aviso: String(aviso), tarjetas, q, cli, hayFiltro: !!(q || cli || est), vacio: carpetas.length === 0,
+      cuenta: carpetas.length + (carpetas.length === 1 ? ' carpeta · ' : ' carpetas · ') + nVis + ' de ' + all.length + ' equipos',
+      clientes: [{ v: '', n: 'Todas las carpetas' }].concat(clis.map(c => ({ v: c, n: c }))), carpetas,
+      txtTodas: algunaAbierta ? 'Cerrar carpetas' : 'Abrir carpetas',
+      onTodas: () => { const o = {}; carp.forEach(c => { o[c] = !algunaAbierta; }); this.setAb(o); },
+      onQ: (e) => this.setState({ q: e.target.value }), onCli: (e) => this.setState({ cli: e.target.value }), onLimpiar: () => this.setState({ q: '', cli: '', est: '' }),
+      onAddCarpeta: () => { const n = (prompt('Nombre del cliente para la nueva carpeta:') || '').trim(); if (!n) return; if (carp.indexOf(n) >= 0) { this.setAb({ ...ab, [n]: true }); this.setState({ cli: n }); return; } this.guardar([{ id: this.nid(), cliente: n, sitio: '', equipo: 'Equipo 1', marca: '', btu: '', ultimo: '', frec: String(this.props.frecuenciaDefault ?? '6'), prox: '', estM: '', pres: '', notas: '' }].concat(rows), [n].concat(carp)); this.setAb({ ...ab, [n]: true }); this.setState({ est: '', q: '', cli: '' }); },
+      ...this.histVals(rows, carp, hoyIso, all),
+      onImportar: () => this.importar(), onPrint: () => window.print()
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P-2026-232 · MAO Ypacaraí · Rubro A2.1 · Tanque 2.000 L y sistema de bombeo · 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe4e8;font-family:system-ui,sans-serif}
+#v{position:absolute;inset:0}
+#top{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;pointer-events:none}#top>*{pointer-events:auto}
+#hd{background:rgba(255,255,255,.94);padding:8px 12px;border-radius:8px;font-weight:700;font-size:14px;color:#1b1a18;max-width:520px;line-height:1.25}
+#hd span{display:block;font-size:11.5px;font-weight:500;color:#55524d;margin-top:3px}
+#bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:640px}
+#bt button{padding:7px 11px;font:600 12px system-ui;border:1px solid #c9c5bd;background:#fff;border-radius:7px;cursor:pointer;white-space:nowrap}
+#bt button.on{background:#1b1a18;color:#fff;border-color:#1b1a18}
+#tip{position:absolute;pointer-events:none;background:rgba(27,26,24,.93);color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;max-width:300px;display:none;line-height:1.35}
+#tip i{display:block;font-style:normal;color:#d9d5cc;font-size:11px;margin-top:2px}
+#ley{position:absolute;left:12px;bottom:10px;background:rgba(255,255,255,.94);padding:8px 10px;border-radius:8px;font-size:11px;color:#33312e;display:grid;grid-template-columns:auto auto;gap:3px 14px;max-width:calc(100vw - 24px);box-sizing:border-box}
+#ley div{display:flex;align-items:center;gap:6px;white-space:nowrap}#ley i{width:11px;height:11px;border-radius:2px;display:inline-block;flex:none}
+#e{position:absolute;right:12px;bottom:10px;font-size:11px;color:#3f3b35;background:rgba(255,255,255,.9);padding:4px 8px;border-radius:5px;white-space:nowrap}
+@media (max-width:760px){#e{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="v"></div>
+<div id="top"><div id="hd">A2.1 · Tanque de reserva 2.000 L con sistema de bombeo<span>P-2026-232 · EESS MAO Ypacaraí · bomba 5 HP + jockey 2 HP · tanque hidroneumático · colector H°G° · bases H° 15 cm · protección metálica · tablero con llaves TM</span></div>
+<div id="bt"><button id="vG" class="on">Vista general</button><button id="vB">Bombas</button><button id="vP">Planta</button><button id="bPr">Quitar protección</button><button id="bPu">Abrir puerta</button><button id="bC">Ocultar textos</button></div></div>
+<div id="tip"></div>
+<div id="ley">
+<div><i style="background:#1f4f9a"></i>Tanque polietileno 2.000 L</div><div><i style="background:#b23a2e"></i>Bombas 5 HP y 2 HP</div>
+<div><i style="background:#a9b0b5"></i>Colector y cañerías H°G°</div><div><i style="background:#3f8f4a"></i>Termofusión (acometida y salida)</div>
+<div><i style="background:#bdb9b0"></i>Bases de hormigón 15 cm</div><div><i style="background:#596069"></i>Protección y baranda adaptada</div>
+</div>
+<div id="e">Arrastrá para girar · rueda para acercar · pasá el cursor sobre cada pieza</div>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = (i) => document.getElementById(i);
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.outputColorSpace = T.SRGBColorSpace; $('v').appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color('#dfe4e8'); sc.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new T.PerspectiveCamera(38, 1, 0.05, 200);
+sc.add(new T.HemisphereLight('#ffffff', '#8a8a80', 0.9));
+const sun = new T.DirectionalLight('#fff6e8', 1.6); sun.position.set(5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); sun.shadow.bias = -0.0005; sc.add(sun);
+const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI / 2.02; ctl.maxDistance = 30;
+let lw = 0, lh = 0; const fit = () => { const el = $('v'); const w = el.clientWidth || innerWidth || 800, h = el.clientHeight || innerHeight || 560; if (w === lw && h === lh) return; lw = w; lh = h; r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit(); requestAnimationFrame(fit); setTimeout(fit, 300);
+const far = (k) => k * Math.max(1, 1.5 / (cam.aspect || 1.5));
+
+const tex = (base, v, rx, ry, extra) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 6000; i++) { x.fillStyle = Math.random() > .5 ? 'rgba(255,255,255,' + (v * Math.random()) + ')' : 'rgba(0,0,0,' + (v * Math.random()) + ')'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } if (extra) extra(x); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = T.SRGBColorSpace; return t; };
+const tPasto = tex('#6f8f45', .18, 10, 10), tHorm = tex('#bdb9b0', .1, 2, 2), tVereda = tex('#c9c5bc', .08, 4, 4, (x) => { x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 2; for (let i = 0; i <= 256; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); } });
+const tMalla = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.strokeStyle = '#5c636b'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 64); x.moveTo(64, 0); x.lineTo(0, 64); x.stroke(); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(16, 10); return t; })();
+const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o || {}));
+const mH = M('#bdb9b0', { map: tHorm }), mTk = M('#1f4f9a', { roughness: 0.55 }), mHG = M('#a9b0b5', { metalness: 0.75, roughness: 0.35 }), mPPR = M('#3f8f4a', { roughness: 0.5 });
+const mRojo = M('#b23a2e', { metalness: 0.3, roughness: 0.5 }), mMotor = M('#2a5db0', { metalness: 0.35, roughness: 0.45 }), mAlu = M('#c9ccd0', { metalness: 0.7, roughness: 0.35 }), mBronce = M('#b08d57', { metalness: 0.7, roughness: 0.35 });
+const mFe = M('#596069', { metalness: 0.5, roughness: 0.5 }), mChapa = M('#b9bfc4', { metalness: 0.6, roughness: 0.4, side: T.DoubleSide }), mMalla = new T.MeshStandardMaterial({ map: tMalla, transparent: true, alphaTest: 0.3, side: T.DoubleSide, color: '#ffffff', metalness: 0.4, roughness: 0.6 });
+tMalla.format = T.RGBAFormat;
+const pick = []; const G = { prot: new T.Group(), txt: new T.Group() }; sc.add(G.prot, G.txt);
+const reg = (m, n, d, par) => { m.userData = { n, d }; m.castShadow = m.receiveShadow = true; if (n) pick.push(m); (par || sc).add(m); return m; };
+const box = (w, h, d, x, y, z, mat, n, ds, par) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return reg(m, n, ds, par); };
+const cyl = (rt, rb, h, x, y, z, mat, n, ds, par, rot) => { const m = new T.Mesh(new T.CylinderGeometry(rt, rb, h, 40), mat); m.position.set(x, y, z); if (rot) m.rotation.set(...rot); return reg(m, n, ds, par); };
+const pipe = (pts, rr, mat, n, ds, par) => { for (let i = 1; i < pts.length; i++) { const A = new T.Vector3(...pts[i - 1]), B = new T.Vector3(...pts[i]), v = B.clone().sub(A), L = v.length(); const m = new T.Mesh(new T.CylinderGeometry(rr, rr, L, 20), mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()); reg(m, n, ds, par); const s = new T.Mesh(new T.SphereGeometry(rr * 1.18, 16, 10), mat); s.position.copy(B); reg(s, n, ds, par); } };
+
+// terreno
+const ter = new T.Mesh(new T.PlaneGeometry(30, 30), M('#6f8f45', { map: tPasto, roughness: 1 })); ter.rotation.x = -Math.PI / 2; ter.receiveShadow = true; sc.add(ter);
+box(8.6, 0.04, 4.2, 0.6, 0.02, 0, M('#c9c5bc', { map: tVereda }), 'Vereda / piso existente', '', sc);
+
+// bases de hormigón 15 cm
+const yB = 0.04 + 0.15;
+box(1.8, 0.15, 1.8, -1.45, 0.04 + 0.075, 0, mH, 'Base de hormigón del tanque · 1,80 × 1,80 × 0,15 m', 'Hormigón con malla de acero, nivelada', sc);
+box(2.7, 0.15, 1.2, 1.2, 0.04 + 0.075, 0, mH, 'Base de hormigón de bombas · 2,70 × 1,20 × 0,15 m', 'Hormigón con malla de acero, nivelada', sc);
+
+// tanque botellón 2.000 L
+const xT = -1.45, rT = 0.72, hT = 1.66;
+const prof = [[0, 0], [0.66, 0], [0.72, 0.06], [0.72, 1.22], [0.64, 1.42], [0.42, 1.56], [0.26, 1.6], [0.26, 1.66], [0, 1.66]].map(([a, b]) => new T.Vector2(a, b));
+const tkM = new T.Mesh(new T.LatheGeometry(prof, 64), mTk); tkM.position.set(xT, yB, 0); reg(tkM, 'Tanque botellón de polietileno · 2.000 L', 'Ø 1,45 m × 1,66 m de alto · sobre base de hormigón 15 cm', sc);
+[0.35, 0.7, 1.05].forEach(y => { const t = new T.Mesh(new T.TorusGeometry(0.722, 0.014, 8, 64), M('#1a4384', { roughness: 0.6 })); t.rotation.x = Math.PI / 2; t.position.set(xT, yB + y, 0); reg(t, 'Tanque botellón de polietileno · 2.000 L', '', sc); });
+cyl(0.29, 0.29, 0.07, xT, yB + hT + 0.035, 0, M('#163a72'), 'Tapa roscada de inspección', '', sc);
+
+// acometida termofusión (A2.2) con flotante
+const yIn = yB + 1.36;
+pipe([[-4.6, 0.06, -0.7], [-2.35, 0.06, -0.7], [-2.35, yIn, -0.7], [xT - 0.55, yIn, -0.3]], 0.032, mPPR, 'Cañería de termofusión 3/4" · desde acometida', 'Rubro A2.2 · 12 m · entrada al tanque con válvula flotante', sc);
+cyl(0.05, 0.05, 0.1, -2.35, 0.9, -0.7, mBronce, 'Llave de paso de la acometida', '', sc);
+
+// colector de succión H°G°
+const yS = yB + 0.22, zS = -0.42;
+pipe([[xT + rT - 0.02, yS, -0.2], [xT + rT + 0.25, yS, -0.2], [xT + rT + 0.25, yS, zS], [2.0, yS, zS]], 0.045, mHG, 'Colector de succión H°G° 1 1/2"', 'Toma desde la salida inferior del tanque', sc);
+const esclusa = (x, y, z, rot, nom) => { const g = new T.Group(); g.position.set(x, y, z); if (rot) g.rotation.set(...rot); sc.add(g);
+  reg(new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.11, 20), mBronce), nom || 'Válvula esclusa', 'Bronce · permite aislar cada equipo', g);
+  const v = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.12, 8), mAlu); v.position.y = 0.1; reg(v, '', '', g);
+  const w = new T.Mesh(new T.TorusGeometry(0.055, 0.011, 8, 24), mRojo); w.rotation.x = Math.PI / 2; w.position.y = 0.16; reg(w, nom || 'Válvula esclusa', '', g); return g; };
+esclusa(xT + rT + 0.12, yS, -0.2, [0, 0, Math.PI / 2], 'Válvula esclusa de salida del tanque');
+
+// bombas
+const yD = yB + 0.95, zD = -0.12;
+const bomba = (x, s, nom, ds) => { const g = new T.Group(); g.position.set(x, yB, 0.08); sc.add(g);
+  reg(new T.Mesh(new T.BoxGeometry(0.42 * s, 0.05, 0.75 * s), mFe), nom, 'Bancada metálica anclada a la base', g).position.y = 0.025;
+  const mot = new T.Mesh(new T.CylinderGeometry(0.14 * s, 0.14 * s, 0.42 * s, 32), mMotor); mot.rotation.x = Math.PI / 2; mot.position.set(0, 0.2 * s + 0.05, 0.12 * s); reg(mot, nom, ds, g);
+  for (let i = 0; i < 7; i++) { const f = new T.Mesh(new T.TorusGeometry(0.142 * s, 0.006 * s, 6, 32), mMotor); f.position.set(0, 0.2 * s + 0.05, -0.04 * s + i * 0.05 * s); reg(f, nom, ds, g); }
+  const tapa = new T.Mesh(new T.CylinderGeometry(0.15 * s, 0.15 * s, 0.07 * s, 32), mAlu); tapa.rotation.x = Math.PI / 2; tapa.position.set(0, 0.2 * s + 0.05, 0.36 * s); reg(tapa, nom + ' · tapa del ventilador', '', g);
+  box(0.12 * s, 0.09 * s, 0.1 * s, 0, 0.36 * s + 0.05, 0.12 * s, mMotor, nom + ' · bornera', '', g);
+  const vol = new T.Mesh(new T.CylinderGeometry(0.17 * s, 0.17 * s, 0.13 * s, 32), mRojo); vol.rotation.x = Math.PI / 2; vol.position.set(0, 0.2 * s + 0.05, -0.18 * s); reg(vol, nom + ' · cuerpo de bomba', ds, g);
+  return { x, yEje: yB + 0.2 * s + 0.05, zVol: 0.08 - 0.18 * s, top: yB + 0.37 * s + 0.05 }; };
+const B1 = bomba(0.45, 1.35, 'Bomba centrífuga de impulsión 5 HP', 'Trifásica · impulsa el agua del tanque hacia la red del local');
+const B2 = bomba(1.45, 0.95, 'Bomba jockey 2 HP', 'Mantiene la presión de la red y evita el arranque continuo de la bomba principal');
+[B1, B2].forEach((b, i) => {
+  pipe([[b.x, yS, zS], [b.x, yS, b.zVol - 0.18], [b.x, b.yEje, b.zVol - 0.18], [b.x, b.yEje, b.zVol - 0.08]], i ? 0.032 : 0.04, mHG, 'Succión H°G° de la bomba ' + (i ? 'jockey' : '5 HP'), '', sc);
+  esclusa(b.x, yS + 0.0, zS + 0.14, [Math.PI / 2, 0, 0], 'Válvula esclusa de succión');
+  pipe([[b.x, b.top - 0.02, b.zVol], [b.x, yD, b.zVol], [b.x, yD, zD]], i ? 0.03 : 0.038, mHG, 'Impulsión H°G° de la bomba ' + (i ? 'jockey' : '5 HP'), '', sc);
+  cyl(0.055, 0.055, 0.12, b.x, b.top + 0.18, b.zVol, mBronce, 'Válvula de retención', 'Evita el retorno del agua hacia la bomba', sc);
+  esclusa(b.x, b.top + 0.4, b.zVol, [0, 0, Math.PI / 2], 'Válvula esclusa de impulsión'); });
+
+// colector de impulsión, tanque hidroneumático y salida
+const xH = 2.15, zH = 0.3;
+pipe([[B1.x, yD, zD], [2.55, yD, zD]], 0.042, mHG, 'Colector de impulsión H°G° 1 1/4"', 'Une ambas bombas con el tanque hidroneumático y la salida', sc);
+pipe([[xH, yD, zD], [xH, yD, zH], [xH, yB + 0.92, zH]], 0.03, mHG, 'Conexión al tanque hidroneumático', '', sc);
+const hid = new T.Mesh(new T.CapsuleGeometry(0.2, 0.42, 8, 24), mMotor); hid.position.set(xH, yB + 0.45, zH); reg(hid, 'Tanque hidroneumático 100 L', 'Con membrana · amortigua arranques y mantiene la presión', sc);
+box(0.3, 0.06, 0.3, xH, yB + 0.03, zH, mFe, 'Pie del tanque hidroneumático', '', sc);
+cyl(0.045, 0.045, 0.08, 2.35, yD + 0.08, zD, mAlu, 'Presostatos y manómetro', 'Controlan el arranque y parada de las bombas', sc);
+const man = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.03, 24), M('#f2f2f2', { metalness: 0.4, roughness: 0.3 })); man.rotation.x = Math.PI / 2; man.position.set(2.35, yD + 0.2, zD + 0.02); reg(man, 'Manómetro', '', sc);
+pipe([[2.55, yD, zD], [2.55, 0.06, zD], [4.9, 0.06, zD]], 0.034, mPPR, 'Salida a la red del local · termofusión', 'Rubros A2.3 y A2.4 · 48 m + 21 m hasta los puntos de consumo', sc);
+
+// tablero eléctrico
+box(0.08, 1.7, 0.08, 3.0, 0.04 + 0.85, 0.6, mFe, 'Poste del tablero', '', sc);
+box(0.46, 0.56, 0.2, 3.0, 1.45, 0.48, M('#d6d8da', { metalness: 0.4, roughness: 0.45 }), 'Tablero eléctrico IP65', 'Llaves termomagnéticas, guardamotores y contactores para bomba 5 HP y jockey 2 HP', sc);
+box(0.36, 0.08, 0.01, 3.0, 1.57, 0.375, M('#1b1a18'), 'Tablero eléctrico · visor de llaves TM', '', sc);
+pipe([[3.0, 1.17, 0.48], [3.0, 0.06, 0.48], [B2.x, 0.06, 0.48], [B2.x, yB + 0.05, 0.48]], 0.016, M('#3a3a3a'), 'Electroducto y cable a bombas', '', sc);
+pipe([[B2.x, 0.06, 0.48], [B1.x, 0.06, 0.48], [B1.x, yB + 0.05, 0.48]], 0.016, M('#3a3a3a'), 'Electroducto y cable a bombas', '', sc);
+
+// protección metálica de bombas
+const px0 = -0.15, px1 = 2.55, pz0 = -0.6, pz1 = 0.6, pH = 1.55;
+[[px0, pz0], [px1, pz0], [px0, pz1], [px1, pz1], [(px0 + px1) / 2, pz0], [(px0 + px1) / 2, pz1]].forEach(([x, z]) => box(0.05, pH, 0.05, x, yB + pH / 2, z, mFe, 'Columna de caño 40 × 40', 'Protección metálica de las bombas', G.prot));
+[pz0, pz1].forEach(z => { box(px1 - px0, 0.04, 0.04, (px0 + px1) / 2, yB + pH, z, mFe, 'Viga de caño 40 × 40', '', G.prot); });
+[px0, px1].forEach(x => box(0.04, 0.04, pz1 - pz0, x, yB + pH, 0, mFe, 'Viga de caño 40 × 40', '', G.prot));
+const malla = (w, h, x, y, z, ry) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mMalla); m.position.set(x, y, z); m.rotation.y = ry || 0; reg(m, 'Malla metálica de protección', 'Permite ventilación y visibilidad de los equipos', G.prot); m.castShadow = false; };
+malla(px1 - px0, pH - 0.1, (px0 + px1) / 2, yB + pH / 2, pz0); malla(pz1 - pz0, pH - 0.1, px1, yB + pH / 2, 0, Math.PI / 2); malla(pz1 - pz0, pH - 0.1, px0, yB + pH / 2, 0, Math.PI / 2);
+const techo = new T.Mesh(new T.BoxGeometry(px1 - px0 + 0.3, 0.02, pz1 - pz0 + 0.35), mChapa); techo.position.set((px0 + px1) / 2, yB + pH + 0.07, 0); techo.rotation.x = 0.08; reg(techo, 'Techo de chapa de la protección', 'Protege bombas y tablero de la lluvia', G.prot);
+
+// baranda existente adaptada como puerta de abrir (A1.4)
+const mBar = M('#30343a', { metalness: 0.5, roughness: 0.5 });
+const baranda = (len, par, nom) => { const g = new T.Group(); par.add(g); [0.05, 0.95].forEach(y => { const m = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, len, 12), mBar); m.rotation.z = Math.PI / 2; m.position.set(len / 2, y, 0); reg(m, nom, 'Rubro A1.4 · baranda existente desmontada y adaptada', g); }); for (let x = 0.0; x <= len + 0.001; x += 0.13) { const v = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.9, 8), mBar); v.position.set(x, 0.5, 0); reg(v, nom, '', g); } return g; };
+const zR = 1.1, xR0 = -2.55, xR1 = -0.35;
+const lado = baranda(2.1, sc, 'Baranda metálica de protección del tanque'); lado.position.set(xR0, 0.04, zR - 2.1 + 0.0); lado.rotation.y = -Math.PI / 2; lado.position.set(xR0, 0.04, -1.0);
+const fijo = baranda(1.1, sc, 'Baranda metálica de protección del tanque'); fijo.position.set(xR0, 0.04, zR);
+const puertaG = new T.Group(); puertaG.position.set(xR1, 0.04, zR); sc.add(puertaG);
+const pu = baranda(1.08, puertaG, 'Puerta de abrir · baranda adaptada'); pu.position.set(-1.08, 0, 0);
+[0.2, 0.8].forEach(y => cyl(0.03, 0.03, 0.09, xR1, 0.04 + y, zR, mAlu, 'Bisagra de la puerta', '', sc));
+box(0.05, 1.0, 0.05, xR1, 0.04 + 0.5, zR, mBar, 'Poste de la puerta', '', sc);
+box(0.05, 0.12, 0.05, -1.43, 0.04 + 0.5, zR + 0.03, mAlu, 'Pasador con porta candado', '', puertaG).position.set(-1.05, 0.5, 0.04);
+
+// textos
+const etq = (txt, x, y, z, big) => { const lines = txt.split('\n'); const f = big ? 40 : 30; const c = document.createElement('canvas'); const g0 = c.getContext('2d'); g0.font = `700 ${f}px system-ui`; const w = Math.ceil(Math.max(...lines.map(l => g0.measureText(l).width))) + 28; c.width = w; c.height = lines.length * (f + 8) + 16; const g = c.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(0, 0, w, c.height); g.strokeStyle = '#1b1a18'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, c.height - 3); g.font = `700 ${f}px system-ui`; g.fillStyle = '#1b1a18'; g.textAlign = 'center'; g.textBaseline = 'top'; lines.forEach((l, i) => g.fillText(l, w / 2, 9 + i * (f + 8)));
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false })); const k = 0.0042; s.scale.set(w * k, c.height * k, 1); s.position.set(x, y, z); s.renderOrder = 20; G.txt.add(s); };
+etq('Tanque 2.000 L\nØ 1,45 × 1,66 m', xT - 0.95, yB + hT - 0.1, 0.6, true);
+etq('Bomba 5 HP', B1.x, yB + 1.95, 0.2); etq('Jockey 2 HP', B2.x, yB + 1.95, 0.2);
+etq('Hidroneumático\n100 L', xH + 0.35, yB + 1.25, zH + 0.3); etq('Tablero\nllaves TM', 3.0, 2.05, 0.48);
+etq('Base H° 15 cm', xT, 0.45, 1.05); etq('Base H° 15 cm', 1.2, 0.45, 0.78);
+etq('Acometida\ntermofusión', -3.9, 0.5, -0.7); etq('Salida a la red\ntermofusión', 4.3, 0.45, zD);
+etq('Baranda adaptada\ncomo puerta', -1.4, 1.35, zR + 0.1);
+
+// tooltip
+const ray = new T.Raycaster(), mv = new T.Vector2(), tip = $('tip');
+const vis = o => { let p = o; while (p) { if (!p.visible) return false; p = p.parent; } return true; };
+r.domElement.addEventListener('pointermove', (ev) => { mv.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1); ray.setFromCamera(mv, cam); const h = ray.intersectObjects(pick.filter(vis), false).find(x => x.object.userData.n && x.object.material !== mMalla);
+  if (h) { tip.style.display = 'block'; tip.style.left = Math.min(ev.clientX + 14, innerWidth - 310) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; tip.innerHTML = h.object.userData.n + (h.object.userData.d ? '<i>' + h.object.userData.d + '</i>' : ''); } else tip.style.display = 'none'; });
+
+// vistas y botones
+const ir = (p, t) => { const p0 = cam.position.clone(), t0 = ctl.target.clone(), P = new T.Vector3(...p), Q = new T.Vector3(...t); let k = 0; const st = () => { k = Math.min(1, k + 0.04); const u = k * k * (3 - 2 * k); cam.position.lerpVectors(p0, P, u); ctl.target.lerpVectors(t0, Q, u); if (k < 1) requestAnimationFrame(st); }; st(); };
+const on = (id) => ['vG', 'vB', 'vP'].forEach(b => $(b).classList.toggle('on', b === id));
+$('vG').onclick = () => { on('vG'); ir([far(4.6), far(3.6), far(6.4)], [0.4, 0.9, 0]); };
+$('vB').onclick = () => { on('vB'); ir([1.4 + far(1.2), 1.5, far(2.6)], [1.2, 0.6, 0]); };
+$('vP').onclick = () => { on('vP'); ir([0.4, far(11), 0.01], [0.4, 0, 0]); };
+$('bPr').onclick = () => { G.prot.visible = !G.prot.visible; $('bPr').textContent = G.prot.visible ? 'Quitar protección' : 'Colocar protección'; };
+let pGoal = 0, pA = 0; $('bPu').onclick = () => { pGoal = pGoal ? 0 : 1; $('bPu').textContent = pGoal ? 'Cerrar puerta' : 'Abrir puerta'; };
+$('bC').onclick = () => { G.txt.visible = !G.txt.visible; $('bC').textContent = G.txt.visible ? 'Ocultar textos' : 'Mostrar textos'; };
+cam.position.set(far(4.6), far(3.6), far(6.4)); ctl.target.set(0.4, 0.9, 0);
+(function loop() { requestAnimationFrame(loop); fit(); pA += (pGoal - pA) * 0.08; puertaG.rotation.y = -pA * 1.6; ctl.update(); r.render(sc, cam); })();
+</script></body></html>

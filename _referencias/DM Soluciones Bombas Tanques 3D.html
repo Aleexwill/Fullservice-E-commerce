@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>DM Soluciones · Bombas de recirculación y conexión de tanques · 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#e9e7e3;font-family:system-ui,sans-serif}
+#v{position:absolute;inset:0}
+#top{position:absolute;left:12px;right:12px;top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}#top>*{pointer-events:auto}
+#hd{max-width:min(720px,100%);box-sizing:border-box;font-weight:800;font-size:17px;color:#1b1a18;line-height:1.2;background:rgba(255,255,255,.88);padding:8px 12px;border-radius:8px}
+#hd span{display:block;font-size:11.5px;font-weight:500;color:#55524d;margin-top:3px}
+#bt{display:flex;gap:6px;flex-wrap:wrap}
+#bt button{padding:6px 9px;font:600 11.5px system-ui;border:1px solid #c9c5bd;background:#fff;border-radius:7px;cursor:pointer;white-space:nowrap}
+#bt button.on{background:#1b1a18;color:#fff;border-color:#1b1a18}
+#tip{position:absolute;pointer-events:none;background:rgba(27,26,24,.93);color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;max-width:300px;display:none;line-height:1.35}
+#tip i{display:block;font-style:normal;color:#d9d5cc;font-size:11px;margin-top:2px}
+#ley{position:absolute;left:12px;bottom:10px;right:224px;display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#33312e;background:rgba(255,255,255,.9);padding:6px 10px;border-radius:6px;max-width:calc(100vw - 24px);box-sizing:border-box}
+#ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#ed{position:absolute;right:12px;top:130px;width:200px;box-sizing:border-box;background:rgba(255,255,255,.95);border:1px solid #d6d2ca;border-radius:10px;padding:10px;font-size:12px;color:#1b1a18;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 190px);overflow:auto}
+#ed b{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6f6b64}
+#ed .g{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#ed button{padding:6px 6px;font:600 11.5px system-ui;border:1px solid #c9c5bd;background:#fff;border-radius:6px;cursor:pointer}
+#ed button.on{background:#1b1a18;color:#fff;border-color:#1b1a18}
+#ed button.del{color:#a3261c;border-color:#e3b5b0}
+#ed input{width:100%;box-sizing:border-box;padding:4px 6px;font:12px ui-monospace,monospace;border:1px solid #c9c5bd;border-radius:5px}
+#sel{font-size:11.5px;color:#55524d;line-height:1.35}
+#zw{position:absolute;right:224px;bottom:56px;z-index:5;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+#zm{display:flex;flex-direction:row;background:#fff;border:1px solid #c9c5bd;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#zm button{width:28px!important;height:26px!important;padding:0;font:700 14px system-ui!important;line-height:1;color:#1b1a18;background:#fff;border:0!important;cursor:pointer}
+#zm button:hover{background:#f0eee9}#zm button.on{background:#1b1a18;color:#fff}#zm button+button{border-left:1px solid #dedbd5!important}#zm button+button{border-top:1px solid #dedbd5}
+@page{size:A4 landscape;margin:8mm}
+#pr{display:none}
+@media print{html,body{height:auto;overflow:visible;background:#fff}#v,#top,#tip,#ley,#ed,#zw{display:none!important}#pr{display:block}#pr img{width:100%;display:block;border:1px solid #ccc}#pr h1{font:800 16px system-ui;margin:0 0 2px}#pr p{font:11px system-ui;color:#444;margin:0 0 8px}}
+.x{position:absolute;top:3px;right:4px;width:20px;height:20px;padding:0;font:700 13px system-ui;line-height:1;color:#6f6b64;background:transparent;border:0;border-radius:4px;cursor:pointer}.x:hover{background:#f0eee9;color:#1b1a18}
+#hd,#ley,#ed{position:relative}#hd{padding-right:30px!important}#ley{padding-right:28px!important}
+#ley{position:absolute}#ed{position:absolute}
+#pl{display:none}
+@page plano{size:A3 landscape;margin:7mm}
+#pl{page:plano;font-family:system-ui,sans-serif;color:#111}
+#pl .hoja{border:1.6px solid #111;padding:5mm;box-sizing:border-box;width:100%;height:279mm;display:grid;grid-template-columns:minmax(0,1fr) 108mm;gap:4mm}
+#pl .vis{display:grid;grid-template-rows:auto 1fr;gap:3mm;min-height:0}
+#pl .vis2{display:grid;grid-template-columns:1fr 1fr;gap:3mm;min-height:0}
+#pl figure{margin:0;border:1px solid #111;display:flex;flex-direction:column;min-height:0}
+#pl figure img{width:100%;flex:1;object-fit:contain;min-height:0;display:block}
+#pl figcaption{font:700 9pt system-ui;padding:1.5mm 2mm;border-top:1px solid #111;display:flex;justify-content:space-between}
+#pl .der{display:flex;flex-direction:column;gap:3mm;min-height:0}
+#pl table{width:100%;border-collapse:collapse;font-size:7.6pt}
+#pl th,#pl td{border:1px solid #111;padding:1mm 1.4mm;text-align:left;vertical-align:top}
+#pl th{background:#e9e9e9;font-size:7pt;text-transform:uppercase;letter-spacing:.04em}
+#pl td.n{text-align:right;white-space:nowrap}
+#pl .bloque{border:1px solid #111}
+#pl .bloque h3{margin:0;padding:1.2mm 2mm;font-size:8pt;text-transform:uppercase;letter-spacing:.06em;background:#111;color:#fff}
+#pl .bloque p{margin:0;padding:1.5mm 2mm;font-size:7.6pt;line-height:1.4}
+#pl .rot{display:grid;grid-template-columns:1fr 1fr;border:1.6px solid #111;margin-top:auto}
+#pl .rot div{border:1px solid #111;padding:1.2mm 2mm;font-size:7.4pt;line-height:1.3}
+#pl .rot div b{display:block;font-size:6.4pt;text-transform:uppercase;letter-spacing:.06em;color:#555;font-weight:600}
+#pl .rot .w{grid-column:1/-1}
+#pl .rot .t{font-size:11pt;font-weight:800}
+@media print{body.pl #pr{display:none!important}body.pl #pl{display:block}body:not(.pl) #pl{display:none!important}}
+#sm{position:absolute;left:12px;bottom:90px;max-width:430px;background:rgba(255,255,255,.96);border:2px solid #f26b21;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.5;color:#1b1a18;display:none}
+#sm b{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#b4470f}
+#sm button{margin-top:6px;margin-right:6px;padding:4px 9px;font:600 11px system-ui;border:1px solid #c9c5bd;background:#fff;border-radius:5px;cursor:pointer}
+#cmw{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:60;overflow:auto}
+#cmw .caja{background:#fff;margin:28px auto;width:min(1000px,94vw);padding:18px 22px 24px;border-radius:10px;font:12px system-ui;color:#111;box-sizing:border-box}
+#cmw h2{margin:0 0 2px;font-size:18px}#cmw h3{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #111;padding-bottom:3px}
+#cmw table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:6px}#cmw th,#cmw td{border:1px solid #bbb;padding:4px 6px;text-align:left}#cmw th{background:#eee;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}#cmw td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#cmw tr.t td{font-weight:700;background:#f6f6f6}
+#cmw .bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}#cmw .bar button{padding:7px 13px;font:600 12px system-ui;border:1px solid #c9c5bd;background:#fff;border-radius:6px;cursor:pointer}#cmw .bar button.p{background:#1b1a18;color:#fff;border-color:#1b1a18}
+@media print{body.cm #pr,body.cm #pl{display:none!important}body.cm #cmw{display:block!important;position:static;background:none;overflow:visible}body.cm #cmw .caja{margin:0;width:auto;padding:0}body.cm #cmw .bar{display:none}body:not(.cm) #cmw,#sm{display:none!important}#cmw h3{break-after:avoid}#cmw table{break-inside:auto}#cmw tr{break-inside:avoid}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="v"></div>
+<div id="top"><div id="hd"><button class="x" data-x="hd" title="Esconder">✕</button>DM Soluciones · Recirculación y conexión de tanques<span>Tanques 11, 12 y 13: 3 bombas neumáticas de doble diafragma · salida inferior → retorno arriba al centro · Tanques 3 y 4: conexión de bombas</span></div>
+<div id="bt"><button id="vG" class="on">Vista general</button><button id="vB">Tanques 11 · 12 · 13</button><button id="vD">Detalle bomba neumática</button><button id="vA">Tanques 3 y 4</button><button id="vU">Ver desde abajo</button><button id="bM" title="Cambiar lo que hace el clic izquierdo">✥ Desplazar</button><button id="bF" class="on">Flujo</button><button id="bT">Ocultar textos</button><button id="bShow" style="display:none">Mostrar paneles</button><button id="bMd" title="Vuelve el diseño existente semitransparente con líneas, para distinguir lo que vas agregando">✏ Modo diseño</button><button id="bCm">📋 Cómputo métrico</button><button id="bPl" style="background:#1f4fb8;color:#fff;border-color:#1f4fb8">📐 Plano constructivo</button><button id="bP" style="background:#1b1a18;color:#fff;border-color:#1b1a18">🖨 Imprimir</button></div></div>
+<div id="tip"></div>
+<div id="sm"><b>Selección · Shift + clic</b><div id="smT"></div><button id="smC">Limpiar selección</button><button id="smP">Ver en cómputo</button></div>
+<div id="cmw"><div class="caja"><div class="bar"><button class="p" id="cmP">🖨 Imprimir planilla</button><button id="cmX">Cerrar</button></div><div id="cmB"></div></div></div>
+<div id="pl"><div class="hoja"><div class="vis"><figure><img id="plF" alt="" /><figcaption><span>VISTA FRONTAL · ELEVACIÓN</span><span>Cotas en metros</span></figcaption></figure><div class="vis2"><figure><img id="plP" alt="" /><figcaption><span>PLANTA</span><span>Cotas en metros</span></figcaption></figure><figure><img id="plI" alt="" /><figcaption><span>VISTA ISOMÉTRICA</span><span>Referencial</span></figcaption></figure></div></div>
+<div class="der"><table><thead><tr><th>N°</th><th>Descripción</th><th>Cant.</th><th>Un.</th></tr></thead><tbody id="plT"></tbody></table>
+<div class="bloque"><h3>Notas técnicas</h3><p>1. Bombas neumáticas de doble diafragma 1½", cuerpo de aluminio, diafragmas PTFE/Santoprene, aire comprimido 6 a 7 bar con filtro regulador y manómetro.<br>2. Succión desde la salida inferior de cada tanque con válvula esférica inox. y manguera reforzada 1½".<br>3. Retorno en caño inox. 1½" por el costado del tanque, fijado con abrazaderas cada 0,80 m, descarga arriba al centro.<br>4. Soportes metálicos 0,55 × 0,45 m anclados al piso con amortiguadores de goma.<br>5. Tanques 3 y 4, bombas centrífugas y colector existentes: se indican como referencia de conexión.<br>6. Verificar medidas en obra antes de fabricar.</p></div>
+<div class="rot"><div class="w t">FULL SERVICE &amp; CLEAN · The Wealth Group S.A.</div><div class="w"><b>Proyecto</b>Recirculación de producto en tanques 11, 12 y 13 · conexión de bombas en tanques 3 y 4</div><div><b>Cliente</b>DM Soluciones</div><div><b>Plano N°</b>DM-01 · Hoja 1/1</div><div><b>Escala</b>Gráfica · sin escala fija</div><div><b>Fecha</b><span id="plD"></span></div><div><b>Dibujó</b>Ing. Edgar Mendez</div><div><b>Revisó / aprobó</b>&nbsp;</div></div></div></div></div>
+<div id="pr"><h1>DM Soluciones · Recirculación y conexión de tanques</h1><p id="prS"></p><img id="prI" alt="" /></div>
+<div id="zw"><div id="zm"><button id="cur" class="on" title="Cursor: volver a seleccionar y editar piezas (Esc)" style="font-size:20px">↖</button></div><div id="zm"><button id="pL" title="Mover la vista a la izquierda" style="width:34px;height:32px;font-size:15px;border-top:0">◀</button><button id="pU" title="Mover la vista arriba" style="width:34px;height:32px;font-size:15px">▲</button><button id="pH" title="Manito: arrastrá para desplazar la vista completa" style="width:34px;height:32px;font-size:17px;border-top:0">✋</button><button id="pD" title="Mover la vista abajo" style="width:34px;height:32px;font-size:15px">▼</button><button id="pR" title="Mover la vista a la derecha" style="width:34px;height:32px;font-size:15px;border-top:0">▶</button></div><div id="zm"><button id="gIz" title="Girar a la izquierda (mantener para girar continuo)">⟲</button><button id="gAu" title="Giro automático">▶</button><button id="gDe" title="Girar a la derecha (mantener para girar continuo)">⟳</button></div><div id="zm"><button id="zIn" title="Acercar">+</button><button id="zOut" title="Alejar">−</button></div></div>
+<div id="ed"><div style="display:flex;align-items:center;justify-content:space-between"><b>Agregar</b><button class="x" data-x="ed" title="Esconder" style="position:static">✕</button></div><div class="g"><button data-a="cano">Caño</button><button data-a="valvula">Válvula</button><button data-a="te">Derivación (T)</button><button data-a="codo">Codo 90°</button><button data-a="bomba">Motor / bomba</button><button data-a="neum">Bomba neumática</button><button data-a="soporte">Soporte</button><button data-a="tanque">Tanque</button></div>
+<b>Cañería libre</b><span style="font-size:10.5px;color:#55524d;line-height:1.4"><b style="font-size:10.5px;letter-spacing:0;text-transform:none;color:#1b1a18">Ctrl + arrastrar</b>: dibujar caño · empezá en la punta de otro caño para hacer la curva · Shift: tramo vertical · Alt: sin escuadra · cerca de un tanque se conecta con brida</span>
+<label>Ø caño nuevo (m)<input id="iDN" value="0,05" /></label>
+<div class="g"><button data-h="valv">+ Válvula en caño</button><button data-h="sopP">Soporte a piso</button><button data-h="sopW">Soporte a pared</button><button data-h="">Listo</button></div>
+<b>Ocultar / mostrar</b><div class="g"><button id="oH">👁 Ocultar objeto</button><button id="oU">Deshacer</button><button id="oA" style="grid-column:1/-1">Mostrar todo</button></div>
+<b>Pieza seleccionada</b><div id="sel">Hacé clic en una pieza agregada para moverla.</div>
+<div class="g"><button id="mT" class="on">Mover</button><button id="mR">Girar</button></div>
+<label id="lLen" style="display:none">Largo / alto (m)<input id="iLen" /></label>
+<label id="lDia" style="display:none">Diámetro (m)<input id="iDia" /></label>
+<div class="g"><button id="bDup">Duplicar</button><button id="bDel" class="del">Borrar</button></div>
+<span style="font-size:10.5px;color:#86817b;line-height:1.35">Arrastrá las flechas para mover · Supr borra · Ctrl+D duplica · Esc cancela · se guarda solo</span></div>
+<div id="ley"><button class="x" data-x="ley" title="Esconder">✕</button><span><i style="background:#c9ccd0"></i>Tanques y cañería inox.</span><span><i style="background:#1f4fb8"></i>Estructura y bases</span><span><i style="background:#2a2a2a"></i>Manguera de succión</span><span><i style="background:#4aa3ff"></i>Aire comprimido</span><span><i style="background:#2fbf5a"></i>Flujo del producto</span><span>Clic sostenido: desplazar · clic derecho: girar · rueda: acercar · Shift + clic: seleccionar y medir</span></div>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+const $ = (i) => document.getElementById(i);
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.outputColorSpace = T.SRGBColorSpace; $('v').appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color('#e9e7e3');
+sc.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new T.PerspectiveCamera(30, 1, 0.05, 200);
+sc.add(new T.HemisphereLight('#ffffff', '#8a857c', 0.7));
+const sun = new T.DirectionalLight('#ffffff', 1.4); sun.position.set(6, 14, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -12, right: 16, top: 10, bottom: -6 }); sc.add(sun);
+const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.screenSpacePanning = true; ctl.maxPolarAngle = Math.PI; ctl.minPolarAngle = 0; ctl.minDistance = 2.2; ctl.maxDistance = 55; ctl.enablePan = true; ctl.panSpeed = 1.1; ctl.zoomToCursor = true; ctl.zoomSpeed = 0.35; ctl.dampingFactor = 0.08; ctl.keyPanSpeed = 25; ctl.listenToKeyEvents(window);
+const MODOS = { girar: { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.PAN }, mover: { LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE } };
+let modoVista = localStorage.getItem('twg-dm-3d-modo') || 'mover'; ctl.mouseButtons = MODOS[modoVista]; ctl.touches = { ONE: modoVista === 'mover' ? T.TOUCH.PAN : T.TOUCH.ROTATE, TWO: T.TOUCH.DOLLY_PAN };
+addEventListener('keydown', (e) => { if (e.key === 'Shift') ctl.mouseButtons = MODOS[modoVista === 'mover' ? 'girar' : 'mover']; });
+addEventListener('keyup', (e) => { if (e.key === 'Shift') ctl.mouseButtons = MODOS[modoVista]; }); r.domElement.addEventListener('dblclick', () => { if (!selG) $('vG').click(); });
+const fit = () => { const w = innerWidth || 900, h = innerHeight || 600; r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit();
+const far = (k) => k * 1.28 * Math.max(1, 1.7 / (cam.aspect || 1.7));
+
+const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
+const inox = M('#c9ccd0', { metalness: 0.85, roughness: 0.28 }), galv = M('#b9bcbf', { metalness: 0.7, roughness: 0.42 }), azul = M('#1f4fb8', { metalness: 0.3, roughness: 0.4 }), rojo = M('#c8261e', { roughness: 0.5 }), negro = M('#2a2a2a', { roughness: 0.75 }), aire = M('#4aa3ff', { roughness: 0.5 }), alu = M('#8f959b', { metalness: 0.75, roughness: 0.35 }), verdeM = M('#a9b07a', { roughness: 0.6, metalness: 0.2 }), gris = M('#6d7277', { metalness: 0.5, roughness: 0.45 });
+let SECTOR = 'General'; const pick = [], G = { txt: new T.Group(), flujo: new T.Group() }; sc.add(G.txt, G.flujo);
+const reg = (m, n, d) => { m.userData = { n, d, sec: SECTOR }; m.castShadow = m.receiveShadow = true; if (n) pick.push(m); sc.add(m); return m; };
+const box = (w, h, d, x, y, z, mat, n, ds) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return reg(m, n, ds); };
+const cyl = (rr, h, x, y, z, mat, n, ds, ax, seg) => { const m = new T.Mesh(new T.CylinderGeometry(rr, rr, h, seg || 40), mat); m.position.set(x, y, z); if (ax === 'x') m.rotation.z = Math.PI / 2; if (ax === 'z') m.rotation.x = Math.PI / 2; return reg(m, n, ds); };
+const STD = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6], CXN = [];
+const pulg = (rr, n) => { const s = String(n || ''); const fr = s.match(/(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)\s*"/); if (fr) return (+(fr[1] || 0)) + (+fr[2]) / (+fr[3]); const m = s.match(/(\d+)?\s*(½|¼|¾)?\s*"/); if (m && (m[1] || m[2])) return (+(m[1] || 0)) + ({ '½': 0.5, '¼': 0.25, '¾': 0.75 }[m[2]] || 0); return rr < 0.02 ? 0.75 : rr < 0.03 ? 1 : rr < 0.047 ? 1.5 : rr < 0.06 ? 2 : 3; };
+const pStd = (dia) => STD.reduce((a, b) => Math.abs(b - dia / 0.0254) < Math.abs(a - dia / 0.0254) ? b : a);
+const fPul = (v) => { const e = Math.floor(v), f = +(v - e).toFixed(2); return (e || '') + ({ 0.5: '½', 0.25: '¼', 0.75: '¾' }[f] || '') + '"'; };
+const f2 = (v) => (Math.round(v * 100) / 100).toLocaleString('es-PY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pvcM = M('#ecebe6', { roughness: 0.45 }); const mSold = M('#6f5f4b', { roughness: 0.95, metalness: 0.4 });
+const cordon = (P, D, rr, inch, cx, owner) => { const t = new T.Mesh(new T.TorusGeometry(rr * 1.05, Math.max(0.006, rr * 0.17), 8, 28), mSold); t.position.copy(P); t.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), D); t.castShadow = true;
+  t.userData = { n: 'Costura de soldadura', d: 'Caño ' + fPul(inch) + ' · 1 soldadura = ' + fPul(inch).replace('"', '') + ' pulgadas diametrales · perímetro ' + (Math.PI * inch).toFixed(1).replace('.', ',') + '"', k: 'sold', inch, cx, sec: SECTOR }; if (owner) owner.add(t); else { pick.push(t); sc.add(t); } return t; };
+const pipe = (pts, rr, mat, n, ds) => { const cuenta = mat === inox || mat === aire || mat === pvcM, sold = mat === inox, inch = pulg(rr, n), cx = cuenta ? CXN.length : null, C = { sec: SECTOR, n, inch, mt: mat === aire ? 'aire' : mat === pvcM ? 'pvc' : 'inox', m: 0, codos: 0, sold: 0 }; if (cuenta) CXN.push(C);
+  for (let i = 1; i < pts.length; i++) { const A = new T.Vector3(...pts[i - 1]), B = new T.Vector3(...pts[i]), v = B.clone().sub(A), L = v.length(); if (L < 1e-4) continue; const D = v.clone().normalize();
+    const m = new T.Mesh(new T.CylinderGeometry(rr, rr, L, 20), mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), D); reg(m, n, cuenta ? (ds ? ds + ' · ' : '') + 'Ø ' + fPul(inch) + ' · tramo ' + f2(L) + ' m' : ds); if (cuenta) Object.assign(m.userData, { k: 'tubo', len: L, inch, mt: C.mt, cx }); C.m += L;
+    if (i < pts.length - 1) { const s = new T.Mesh(new T.SphereGeometry(rr * 1.02, 16, 12), mat); s.position.copy(B); reg(s, n, cuenta ? 'Codo 90° Ø ' + fPul(inch) : ds); if (cuenta) Object.assign(s.userData, { k: 'codo', inch, cx }); C.codos++; }
+    if (sold) { const o = Math.min(rr * 1.3, L / 2); cordon(A.clone().addScaledVector(D, o), D, rr, inch, cx); cordon(B.clone().addScaledVector(D, -o), D, rr, inch, cx); C.sold += 2; for (let s = 6; s < L - 0.05; s += 6) { cordon(A.clone().addScaledVector(D, s), D, rr, inch, cx); C.sold++; } } } };
+const hose = (pts, rr, mat, n, ds) => { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))); return reg(new T.Mesh(new T.TubeGeometry(c, 60, rr, 14, false), mat), n, ds); };
+const valvula = (x, y, z, ax, n) => { reg(Object.assign(new T.Mesh(new T.SphereGeometry(0.075, 18, 14), inox), {}), n || 'Válvula esférica inox.', 'Manija roja · apertura y cierre manual').position.set(x, y, z); const h = box(ax === 'x' ? 0.05 : 0.24, 0.025, ax === 'x' ? 0.24 : 0.05, x + (ax === 'x' ? 0 : 0.1), y + 0.1, z + (ax === 'x' ? 0.1 : 0), rojo, n || 'Válvula esférica inox.', 'Manija roja · apertura y cierre manual'); return h; };
+const brida = (x, y, z, ax, rr) => cyl(rr || 0.09, 0.03, x, y, z, inox, 'Brida / unión clamp', '', ax);
+const label = (txt, x, y, z, big) => { const lines = txt.split('\n'), f = big ? 44 : 30; const c = document.createElement('canvas'), g0 = c.getContext('2d'); g0.font = `700 ${f}px system-ui`; const w = Math.ceil(Math.max(...lines.map(l => g0.measureText(l).width))) + 28; c.width = w; c.height = lines.length * (f + 8) + 16; const g = c.getContext('2d'); g.fillStyle = big ? 'rgba(27,26,24,.9)' : 'rgba(255,255,255,.95)'; g.fillRect(0, 0, w, c.height); if (!big) { g.strokeStyle = '#1b1a18'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, c.height - 2); } g.font = `700 ${f}px system-ui`; g.fillStyle = big ? '#fff' : '#1b1a18'; g.textBaseline = 'top'; lines.forEach((l, i) => g.fillText(l, 14, 8 + i * (f + 8)));
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false })); const k = big ? 0.0062 : 0.0046; s.scale.set(w * k, c.height * k, 1); s.position.set(x, y, z); s.renderOrder = 20; G.txt.add(s); };
+const numero = (n, x, y, z) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill(); g.fillStyle = '#b3202a'; g.font = '800 150px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 128, 140); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.CircleGeometry(0.27, 40), new T.MeshBasicMaterial({ map: t })); m.position.set(x, y, z); sc.add(m); };
+
+// nave
+const piso = box(30, 0.1, 17.5, 3, -0.05, 0.75, M('#c7c3bb', { roughness: 0.95, transparent: true }), 'Piso de hormigón', '');
+box(30, 6, 0.2, 3, 3, -3.4, M('#ecebe7', { roughness: 0.95 }), 'Pared', '');
+
+// ===== Tanques 11, 12 y 13 =====
+const RB = 1.15, YB0 = 1.0, YB1 = 4.1, flujos = [];
+const yAir = 4.55, zAir = RB + 0.75; SECTOR = 'Aire comprimido';
+pipe([[-6.6, yAir, zAir], [2.9, yAir, zAir]], 0.03, aire, 'Línea de aire comprimido 3/4"', 'Alimentación de las bombas neumáticas · 6 a 7 bar · con purga');
+[-5, -2, 1].forEach((x, i) => { const nro = String(11 + i); SECTOR = 'Tanque ' + nro;
+  cyl(RB, YB1 - YB0, x, (YB0 + YB1) / 2, 0, galv, 'Tanque ' + nro, 'Tanque cilíndrico de acero existente');
+  cyl(RB + 0.01, 0.06, x, YB1, 0, galv, 'Tanque ' + nro + ' · tapa superior', '');
+  cyl(RB + 0.04, 0.2, x, YB0 - 0.1, 0, azul, 'Anillo de apoyo', 'Base metálica azul existente');
+  [45, 135, 225, 315].forEach(a => { const t = a * Math.PI / 180; const m = box(0.12, 0.8, 0.5, x + Math.sin(t) * (RB - 0.15), 0.4, Math.cos(t) * (RB - 0.15), azul, 'Pata de apoyo', 'Chapa plegada azul existente'); m.rotation.y = t; });
+  numero(nro, x - 0.45, 3.55, RB + 0.02);
+  // salida inferior
+  const zV = RB + 0.32, xp = x + 0.62, zp = RB + 0.62;
+  pipe([[x, YB0 - 0.2, 0], [x, 0.32, 0], [x, 0.32, zV - 0.12]], 0.045, inox, 'Salida inferior del tanque ' + nro + ' · 1½"', 'Toma desde el fondo del tanque');
+  valvula(x, 0.32, zV, 'z', 'Válvula esférica de salida · tanque ' + nro);
+  brida(x, 0.32, zV + 0.1, 'z');
+  // soporte y bomba
+  [[-0.24, -0.18], [0.24, -0.18], [-0.24, 0.18], [0.24, 0.18]].forEach(([dx, dz]) => box(0.035, 0.42, 0.035, xp + dx, 0.21, zp + dz, gris, 'Soporte metálico de la bomba', 'Caño 30 × 30 con anclaje al piso'));
+  box(0.56, 0.03, 0.44, xp, 0.43, zp, gris, 'Soporte metálico de la bomba', 'Base 0,55 × 0,45 m con amortiguadores de goma');
+  const yP = 0.78;
+  box(0.16, 0.42, 0.22, xp, yP, zp, alu, 'Bomba neumática de doble diafragma 1½"', 'Cuerpo central con válvula de aire · ' + 'recircula el producto del tanque ' + nro);
+  [-1, 1].forEach(s => { cyl(0.19, 0.09, xp + s * 0.14, yP, zp, alu, 'Cámara de diafragma', 'Diafragmas de PTFE/Santoprene', 'x'); cyl(0.07, 0.03, xp + s * 0.2, yP, zp, gris, 'Tapa de cámara', '', 'x'); });
+  pipe([[xp - 0.2, yP - 0.28, zp], [xp + 0.2, yP - 0.28, zp]], 0.042, alu, 'Múltiple de succión (entrada abajo)', '');
+  pipe([[xp - 0.2, yP + 0.28, zp], [xp + 0.2, yP + 0.28, zp]], 0.042, alu, 'Múltiple de descarga (salida arriba)', '');
+  [-0.2, 0.2].forEach(dx => { pipe([[xp + dx, yP - 0.28, zp], [xp + dx, yP + 0.28, zp]], 0.03, alu, 'Bomba neumática de doble diafragma 1½"', ''); });
+  // succión: manguera
+  hose([[x, 0.32, zV + 0.12], [x + 0.05, 0.26, zp - 0.05], [x + 0.25, 0.4, zp], [xp - 0.2, yP - 0.28, zp]], 0.042, negro, 'Manguera de succión 1½" reforzada', 'Desde la salida inferior del tanque a la entrada de la bomba');
+  // aire
+  box(0.08, 0.16, 0.08, xp + 0.05, 1.25, zp + 0.22, aire, 'Filtro regulador con manómetro', 'Regula la presión de aire y por lo tanto el caudal');
+  pipe([[xp + 0.05, 1.33, zp + 0.22], [xp + 0.05, yAir, zp + 0.22], [xp + 0.05, yAir, zAir]], 0.015, aire, 'Bajada de aire comprimido', 'Con válvula de corte');
+  hose([[xp + 0.05, 1.17, zp + 0.22], [xp + 0.05, 1.0, zp + 0.2], [xp, yP + 0.05, zp + 0.12]], 0.012, aire, 'Manguera de aire 8 mm', '');
+  // descarga hasta arriba al centro
+  const zS = RB + 0.1, xs = x + 0.35;
+  const desc = [[xp, yP + 0.28, zp], [xp, 1.45, zp], [xs, 1.45, zS], [xs, YB1 + 0.32, zS], [x, YB1 + 0.32, 0], [x, YB1 + 0.05, 0]];
+  pipe(desc, 0.035, inox, 'Retorno de recirculación inox. 1½"', 'Sube por el costado del tanque y descarga arriba al centro');
+  valvula(xp, 1.25, zp, 'x', 'Válvula de descarga de la bomba');
+  brida(x, YB1 + 0.07, 0, null, 0.1);
+  [1.9, 2.7, 3.5].forEach(y => box(0.08, 0.05, 0.14, xs, y, zS - 0.04, gris, 'Abrazadera de fijación al tanque', 'Cada 0,80 m'));
+  flujos.push([[x, YB0 - 0.2, 0], [x, 0.32, 0], [x, 0.32, zV + 0.12], [x + 0.25, 0.4, zp], [xp - 0.2, yP - 0.28, zp], [xp, yP + 0.28, zp]].concat(desc.slice(1)).concat([[x, YB0 + 1.2, 0]]));
+});
+// ===== interconexión inferior entre tanques 11, 12 y 13 (según video) =====
+SECTOR = 'Interconexión inferior 11 · 12 · 13';
+const zI = -0.32, yI = 0.15, xs3 = [-5, -2, 1].map(x => x - 0.38);
+pipe([[xs3[0], YB0 - 0.2, zI], [xs3[0], yI, zI], [xs3[2], yI, zI], [xs3[2], YB0 - 0.2, zI]], 0.038, pvcM, 'Interconexión inferior PVC 1½"', 'Une los fondos de los tanques 11, 12 y 13 · caño a 15 cm del piso');
+pipe([[xs3[1], YB0 - 0.2, zI], [xs3[1], yI, zI]], 0.038, pvcM, 'Bajada del fondo del tanque 12 · PVC 1½"', 'Conecta con T a la interconexión');
+const te12 = reg(new T.Mesh(new T.SphereGeometry(0.05, 16, 12), pvcM), 'Derivación en T PVC 1½"', 'Toma del tanque 12'); te12.position.set(xs3[1], yI, zI); te12.userData.k = 'te';
+xs3.forEach((x, i) => { const nro = 11 + i; cyl(0.05, 0.06, x, YB0 - 0.32, zI, pvcM, 'Unión doble PVC · tanque ' + nro, 'Permite desarmar la bajada'); valvula(x, YB0 - 0.5, zI, 'x', 'Válvula esférica de fondo · tanque ' + nro); cyl(0.045, 0.05, x, YB0 - 0.2, zI, inox, 'Salida de fondo del tanque ' + nro, 'Niple de acero en el fondo'); });
+[-3.5, -0.5, -5.9, 0.2].forEach(x => box(0.2, 0.1, 0.16, x, 0.05, zI, M('#b7ab98', { roughness: 0.95 }), 'Taco de apoyo', 'Bloque de hormigón bajo el caño'));
+[-5, -2, 1].forEach(x => { [[45, 225], [135, 315]].forEach(([a1, a2]) => { const p1 = new T.Vector3(x + Math.sin(a1 * Math.PI / 180) * (RB - 0.2), 0.12, Math.cos(a1 * Math.PI / 180) * (RB - 0.2)), p2 = new T.Vector3(x + Math.sin(a2 * Math.PI / 180) * (RB - 0.2), 0.72, Math.cos(a2 * Math.PI / 180) * (RB - 0.2)); const v = p2.clone().sub(p1); const m = box(0.05, v.length(), 0.03, 0, 0, 0, azul, 'Arriostramiento diagonal', 'Planchuela azul entre patas'); m.position.copy(p1).add(p2).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()); }); });
+flujos.push([[xs3[0], YB0 - 0.2, zI], [xs3[0], yI, zI], [xs3[2], yI, zI], [xs3[2], YB0 - 0.2, zI]]);
+label('Interconexión inferior\nPVC 1½" entre fondos', -3.5, 0.3, -1.4);
+// ===== bomba eléctrica entre tanques 12 y 13 (según video) =====
+SECTOR = 'Bomba eléctrica 12 · 13';
+{ const xb = -0.5, zb = 0.55, yb = 0.5, yE = yb + 0.17;
+  [[-0.28, -0.2], [0.28, -0.2], [-0.28, 0.2], [0.28, 0.2]].forEach(([dx, dz]) => box(0.05, yb, 0.05, xb + dx, yb / 2, zb + dz, M('#5b4636', { roughness: 0.9 }), 'Banco soporte de la bomba', 'Patas 5 × 5 con travesaños'));
+  box(0.64, 0.04, 0.48, xb, yb, zb, M('#5b4636', { roughness: 0.9 }), 'Banco soporte de la bomba', 'Tablero 0,65 × 0,50 m');
+  cyl(0.13, 0.36, xb - 0.12, yE, zb, gris, 'Motor eléctrico de la bomba', 'Monofásico/trifásico · con tapa de ventilador', 'x');
+  cyl(0.15, 0.12, xb + 0.14, yE, zb, gris, 'Bomba centrífuga eléctrica 1½"', 'Voluta con succión frontal y descarga superior · trasvase entre tanques 12 y 13', 'x');
+  box(0.12, 0.1, 0.1, xb - 0.12, yE + 0.17, zb, gris, 'Caja de conexión del motor', '');
+  const yI2 = 0.15, zI2 = -0.32;
+  const suc = [[xb, yI2, zI2], [xb, yI2, zb - 0.45], [xb + 0.28, yI2, zb - 0.45], [xb + 0.28, yE, zb - 0.45], [xb + 0.28, yE, zb], [xb + 0.21, yE, zb]];
+  pipe(suc, 0.038, pvcM, 'Succión de la bomba · PVC 1½"', 'Derivación en T desde la interconexión inferior de los tanques');
+  const t2 = reg(new T.Mesh(new T.SphereGeometry(0.05, 16, 12), pvcM), 'Derivación en T PVC 1½"', 'Toma de succión de la bomba eléctrica'); t2.position.set(xb, yI2, zI2); t2.userData.k = 'te';
+  valvula(xb + 0.28, 0.35, zb - 0.45, 'z', 'Válvula esférica de succión · bomba eléctrica');
+  cyl(0.05, 0.06, xb + 0.28, yE - 0.12, zb - 0.45, pvcM, 'Unión doble PVC · succión', 'Permite retirar la bomba');
+  const yTop = YB1 + 0.32, xR = xb + 0.14, zR = zb - 0.12;
+  pipe([[xR, yE + 0.15, zb], [xR, yE + 0.35, zb], [xR, yE + 0.35, zR], [xR, yTop, zR]], 0.038, pvcM, 'Descarga de la bomba · PVC 1½"', 'Sube junto a los tanques hasta la parte superior');
+  valvula(xR, yE + 0.55, zR, 'z', 'Válvula esférica de descarga · bomba eléctrica');
+  cyl(0.05, 0.06, xR, yE + 0.8, zR, pvcM, 'Unión doble PVC · descarga', '');
+  cyl(0.05, 0.1, xR, yE + 1.0, zR, gris, 'Válvula de retención 1½"', 'Evita el retorno al parar la bomba');
+  const t3 = reg(new T.Mesh(new T.SphereGeometry(0.05, 16, 12), pvcM), 'Derivación en T PVC 1½"', 'Reparte la descarga a los tanques 12 y 13'); t3.position.set(xR, yTop, zR); t3.userData.k = 'te';
+  const a12 = [[xR, yTop, zR], [-2 + 0.25, yTop, zR], [-2 + 0.25, YB1 + 0.05, zR]], a13 = [[xR, yTop, zR], [1 - 0.25, yTop, zR], [1 - 0.25, YB1 + 0.05, zR]];
+  pipe(a12, 0.038, pvcM, 'Llenado del tanque 12 · PVC 1½"', 'Descarga por la tapa superior');
+  pipe(a13, 0.038, pvcM, 'Llenado del tanque 13 · PVC 1½"', 'Descarga por la tapa superior');
+  valvula(-1.35, yTop, zR, 'x', 'Válvula de llenado · tanque 12'); valvula(0.4, yTop, zR, 'x', 'Válvula de llenado · tanque 13');
+  [1.9, 2.7, 3.5].forEach(y => box(0.06, 0.05, 0.12, xR, y, zR - 0.08, gris, 'Abrazadera de fijación', 'Cada 0,80 m'));
+  flujos.push(suc.concat([[xR, yE + 0.15, zb], [xR, yE + 0.35, zR], [xR, yTop, zR], [1 - 0.25, yTop, zR], [1 - 0.25, YB1 + 0.05, zR]]));
+  label('Bomba eléctrica\nentre tanques 12 y 13', xb, 1.55, zb + 0.6);
+}
+SECTOR = 'Tanque 13';
+label('TANQUES 11 · 12 · 13\n3 bombas neumáticas de recirculación', -2, 4.6, 0.4, true);
+label('Retorno arriba\nal centro', -3.5, 4.75, -0.3);
+label('Bomba neumática\ndoble diafragma 1½"', -1.0, 1.75, RB + 1.25);
+label('Salida inferior\ncon válvula', -3.0, 0.2, RB + 1.0);
+label('Línea de aire\ncomprimido', 2.3, yAir + 0.35, zAir);
+
+// ===== Tanques 3 y 4 =====
+SECTOR = 'Tanques 3 y 4';
+const RA = 1.3, YA0 = 0.75, YA1 = 3.6, XA = [7.2, 11.2];
+XA.forEach((x, i) => { const nro = String(3 + i);
+  cyl(RA, YA1 - YA0, x, (YA0 + YA1) / 2, 0, azul, 'Tanque ' + nro, 'Tanque existente');
+  cyl(RA + 0.01, 0.05, x, YA1, 0, azul, 'Tanque ' + nro + ' · tapa', '');
+  for (let k = 0; k < 4; k++) { const t = (k * 90 + 20) * Math.PI / 180; box(0.1, YA0, 0.1, x + Math.sin(t) * (RA - 0.1), YA0 / 2, Math.cos(t) * (RA - 0.1), azul, 'Pata de apoyo', ''); }
+  [1.3, 2.2, 3.1].forEach(y => cyl(RA + 0.025, 0.06, x, y, 0, M('#183f96', { metalness: 0.3, roughness: 0.4 }), 'Anillo de refuerzo', ''));
+  numero(nro, x - 0.4, 2.7, RA + 0.03); });
+const yH = 0.55, zH = 0.55;
+pipe([[XA[0] + 0.7, YA0 + 0.05, 0.9], [XA[0] + 0.7, yH, 0.9], [XA[0] + 0.7, yH, zH], [XA[1] - 0.7, yH, zH], [XA[1] - 0.7, yH, 0.9], [XA[1] - 0.7, YA0 + 0.05, 0.9]], 0.05, inox, 'Colector de succión inox. 2"', 'Une las salidas inferiores de los tanques 3 y 4');
+valvula(XA[0] + 1.25, yH, zH, 'z', 'Válvula de salida · tanque 3'); valvula(XA[1] - 1.25, yH, zH, 'z', 'Válvula de salida · tanque 4');
+brida(XA[0] + 1.55, yH, zH, 'x'); brida(XA[1] - 1.55, yH, zH, 'x');
+const P = [{ x: 8.75, big: true, t: XA[0] }, { x: 9.65, big: false, t: XA[1] }];
+P.forEach((p, i) => { const zv = 1.55, yv = 0.55;
+  pipe([[p.x, yH, zH], [p.x, yH, zv - 0.12]], 0.045, inox, 'Succión de la bomba ' + (i + 1), '');
+  valvula(p.x, yH, zv - 0.4, 'x', 'Válvula de succión · bomba ' + (i + 1));
+  cyl(p.big ? 0.27 : 0.2, 0.13, p.x, yv, zv, p.big ? verdeM : inox, p.big ? 'Bomba centrífuga 1 (existente)' : 'Bomba centrífuga 2 inox. (existente)', 'Voluta · eje horizontal', 'z');
+  cyl(p.big ? 0.18 : 0.14, p.big ? 0.7 : 0.5, p.x, yv, zv + (p.big ? 0.48 : 0.36), p.big ? verdeM : alu, p.big ? 'Motor eléctrico bomba 1' : 'Motor eléctrico bomba 2', 'Trifásico', 'z');
+  if (p.big) box(0.55, 0.3, 1.0, p.x, 0.15, zv + 0.4, M('#8a8577', { roughness: 0.9 }), 'Base de hormigón de la bomba 1', '');
+  else [[-0.15, 0], [0.15, 0], [-0.15, 0.55], [0.15, 0.55]].forEach(([dx, dz]) => box(0.03, 0.4, 0.03, p.x + dx, 0.2, zv + 0.05 + dz, gris, 'Soporte metálico bomba 2', ''));
+  const yTop = YA1 + 0.35 + i * 0.25, d = [[p.x, yv + (p.big ? 0.27 : 0.2), zv], [p.x, 1.25, zv], [p.x, 1.25, 1.05], [p.x, yTop, 1.05], [p.t, yTop, 1.05], [p.t, yTop, 0], [p.t, YA1 + 0.04, 0]];
+  pipe(d, 0.04, inox, 'Descarga bomba ' + (i + 1) + ' → tanque ' + (i + 3), 'Cañería inox. con válvula y retención');
+  valvula(p.x, 1.02, zv, 'z', 'Válvula de descarga · bomba ' + (i + 1));
+  cyl(0.06, 0.16, p.x, 1.25, zv - 0.25, inox, 'Válvula de retención', 'Evita el retorno del producto', 'z');
+  flujos.push([[XA[0] + 0.7, YA0 + 0.05, 0.9], [XA[0] + 0.7, yH, 0.9], [XA[0] + 0.7, yH, zH], [p.x, yH, zH], [p.x, yH, zv - 0.12]].concat(d).concat([[p.t, YA0 + 1.2, 0]])); });
+label('TANQUES 3 Y 4\nconexión de bombas', 9.2, 4.45, 0.4, true);
+label('Colector de succión\ncon válvulas', 9.2, 0.15, 2.3);
+label('Bomba 1', 8.4, 1.15, 2.4); label('Bomba 2', 10.1, 1.0, 2.3);
+
+SECTOR = 'General';
+pick.forEach(o => { const n = o.userData.n || '', g = o.geometry && o.geometry.type; if (o.userData.k) return;
+  if (/^Válvula/.test(n) && g === 'SphereGeometry') o.userData.k = 'valv'; else if (/^Brida/.test(n)) o.userData.k = 'brida';
+  else if (/Soporte/.test(n) && g === 'BoxGeometry' && o.geometry.parameters.width >= 0.4) o.userData.k = 'sop';
+  else if (/^Bomba neumática/.test(n) && g === 'BoxGeometry') o.userData.k = 'bomba'; else if (/^Bomba centrífuga/.test(n)) o.userData.k = 'bomba';
+  else if (/^Manguera/.test(n) && g === 'TubeGeometry') Object.assign(o.userData, { k: 'mang', len: o.geometry.parameters.path.getLength(), inch: pulg(o.geometry.parameters.radius, n) });
+  else if (/^Abrazadera/.test(n)) o.userData.k = 'abr'; else if (/^Filtro regulador/.test(n)) o.userData.k = 'freg'; });
+// flujo animado
+const mF = new T.MeshBasicMaterial({ color: '#2fbf5a' });
+const part = flujos.map(path => { const V = path.map(p => new T.Vector3(...p)); const L = [0]; for (let i = 1; i < V.length; i++) L.push(L[i - 1] + V[i].distanceTo(V[i - 1])); const n = Math.round(L[L.length - 1] / 0.35); const ps = []; for (let k = 0; k < n; k++) { const s = new T.Mesh(new T.SphereGeometry(0.035, 10, 8), mF); s.renderOrder = 5; G.flujo.add(s); ps.push(s); } return { V, L, ps }; });
+const mover = (t) => part.forEach(({ V, L, ps }) => { const tot = L[L.length - 1]; ps.forEach((s, k) => { const d = ((k / ps.length) * tot + t * 0.45) % tot; let i = 1; while (i < L.length - 1 && L[i] < d) i++; const u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); s.position.lerpVectors(V[i - 1], V[i], u); }); });
+
+// tooltip
+const ray = new T.Raycaster(), mv = new T.Vector2(), tip = $('tip');
+r.domElement.addEventListener('pointermove', (e) => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mv, cam); const h = ray.intersectObjects(pick, false)[0]; if (h) { tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; tip.innerHTML = h.object.userData.n + (h.object.userData.d ? '<i>' + h.object.userData.d + '</i>' : ''); } else tip.style.display = 'none'; });
+
+// vistas
+const ir = (p, t) => { const p0 = cam.position.clone(), t0 = ctl.target.clone(), P1 = new T.Vector3(...p), T1 = new T.Vector3(...t); let k = 0; const st = () => { k = Math.min(1, k + 0.035); const u = k * k * (3 - 2 * k); cam.position.lerpVectors(p0, P1, u); ctl.target.lerpVectors(t0, T1, u); if (k < 1) requestAnimationFrame(st); }; st(); };
+const on = (id) => ['vG', 'vB', 'vD', 'vA', 'vU'].forEach(b => $(b).classList.toggle('on', b === id));
+const V = { vG: () => [[3.1, 6.6, far(19.5)], [3.1, 2.7, 0]], vB: () => [[-2, 3.9, far(10.4)], [-2, 2.95, 0.6]], vD: () => [[0.75, 1.9, 4.6], [-1.4, 0.85, 1.7]], vA: () => [[9.2, 3.5, far(8.4)], [9.2, 2.0, 0.6]], vU: () => [[-2, -5.5, far(6.5)], [-2, 0.6, 0.3]] };
+Object.keys(V).forEach(k => $(k).onclick = () => { on(k); ir(...V[k]()); });
+const txtM = () => { $('bM').textContent = modoVista === 'mover' ? '✥ Clic: desplazar' : '⟳ Clic: girar'; $('bM').classList.toggle('on', modoVista === 'mover'); $('v').style.cursor = modoVista === 'mover' ? 'grab' : 'default'; };
+$('bM').onclick = () => { modoVista = modoVista === 'mover' ? 'girar' : 'mover'; localStorage.setItem('twg-dm-3d-modo', modoVista); ctl.mouseButtons = MODOS[modoVista]; ctl.touches.ONE = modoVista === 'mover' ? T.TOUCH.PAN : T.TOUCH.ROTATE; txtM(); }; txtM();
+r.domElement.addEventListener('pointerdown', () => { if (modoVista === 'mover') $('v').style.cursor = 'grabbing'; }); addEventListener('pointerup', () => { if (modoVista === 'mover') $('v').style.cursor = 'grab'; });
+$('bF').onclick = () => { G.flujo.visible = !G.flujo.visible; $('bF').classList.toggle('on', G.flujo.visible); };
+$('bT').onclick = () => { G.txt.visible = !G.txt.visible; $('bT').textContent = G.txt.visible ? 'Ocultar textos' : 'Mostrar textos'; };
+const [p0, t0] = V.vG(); cam.position.set(...p0); ctl.target.set(...t0);
+// ===== editor de piezas =====
+const KEY = 'twg-dm-3d-piezas-v1', NOM = { cano: 'Caño inox.', valvula: 'Válvula esférica', te: 'Derivación en T', codo: 'Codo 90°', bomba: 'Motor + bomba centrífuga', neum: 'Bomba neumática doble diafragma', soporte: 'Soporte metálico', tanque: 'Tanque' };
+const extras = [], add = (g, m) => { m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+const C = (rr, h, mat, ax, x, y, z) => { const m = new T.Mesh(new T.CylinderGeometry(rr, rr, h, 28), mat); if (ax === 'x') m.rotation.z = Math.PI / 2; if (ax === 'z') m.rotation.x = Math.PI / 2; m.position.set(x || 0, y || 0, z || 0); return m; };
+const B = (w, hh, d, mat, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, hh, d), mat); m.position.set(x || 0, y || 0, z || 0); return m; };
+const FAB = {
+  cano: (g, p) => { const L = p.len || 1, rr = (p.dia || 0.08) / 2; add(g, C(rr, L, inox, 'x', L / 2)); add(g, C(rr * 1.8, 0.03, inox, 'x', 0.015)); add(g, C(rr * 1.8, 0.03, inox, 'x', L - 0.015)); },
+  valvula: (g, p) => { const rr = (p.dia || 0.08) / 2; add(g, C(rr, 0.36, inox, 'x')); add(g, new T.Mesh(new T.SphereGeometry(rr * 1.9, 18, 14), inox)); add(g, B(0.05, 0.03, 0.26, rojo, 0, rr * 2.2, 0.1)); },
+  te: (g, p) => { const rr = (p.dia || 0.08) / 2; add(g, C(rr, 0.4, inox, 'x')); add(g, C(rr, 0.22, inox, null, 0, 0.11)); add(g, new T.Mesh(new T.SphereGeometry(rr * 1.05, 16, 12), inox)); },
+  codo: (g, p) => { const rr = (p.dia || 0.08) / 2; add(g, C(rr, 0.2, inox, 'x', -0.1)); add(g, C(rr, 0.2, inox, null, 0, 0.1)); add(g, new T.Mesh(new T.SphereGeometry(rr * 1.05, 16, 12), inox)); },
+  bomba: (g) => { add(g, B(0.5, 0.25, 0.95, M('#8a8577', { roughness: 0.9 }), 0, 0.125, 0.3)); add(g, C(0.22, 0.12, verdeM, 'z', 0, 0.5, 0)); add(g, C(0.16, 0.6, verdeM, 'z', 0, 0.5, 0.42)); add(g, C(0.05, 0.25, inox, 'z', 0, 0.5, -0.18)); add(g, C(0.045, 0.2, inox, null, 0, 0.8, 0)); },
+  neum: (g) => { add(g, B(0.16, 0.42, 0.22, alu, 0, 0.45)); [-1, 1].forEach(s => add(g, C(0.19, 0.09, alu, 'x', s * 0.14, 0.45))); add(g, C(0.042, 0.42, alu, 'x', 0, 0.17)); add(g, C(0.042, 0.42, alu, 'x', 0, 0.73)); add(g, B(0.08, 0.16, 0.08, aire, 0.05, 0.9, 0.2)); },
+  soporte: (g, p) => { const hh = p.len || 0.45; [[-0.25, -0.2], [0.25, -0.2], [-0.25, 0.2], [0.25, 0.2]].forEach(([x, z]) => add(g, B(0.04, hh, 0.04, gris, x, hh / 2, z))); add(g, B(0.58, 0.03, 0.46, gris, 0, hh)); },
+  tanque: (g, p) => { const hh = p.len || 2.5, rr = (p.dia || 2) / 2; add(g, C(rr, hh, galv, null, 0, 0.8 + hh / 2)); add(g, C(rr + 0.04, 0.2, azul, null, 0, 0.7)); [45, 135, 225, 315].forEach(a => { const t = a * Math.PI / 180; const m = add(g, B(0.12, 0.7, 0.45, azul, Math.sin(t) * (rr - 0.15), 0.35, Math.cos(t) * (rr - 0.15))); m.rotation.y = t; }); } };
+const DEF = { cano: { len: 1, dia: 0.08 }, valvula: { dia: 0.08 }, te: { dia: 0.08 }, codo: { dia: 0.08 }, soporte: { len: 0.45 }, tanque: { len: 2.5, dia: 2 } };
+const crear = (d) => { const g = new T.Group(); g.userData = { extra: true, d }; FAB[d.t](g, d); g.position.fromArray(d.p); g.rotation.set(...d.r); g.traverse(o => { if (o.isMesh) { const u = o.userData || {}; o.userData = Object.assign({}, u, u.k === 'sold' ? {} : { n: NOM[d.t] + ' (agregado)', d: u.dd || 'Clic para seleccionar' }, { root: g, sec: 'Agregados en el diseño' }); pick.push(o); } });
+  const KT = { valvula: 'valv', valv2: 'valv', te: 'te', codo: 'codo', bomba: 'bomba', neum: 'bomba', soporte: 'sop', sopP: 'sop', sopW: 'sop', tanque: 'tanque' }, f0 = g.children.find(c => c.isMesh);
+  if (f0 && KT[d.t] && !f0.userData.k) Object.assign(f0.userData, { k: KT[d.t], inch: pStd(d.dia || 0.05) });
+  if (f0 && d.t === 'cano') Object.assign(f0.userData, { k: 'tubo', len: d.len || 1, inch: pStd(d.dia || 0.08), mt: 'inox' }); sc.add(g); extras.push(g); return g; };
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(extras.map(g => Object.assign({}, g.userData.d, { p: g.position.toArray().map(v => +v.toFixed(3)), r: [g.rotation.x, g.rotation.y, g.rotation.z].map(v => +v.toFixed(4)) })))); } catch (e) {} };
+const tc = new TransformControls(cam, r.domElement); tc.setTranslationSnap(0.05); tc.setRotationSnap(Math.PI / 12); sc.add(tc);
+let usoTc = false, selG = null;
+tc.addEventListener('dragging-changed', e => { ctl.enabled = !e.value; if (e.value) usoTc = true; else guardar(); });
+const N = (v) => parseFloat(String(v).replace(',', '.'));
+let manijas = () => {}, clicExtra = () => false;
+const seleccionar = (g) => { selG = g; manijas(g); if (g) tc.attach(g); else tc.detach(); const d = g && g.userData.d; $('sel').textContent = d ? NOM[d.t] + ' · ' + g.position.toArray().map(v => v.toFixed(2).replace('.', ',')).join(' / ') + ' m' : 'Hacé clic en una pieza agregada para moverla.';
+  const hayL = d && ['cano', 'soporte', 'tanque'].includes(d.t), hayD = d && d.t !== 'bomba' && d.t !== 'neum' && d.t !== 'soporte'; $('lLen').style.display = hayL ? '' : 'none'; $('lDia').style.display = hayD ? '' : 'none'; if (hayL) $('iLen').value = String(d.len).replace('.', ','); if (hayD) $('iDia').value = String(d.dia).replace('.', ','); };
+const rehacer = (cambio) => { if (!selG) return; const d = Object.assign({}, selG.userData.d, cambio, { p: selG.position.toArray(), r: [selG.rotation.x, selG.rotation.y, selG.rotation.z] }); borrar(true); const g = crear(d); guardar(); seleccionar(g); };
+const borrar = (silencio) => { if (!selG) return; tc.detach(); selG.traverse(o => { const i = pick.indexOf(o); if (i >= 0) pick.splice(i, 1); }); sc.remove(selG); if (!silencio) manijas(null); extras.splice(extras.indexOf(selG), 1); selG = null; if (!silencio) { guardar(); seleccionar(null); } };
+const duplicar = () => { if (!selG) return; const d = Object.assign({}, selG.userData.d, { p: selG.position.clone().add(new T.Vector3(0.4, 0, ['tramo', 'valv2', 'sopP', 'sopW'].includes(selG.userData.d.t) ? 0 : 0.4)).toArray(), r: [selG.rotation.x, selG.rotation.y, selG.rotation.z] }); const g = crear(d); guardar(); seleccionar(g); };
+document.querySelectorAll('#ed [data-a]').forEach(b => b.onclick = () => { const t = b.dataset.a; const p = ctl.target.clone(); p.y = ['cano', 'valvula', 'te', 'codo'].includes(t) ? 1 : 0; const g = crear(Object.assign({ t, p: p.toArray().map(v => +v.toFixed(2)), r: [0, 0, 0] }, DEF[t] || {})); guardar(); seleccionar(g); });
+$('mT').onclick = () => { tc.setMode('translate'); $('mT').classList.add('on'); $('mR').classList.remove('on'); };
+$('mR').onclick = () => { if (selG && WORLD.includes(selG.userData.d.t)) return; tc.setMode('rotate'); $('mR').classList.add('on'); $('mT').classList.remove('on'); };
+$('iLen').onchange = () => { const v = N($('iLen').value); if (v > 0) rehacer({ len: v }); };
+$('iDia').onchange = () => { const v = N($('iDia').value); if (v > 0) rehacer({ dia: v }); };
+$('bDel').onclick = () => borrar(); $('bDup').onclick = duplicar;
+tc.addEventListener('objectChange', () => selG && seleccionar(selG));
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if ((e.key === 'Delete' || e.key === 'Backspace') && selG) { e.preventDefault(); borrar(); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selG) { e.preventDefault(); duplicar(); } });
+let dn = null; r.domElement.addEventListener('pointerdown', (e) => { dn = [e.clientX, e.clientY]; usoTc = false; });
+r.domElement.addEventListener('pointerup', (e) => { if (!dn || usoTc || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 4) return; mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mv, cam); if (clicExtra(e)) return; const hit = ray.intersectObjects(extras, true)[0]; seleccionar(hit ? hit.object.userData.root : null); });
+try { (JSON.parse(localStorage.getItem(KEY) || '[]') || []).forEach(d => FAB[d.t] && crear(d)); } catch (e) {}
+const zoom = (f) => { const d = cam.position.clone().sub(ctl.target), L = d.length(), nL = Math.min(ctl.maxDistance, Math.max(ctl.minDistance, L * f)); const P1 = ctl.target.clone().add(d.setLength(nL)), P0 = cam.position.clone(); let k = 0; const st = () => { k = Math.min(1, k + 0.08); const u = k * k * (3 - 2 * k); cam.position.lerpVectors(P0, P1, u); if (k < 1) requestAnimationFrame(st); }; st(); };
+let zT = null; const mant = (f) => { zoom(f); zT = setInterval(() => zoom(f), 260); }, solt = () => { clearInterval(zT); zT = null; };
+[['zIn', 0.8], ['zOut', 1.25]].forEach(([id, f]) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); mant(f); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, solt)); });
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.key === '+' || e.key === '=') zoom(0.8); if (e.key === '-' || e.key === '_') zoom(1.25); });
+const girar = (ang) => { const d = cam.position.clone().sub(ctl.target), q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ang); const d1 = d.clone().applyQuaternion(q), P0 = cam.position.clone(); let k = 0; const st = () => { k = Math.min(1, k + 0.1); const u = k * k * (3 - 2 * k); const v = d.clone().applyQuaternion(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ang * u)); cam.position.copy(ctl.target).add(v); if (k < 1) requestAnimationFrame(st); }; st(); };
+let gT = null; const gMant = (a) => { girar(a); gT = setInterval(() => girar(a), 200); }, gSolt = () => { clearInterval(gT); gT = null; };
+[['gIz', -Math.PI / 12], ['gDe', Math.PI / 12]].forEach(([id, a]) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); gMant(a); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, gSolt)); });
+$('gAu').onclick = () => { ctl.autoRotate = !ctl.autoRotate; ctl.autoRotateSpeed = 0.8; $('gAu').classList.toggle('on', ctl.autoRotate); $('gAu').textContent = ctl.autoRotate ? '❚❚' : '▶'; };
+$('bP').onclick = () => { const sel = selG; tc.detach(); const w = r.domElement.width, hh = r.domElement.height; r.setSize(1754, 1050, false); cam.aspect = 1754 / 1050; cam.updateProjectionMatrix(); r.render(sc, cam);
+  $('prI').src = r.domElement.toDataURL('image/png'); $('prS').textContent = 'Tanques 11, 12 y 13: 3 bombas neumáticas de doble diafragma · Tanques 3 y 4: conexión de bombas · ' + new Date().toLocaleDateString('es-PY');
+  fit(); if (sel) tc.attach(sel); $('prI').onload = () => setTimeout(() => window.print(), 50); };
+const KP = 'twg-dm-3d-ocultos'; let ocultos = []; try { ocultos = JSON.parse(localStorage.getItem(KP) || '[]'); } catch (e) {}
+const aplicarP = () => { ['hd', 'ley', 'ed'].forEach(id => $(id).style.display = ocultos.includes(id) ? 'none' : ''); $('bShow').style.display = ocultos.length ? '' : 'none'; localStorage.setItem(KP, JSON.stringify(ocultos)); };
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { ocultos.push(b.dataset.x); aplicarP(); });
+$('bShow').onclick = () => { ocultos = []; aplicarP(); }; aplicarP();
+const LISTA = [['Bomba neumática de doble diafragma 1½", cuerpo de aluminio', 3, 'un'], ['Soporte metálico 0,55 × 0,45 m con amortiguadores', 3, 'un'], ['Válvula esférica inox. 1½" · salida inferior', 3, 'un'], ['Válvula esférica inox. 1½" · descarga de bomba', 3, 'un'], ['Manguera de succión reforzada 1½"', 4.5, 'm'], ['Caño inox. 1½" de retorno con codos', 16.5, 'm'], ['Brida / unión clamp superior al centro del tanque', 3, 'un'], ['Abrazaderas de fijación al tanque', 9, 'un'], ['Filtro regulador con manómetro', 3, 'un'], ['Línea de aire comprimido 3/4"', 9.5, 'm'], ['Bajadas de aire 1/2" con válvula de corte', 10, 'm'], ['Manguera de aire 8 mm con conectores', 3, 'gl']];
+const ortho = (L, Rr, Tp, Bt, pos, look, up) => { const c = new T.OrthographicCamera(L, Rr, Tp, Bt, 0.1, 100); c.position.set(...pos); c.up.set(...(up || [0, 1, 0])); c.lookAt(...look); c.updateProjectionMatrix(); return c; };
+const foto = (c, W, H, cotas) => { r.setSize(W, H, false); const sh = r.shadowMap.enabled; if (c.isOrthographicCamera) r.shadowMap.enabled = false; sc.traverse(o => { if (o.material) o.material.needsUpdate = true; }); if (c.isPerspectiveCamera) { c.aspect = W / H; c.updateProjectionMatrix(); } r.render(sc, c); r.shadowMap.enabled = sh; sc.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.drawImage(r.domElement, 0, 0);
+  const P = (x, y, z) => { const v = new T.Vector3(x, y, z).project(c); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+  g.strokeStyle = '#c8102e'; g.fillStyle = '#9b0d23'; g.lineWidth = 2.2; g.font = '600 26px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  (cotas || []).forEach(([a, b, txt, off]) => { let [x1, y1] = P(...a), [x2, y2] = P(...b); const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L; x1 += nx * off; y1 += ny * off; x2 += nx * off; y2 += ny * off;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); [[x1, y1], [x2, y2]].forEach(([x, y]) => { g.moveTo(x - nx * 14 - dx / L * 9, y - ny * 14 - dy / L * 9); g.lineTo(x + nx * 14 + dx / L * 9, y + ny * 14 + dy / L * 9); }); g.stroke();
+    const mx = (x1 + x2) / 2 + nx * 22, my = (y1 + y2) / 2 + ny * 22, tw = g.measureText(txt).width + 12; g.save(); g.translate(mx, my); let ang = Math.atan2(dy, dx); if (ang > Math.PI / 2 || ang < -Math.PI / 2) ang += Math.PI; g.rotate(ang); g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(-tw / 2, -16, tw, 32); g.fillStyle = '#9b0d23'; g.fillText(txt, 0, 1); g.restore(); });
+  return cv.toDataURL('image/png'); };
+$('bPl').onclick = () => { const sel = selG; tc.detach(); const bg = sc.background.clone(), txtV = G.txt.visible, flV = G.flujo.visible; sc.background = new T.Color('#ffffff'); G.txt.visible = false; G.flujo.visible = false; sun.castShadow = false; r.shadowMap.needsUpdate = true;
+  const X0 = -7, X1 = 13.6, cx = (X0 + X1) / 2;
+  const cF = ortho(X0 - cx, X1 - cx, 3.0, -3.6, [cx, 2.6, 30], [cx, 2.6, 0]);
+  const yT = YB1 + 0.32;
+  $('plF').src = foto(cF, 3000, 900, [[[-5 - RB, 0, 2], [-5 + RB, 0, 2], 'Ø ' + (RB * 2).toFixed(2).replace('.', ','), -40], [[-5, 0, 2], [-2, 0, 2], '3,00', 70], [[-2, 0, 2], [1, 0, 2], '3,00', 70], [[-6.45, 0, 2], [-6.45, YB1, 2], (YB1).toFixed(2).replace('.', ','), 0], [[-6.85, 0, 2], [-6.85, yAir, 2], 'aire ' + yAir.toFixed(2).replace('.', ','), 0], [[XA[0] - RA, 0, 2], [XA[0] + RA, 0, 2], 'Ø ' + (RA * 2).toFixed(2).replace('.', ','), -40], [[XA[0], 0, 2], [XA[1], 0, 2], (XA[1] - XA[0]).toFixed(2).replace('.', ','), 70], [[XA[1] + RA + 0.35, 0, 2], [XA[1] + RA + 0.35, YA1, 2], YA1.toFixed(2).replace('.', ','), 0]]);
+  const cP = ortho(X0 - cx, X1 - cx, 3.6, -3.6, [cx, 30, 0.2], [cx, 0, 0.2], [0, 0, -1]);
+  $('plP').src = foto(cP, 2000, 700, [[[-5, 0, -2.6], [-2, 0, -2.6], '3,00', 0], [[-2, 0, -2.6], [1, 0, -2.6], '3,00', 0], [[XA[0], 0, -2.6], [XA[1], 0, -2.6], (XA[1] - XA[0]).toFixed(2).replace('.', ','), 0], [[1 + RB + 0.5, 0, 0], [1 + RB + 0.5, 0, RB + 0.62], (RB + 0.62).toFixed(2).replace('.', ','), 0]]);
+  $('plI').src = foto(cam, 1600, 1000, []);
+  sun.castShadow = true; sc.background = bg; G.txt.visible = txtV; G.flujo.visible = flV; fit(); if (sel) tc.attach(sel);
+  $('plT').innerHTML = LISTA.map((l, i) => '<tr><td>' + String(i + 1).padStart(2, '0') + '</td><td>' + l[0] + '</td><td class="n">' + String(l[1]).replace('.', ',') + '</td><td>' + l[2] + '</td></tr>').join('');
+  $('plD').textContent = new Date().toLocaleDateString('es-PY');
+  document.body.classList.add('pl'); let n = 0; const ok = () => { if (++n === 3) setTimeout(() => { window.print(); }, 80); }; ['plF', 'plP', 'plI'].forEach(id => { const im = $(id); if (im.complete && im.naturalWidth) ok(); else im.onload = ok; }); };
+addEventListener('afterprint', () => document.body.classList.remove('pl'));
+// ===== cañería libre, válvulas en caño y soportes =====
+Object.assign(NOM, { tramo: 'Caño dibujado', valv2: 'Válvula en caño', sopP: 'Soporte a piso', sopW: 'Soporte a pared' });
+const WORLD = ['tramo', 'valv2', 'sopP', 'sopW'], WZ = -3.3, Y = new T.Vector3(0, 1, 0);
+const TANKS = [[-5, 0, RB, YB0 - 0.2, YB1], [-2, 0, RB, YB0 - 0.2, YB1], [1, 0, RB, YB0 - 0.2, YB1], [XA[0], 0, RA, 0, YA1], [XA[1], 0, RA, 0, YA1]];
+const alTanque = (P) => { for (const [cx, cz, rr, y0, y1] of TANKS) { const dx = P.x - cx, dz = P.z - cz, d = Math.hypot(dx, dz); if (P.y >= y0 - 0.1 && P.y <= y1 + 0.5 && Math.abs(d - rr) < 0.3 && d > 0.01) return { P: new T.Vector3(cx + dx / d * rr, P.y, cz + dz / d * rr), n: new T.Vector3(dx / d, 0, dz / d) }; if (Math.abs(P.y - y1) < 0.3 && d < rr - 0.05) return { P: new T.Vector3(P.x, y1 + 0.03, P.z), n: Y.clone() }; } return null; };
+const anillo = (g, P, D, rr) => { const t = new T.Mesh(new T.TorusGeometry(rr + 0.012, 0.008, 8, 24), gris); t.position.copy(P); t.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), D.clone().normalize()); add(g, t); };
+FAB.tramo = (g, p) => { const A = new T.Vector3(...p.a), B = new T.Vector3(...p.b), v = B.clone().sub(A), L = v.length(), rr = (p.dia || 0.05) / 2; if (L < 0.01) return; const D = v.clone().normalize(), inch = pStd(p.dia || 0.05); const m = new T.Mesh(new T.CylinderGeometry(rr, rr, L, 24), inox); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(Y, D); add(g, m); const nt = Math.ceil(L / 6 - 1e-6), ns = 2 + Math.max(0, nt - 1); m.userData = { k: 'tubo', len: L, inch, mt: 'inox', dd: 'Ø ' + fPul(inch) + ' · ' + f2(L) + ' m · ' + nt + (nt === 1 ? ' tira' : ' tiras') + ' de 6 m · ' + ns + ' soldaduras = ' + String(ns * inch).replace('.', ',') + ' pulg. diam.' };
+  const o = Math.min(rr * 1.3, L / 2); cordon(A.clone().addScaledVector(D, o), D, rr, inch, null, g); cordon(B.clone().addScaledVector(D, -o), D, rr, inch, null, g); for (let s = 6; s < L - 0.05; s += 6) cordon(A.clone().addScaledVector(D, s), D, rr, inch, null, g);
+  [A, B].forEach(P => { const s = new T.Mesh(new T.SphereGeometry(rr * 1.2, 18, 14), inox); s.position.copy(P); add(g, s); });
+  [[p.fa, A], [p.fb, B]].forEach(([f, P]) => { if (!f) return; const b = new T.Mesh(new T.CylinderGeometry(rr * 2.1, rr * 2.1, 0.03, 28), inox); b.position.copy(P); b.quaternion.setFromUnitVectors(Y, new T.Vector3(...f)); add(g, b); }); };
+FAB.valv2 = (g, p) => { const P = new T.Vector3(...p.q), D = new T.Vector3(...p.dir).normalize(), rr = (p.dia || 0.05) / 2; const c = new T.Mesh(new T.CylinderGeometry(rr * 1.25, rr * 1.25, 0.3, 24), inox); c.position.copy(P); c.quaternion.setFromUnitVectors(Y, D); add(g, c); const s = new T.Mesh(new T.SphereGeometry(rr * 2, 18, 14), inox); s.position.copy(P); add(g, s);
+  const up = Math.abs(D.y) > 0.9 ? new T.Vector3(1, 0, 0) : Y.clone(), side = new T.Vector3().crossVectors(D, up).normalize(); const st = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, rr * 2.4, 10), gris); st.position.copy(P).addScaledVector(up, rr * 2.2); st.quaternion.setFromUnitVectors(Y, up); add(g, st);
+  const hd = new T.Mesh(new T.BoxGeometry(0.26, 0.025, 0.05), rojo); hd.position.copy(P).addScaledVector(up, rr * 3.3).addScaledVector(D, 0.1); hd.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(D, up, side)); add(g, hd); };
+FAB.sopP = (g, p) => { const P = new T.Vector3(...p.q), rr = (p.dia || 0.05) / 2, top = P.y - rr - 0.015; if (top > 0.02) add(g, B(0.04, top, 0.04, gris, P.x, top / 2, P.z)); add(g, B(0.18, 0.012, 0.18, gris, P.x, 0.006, P.z)); add(g, B(rr * 2.6, 0.015, 0.06, gris, P.x, top, P.z)); anillo(g, P, new T.Vector3(...(p.dir || [1, 0, 0])), rr); };
+FAB.sopW = (g, p) => { const P = new T.Vector3(...p.q), rr = (p.dia || 0.05) / 2, L = P.z - WZ; if (L > 0.02) { add(g, B(0.04, 0.04, L, gris, P.x, P.y, WZ + L / 2)); const br = add(g, B(0.03, 0.03, Math.hypot(L * 0.7, 0.35), gris, P.x, P.y - 0.175, WZ + L * 0.35)); br.rotation.x = Math.atan2(0.35, L * 0.7); } add(g, B(0.2, 0.22, 0.012, gris, P.x, P.y - 0.08, WZ + 0.006)); anillo(g, P, new T.Vector3(...(p.dir || [1, 0, 0])), rr); };
+let herr = null, dNew = 0.05; $('iDN').onchange = () => { const v = N($('iDN').value); if (v > 0) dNew = v; };
+const btH = document.querySelectorAll('#ed [data-h]'); const setHerr = (k) => { herr = k || null; btH.forEach(b => b.classList.toggle('on', !!herr && b.dataset.h === herr)); $('sel').textContent = herr === 'valv' ? 'Hacé clic sobre un caño para poner la válvula.' : herr === 'sopP' ? 'Hacé clic sobre un caño para apoyarlo en el piso.' : herr === 'sopW' ? 'Hacé clic sobre un caño para sujetarlo a la pared del fondo.' : 'Hacé clic en una pieza agregada para moverla.'; r.domElement.style.cursor = herr ? 'crosshair' : ''; };
+btH.forEach(b => b.onclick = () => setHerr(b.dataset.h)); addEventListener('keydown', (e) => { if (e.key === 'Escape') setHerr(null); });
+const esCano = (o) => { const n = (o.userData && o.userData.n) || ''; return o.geometry && o.geometry.type === 'CylinderGeometry' && /caño|retorno|colector|succión|descarga|bajada|línea|tubería|cañería|dibujado/i.test(n); };
+const ejeDe = (o) => new T.Vector3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(new T.Quaternion())).normalize();
+clicExtra = (e) => { if (!herr) return false; const hit = ray.intersectObjects(pick, false).find(x => esCano(x.object)); if (!hit) return true; const o = hit.object, D = ejeDe(o), C = o.getWorldPosition(new T.Vector3()), P = C.clone().addScaledVector(D, hit.point.clone().sub(C).dot(D)); const dia = (o.geometry.parameters.radiusTop || 0.025) * 2;
+  const g = crear({ t: herr === 'valv' ? 'valv2' : herr, q: P.toArray().map(v => +v.toFixed(3)), dir: D.toArray().map(v => +v.toFixed(4)), dia, p: [0, 0, 0], r: [0, 0, 0] }); guardar(); seleccionar(g); return true; };
+// manijas para arrastrar los extremos de un caño dibujado
+const mMan = new T.MeshBasicMaterial({ color: '#f26b21', depthTest: false }), man = [0, 1].map(() => { const m = new T.Mesh(new T.SphereGeometry(0.06, 16, 12), mMan); m.renderOrder = 30; m.visible = false; sc.add(m); return m; });
+let manAct = -1;
+manijas = (g) => { const d = g && g.userData.d; const es = d && d.t === 'tramo'; man.forEach((m, i) => { m.visible = !!es; if (es) m.position.fromArray(i ? d.b : d.a).add(g.position); }); if (d && WORLD.includes(d.t)) $('mT').click(); };
+const clicManija = () => { const hit = ray.intersectObjects(man.filter(m => m.visible), false)[0]; if (!hit) return false; manAct = man.indexOf(hit.object); tc.attach(hit.object); return true; };
+const clicPrev = clicExtra; clicExtra = (e) => clicManija() || clicPrev(e);
+tc.addEventListener('objectChange', () => { if (manAct < 0 || !selG) return; const d = Object.assign({}, selG.userData.d), off = selG.position.clone(); d[manAct ? 'b' : 'a'] = man[manAct].position.clone().sub(off).toArray(); d.p = off.toArray(); const keep = manAct; borrar(true); const g = crear(d); selG = g; manAct = keep; man.forEach((m, i) => m.position.fromArray(i ? d.b : d.a).add(off)); });
+tc.addEventListener('dragging-changed', (e) => { if (e.value || manAct < 0 || !selG) return; const d = Object.assign({}, selG.userData.d), off = selG.position.clone(), k = manAct ? 'b' : 'a'; const W = new T.Vector3(...d[k]).add(off), t = alTanque(W); if (t) { d[k] = t.P.clone().sub(off).toArray(); d[k === 'a' ? 'fa' : 'fb'] = t.n.toArray(); } else d[k === 'a' ? 'fa' : 'fb'] = null; d.p = off.toArray(); borrar(true); const g = crear(d); guardar(); manAct = -1; seleccionar(g); });
+tc.addEventListener('mouseDown', () => {}); 
+const tcAttachOrig = tc.attach.bind(tc); tc.attach = (o) => { if (!man.includes(o)) manAct = -1; return tcAttachOrig(o); };
+// Ctrl + arrastrar = dibujar caño
+const prev = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 20), new T.MeshStandardMaterial({ color: '#2fbf5a', transparent: true, opacity: 0.75 })); prev.visible = false; sc.add(prev);
+let dib = null; const sn = (v) => Math.round(v / 0.05) * 0.05;
+const puntas = () => { const out = []; extras.forEach(g => { const d = g.userData.d; if (d.t === 'tramo') [d.a, d.b].forEach(p => out.push(new T.Vector3(...p).add(g.position))); }); return out; };
+const aPunta = (P, tol) => { let best = null, bd = tol; puntas().forEach(q => { const dd = q.distanceTo(P); if (dd < bd) { bd = dd; best = q.clone(); } }); return best; };
+const rayEv = (e) => { mv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mv, cam); };
+r.domElement.addEventListener('pointerdown', (e) => { if (!(e.ctrlKey || e.metaKey) || e.button !== 0) return; e.stopImmediatePropagation(); e.preventDefault(); dn = null; ctl.enabled = false; rayEv(e);
+  const hit = ray.intersectObjects(pick, false)[0]; if (!hit) { ctl.enabled = true; return; } let A = aPunta(hit.point, 0.25), fa = null;
+  if (!A) { const t = alTanque(hit.point); if (t) { A = t.P; fa = t.n.toArray(); } else { const nrm = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : Y.clone(); A = hit.point.clone().addScaledVector(nrm, dNew / 2 + 0.01); A.set(sn(A.x), Math.max(dNew / 2, +A.y.toFixed(3)), sn(A.z)); } }
+  dib = { A, B: A.clone(), fa }; r.domElement.setPointerCapture(e.pointerId); }, { capture: true });
+r.domElement.addEventListener('pointermove', (e) => { if (!dib) return; e.stopImmediatePropagation(); rayEv(e); const A = dib.A; let pl;
+  if (e.shiftKey) { const n = cam.getWorldDirection(new T.Vector3()); n.y = 0; n.normalize(); pl = new T.Plane().setFromNormalAndCoplanarPoint(n, A); } else pl = new T.Plane(Y.clone(), -A.y);
+  const B = new T.Vector3(); if (!ray.ray.intersectPlane(pl, B)) return; const d = B.clone().sub(A);
+  if (!e.altKey) { const ax = Math.abs(d.x), ay = Math.abs(d.y), az = Math.abs(d.z), mx = Math.max(ax, ay, az); d.set(ax === mx ? d.x : 0, ay === mx ? d.y : 0, az === mx ? d.z : 0); }
+  d.set(sn(d.x), sn(d.y), sn(d.z)); dib.B = A.clone().add(d); const L = d.length();
+  prev.visible = L > 0.02; if (prev.visible) { prev.position.copy(A).addScaledVector(d, 0.5); prev.quaternion.setFromUnitVectors(Y, d.clone().normalize()); prev.scale.set(dNew / 2, L, dNew / 2); }
+  $('sel').textContent = 'Dibujando caño · ' + L.toFixed(2).replace('.', ',') + ' m'; }, { capture: true });
+r.domElement.addEventListener('pointerup', (e) => { if (!dib) return; e.stopImmediatePropagation(); ctl.enabled = true; prev.visible = false; let { A, B, fa } = dib; dib = null; let fb = null;
+  const p2 = aPunta(B, 0.2); if (p2) B = p2; else { const t = alTanque(B); if (t) { B = t.P; fb = t.n.toArray(); } }
+  if (B.distanceTo(A) < 0.06) { setHerr(herr); return; }
+  const g = crear({ t: 'tramo', a: A.toArray().map(v => +v.toFixed(3)), b: B.toArray().map(v => +v.toFixed(3)), dia: dNew, fa, fb, p: [0, 0, 0], r: [0, 0, 0] }); guardar(); seleccionar(g);
+  $('sel').textContent = 'Caño de ' + A.distanceTo(B).toFixed(2).replace('.', ',') + ' m · arrastrá las bolitas naranjas para cambiar la conexión'; }, { capture: true });
+const ubicarZ = () => { const l = $('ley'); $('zw').style.bottom = ((l.style.display === 'none' ? 0 : l.offsetHeight) + 18) + 'px'; }; addEventListener('resize', ubicarZ); ubicarZ(); document.querySelectorAll('[data-x], #bShow').forEach(b => b.addEventListener('click', () => setTimeout(ubicarZ, 0)));
+const desplazar = (dx, dy) => { const d = cam.position.distanceTo(ctl.target), k = d * 0.08; const der = new T.Vector3().setFromMatrixColumn(cam.matrix, 0), arr = new T.Vector3().setFromMatrixColumn(cam.matrix, 1); const off = der.multiplyScalar(dx * k).add(arr.multiplyScalar(dy * k)); let n = 0; const st = () => { n++; const s = off.clone().multiplyScalar(1 / 8); cam.position.add(s); ctl.target.add(s); if (n < 8) requestAnimationFrame(st); }; st(); };
+let pT = null; [['pU', 0, 1], ['pD', 0, -1], ['pL', -1, 0], ['pR', 1, 0]].forEach(([id, x, y]) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); desplazar(x, y); pT = setInterval(() => desplazar(x, y), 180); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { clearInterval(pT); pT = null; })); });
+let mano = false; $('pH').onclick = () => { mano = !mano; $('pH').classList.toggle('on', mano); ctl.mouseButtons = mano ? { LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE } : MODOS[modoVista]; $('v').style.cursor = mano ? 'grab' : (modoVista === 'mover' ? 'grab' : 'default'); };
+// ===== ocultar objetos para diseñar detrás =====
+const KO = 'twg-dm-3d-ocultos-obj', orig = pick.filter(o => !(o.userData && o.userData.root)), V0 = new T.Vector3(), V1 = new T.Vector3();
+const NT = { 11: 0, 12: 1, 13: 2, 3: 3, 4: 4 };
+const grupoOrig = (o) => { const n = o.userData.n || '', tn = (n.match(/^Tanque (\d+)/) || [])[1];
+  if (tn && NT[tn] != null) { const [cx, cz, rr] = TANKS[NT[tn]]; const near = (m) => { m.getWorldPosition(V1); return Math.hypot(V1.x - cx, V1.z - cz) < rr + 0.35; }; return orig.filter(m => near(m) && /^(Tanque|Pata de apoyo|Anillo)/.test(m.userData.n || '')).concat(sc.children.filter(m => m.geometry && m.geometry.type === 'CircleGeometry' && near(m))); }
+  o.getWorldPosition(V0); return orig.filter(m => m.userData.n === n && m.getWorldPosition(V1).distanceTo(V0) < 3); };
+let ponerCapa = (ms, oc) => ms.forEach(m => m.traverse(x => x.layers.set(oc ? 31 : 0)));
+let ocultando = false, pila = [], ocIdx = []; try { ocIdx = JSON.parse(localStorage.getItem(KO) || '[]'); } catch (e) {}
+const txtO = () => { const n = ocIdx.length + extras.filter(g => g.userData.d.oc).length; $('oA').textContent = 'Mostrar todo' + (n ? ' (' + n + ')' : ''); $('oH').classList.toggle('on', ocultando); };
+const guardarO = () => { localStorage.setItem(KO, JSON.stringify(ocIdx)); guardar(); txtO(); };
+ocIdx.forEach(i => orig[i] && ponerCapa(grupoOrig(orig[i]), true)); extras.forEach(g => g.userData.d.oc && ponerCapa([g], true)); txtO();
+$('oH').onclick = () => { ocultando = !ocultando; if (ocultando) { setHerr(null); $('sel').textContent = 'Hacé clic en cualquier objeto para ocultarlo · Esc para terminar'; r.domElement.style.cursor = 'not-allowed'; } else { $('sel').textContent = 'Hacé clic en una pieza agregada para moverla.'; r.domElement.style.cursor = ''; } txtO(); };
+$('oU').onclick = () => { const u = pila.pop(); if (!u) return; if (u.g) { u.g.userData.d.oc = false; ponerCapa([u.g], false); } else { ocIdx = ocIdx.filter(i => i !== u.i); ponerCapa(grupoOrig(orig[u.i]), false); } guardarO(); };
+$('oA').onclick = () => { ocIdx.forEach(i => orig[i] && ponerCapa(grupoOrig(orig[i]), false)); ocIdx = []; extras.forEach(g => { if (g.userData.d.oc) { g.userData.d.oc = false; ponerCapa([g], false); } }); pila = []; guardarO(); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && ocultando) $('oH').click(); });
+const clicPrev2 = clicExtra; clicExtra = (e) => { if (!ocultando) return clicPrev2(e); const hit = ray.intersectObjects(pick, false)[0]; if (!hit) return true; const o = hit.object, g = o.userData.root;
+  if (g) { if (selG === g) seleccionar(null); g.userData.d.oc = true; ponerCapa([g], true); pila.push({ g }); } else { const i = orig.indexOf(o); if (i < 0) return true; ponerCapa(grupoOrig(o), true); if (!ocIdx.includes(i)) ocIdx.push(i); pila.push({ i }); }
+  tip.style.display = 'none'; guardarO(); return true; };
+// ===== selección con Shift + clic y cómputo métrico =====
+const selSet = new Set(), matSel = M('#f26b21', { emissive: '#f26b21', emissiveIntensity: 0.45, roughness: 0.5 });
+const miembros = (o) => { const u = o.userData; if (u.root) { const out = []; u.root.traverse(x => x.isMesh && out.push(x)); return out; } if (u.cx != null) return pick.filter(x => x.userData.cx === u.cx); return grupoOrig(o).filter(x => pick.includes(x)); };
+const marcar = (x, on) => { if (on) { if (!x.userData.m0) x.userData.m0 = x.material; x.material = matSel; } else if (x.userData.m0) { x.material = x.userData.m0; delete x.userData.m0; } };
+const resumen = (ms) => { const S = { tubo: {}, aire: {}, pvc: {}, codo: {}, sold: {}, valv: 0, brida: 0, sop: 0, bomba: 0, abr: 0, freg: 0, te: 0, tanque: 0, mang: 0 }, ends = {};
+  ms.forEach(x => { const u = x.userData, k = u.k, i = u.inch || 0; if (k === 'tubo') { const t = u.mt === 'aire' ? S.aire : u.mt === 'pvc' ? S.pvc : S.tubo; t[i] = (t[i] || 0) + u.len; if (u.root && u.root.userData.d.t === 'tramo') { const d = u.root.userData.d, off = u.root.position, D = new T.Vector3(...d.b).sub(new T.Vector3(...d.a)).normalize(); [d.a, d.b].forEach(p => { const q = new T.Vector3(...p).add(off), key = q.toArray().map(v => v.toFixed(2)).join(','); (ends[key] = ends[key] || []).push(D); }); } }
+    else if (k === 'codo') S.codo[i] = (S.codo[i] || 0) + 1; else if (k === 'sold') S.sold[i] = (S.sold[i] || 0) + 1; else if (k === 'mang') S.mang += u.len; else if (S[k] != null && typeof S[k] === 'number') S[k]++; });
+  Object.values(ends).forEach(l => { if (l.length >= 2 && Math.abs(l[0].dot(l[1])) < 0.985) { const i = 0; S.codo.dib = (S.codo.dib || 0) + 1; } }); return S; };
+const tiras = (m) => Math.ceil(m / 6 - 1e-6), tTxt = (m) => { const n = tiras(m); return n + (n === 1 ? ' tira' : ' tiras') + ' de 6 m'; };
+const lineasRes = (S) => { const L = []; Object.entries(S.tubo).forEach(([i, m]) => L.push(['Caño inox. Ø ' + fPul(+i), f2(m) + ' m', tTxt(m)])); Object.entries(S.aire).forEach(([i, m]) => L.push(['Caño de aire comprimido Ø ' + fPul(+i), f2(m) + ' m', tTxt(m)])); Object.entries(S.pvc).forEach(([i, m]) => L.push(['Caño PVC Ø ' + fPul(+i) + ' (unión pegada, sin soldadura)', f2(m) + ' m', tTxt(m)]));
+  Object.entries(S.codo).forEach(([i, n]) => L.push([i === 'dib' ? 'Codos / curvas en caños dibujados' : 'Codos 90° Ø ' + fPul(+i), n + ' un', ''])); Object.entries(S.sold).forEach(([i, n]) => L.push(['Soldaduras Ø ' + fPul(+i), n + ' un', String(+(n * +i).toFixed(2)).replace('.', ',') + ' pulg. diam.']));
+  [['valv', 'Válvulas'], ['brida', 'Bridas / uniones clamp'], ['te', 'Derivaciones en T'], ['sop', 'Soportes'], ['abr', 'Abrazaderas'], ['bomba', 'Bombas'], ['freg', 'Filtros reguladores'], ['tanque', 'Tanques']].forEach(([k, n]) => S[k] && L.push([n, S[k] + ' un', ''])); if (S.mang) L.push(['Manguera', f2(S.mang) + ' m', '']); return L; };
+const totPul = (S) => Object.entries(S.sold).reduce((a, [i, n]) => a + n * +i, 0);
+const pintarSel = () => { const S = resumen([...selSet]), L = lineasRes(S); $('sm').style.display = selSet.size ? 'block' : 'none'; $('smT').innerHTML = L.length ? L.map(l => '• ' + l[0] + ': <b style="font-size:12px;letter-spacing:0;text-transform:none;color:#1b1a18">' + l[1] + '</b>' + (l[2] ? ' · ' + l[2] : '')).join('<br>') + '<br>Total soldadura: <b style="font-size:12px;letter-spacing:0;text-transform:none;color:#1b1a18">' + String(+totPul(S).toFixed(2)).replace('.', ',') + ' pulgadas diametrales</b>' : 'Sin cañería ni accesorios en la selección'; };
+const toggleSel = (o) => { const ms = miembros(o), on = !ms.every(x => selSet.has(x)); ms.forEach(x => { if (on) selSet.add(x); else selSet.delete(x); marcar(x, on); }); pintarSel(); };
+$('smC').onclick = () => { selSet.forEach(x => marcar(x, false)); selSet.clear(); pintarSel(); };
+const clicPrev3 = clicExtra; clicExtra = (e) => { if (e.shiftKey) { const hit = ray.intersectObjects(pick, false)[0]; if (hit) toggleSel(hit.object); return true; } return clicPrev3(e); };
+const tabla = (cab, filas, tot) => '<table><thead><tr>' + cab.map((c, i) => '<th' + (i ? ' class="n"' : '') + '>' + c + '</th>').join('') + '</tr></thead><tbody>' + filas.map(f => '<tr' + (f.t ? ' class="t"' : '') + '>' + f.map((c, i) => '<td' + (i ? ' class="n"' : '') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+const computo = (soloSel) => { const base = soloSel ? [...selSet] : pick.filter((x, i, a) => a.indexOf(x) === i); const secs = {}; base.forEach(x => { const s = x.userData.sec || 'General'; if (s === 'General') return; (secs[s] = secs[s] || []).push(x); });
+  let html = '<h2>Cómputo métrico · DM Soluciones</h2><div style="color:#555">Recirculación de tanques 11, 12 y 13 · conexión de tanques 3 y 4 · ' + new Date().toLocaleDateString('es-PY') + (soloSel ? ' · <b>solo la selección</b>' : '') + ' · caños en tiras de 6 m · soldadura en pulgadas diametrales (1 soldadura = Ø nominal en pulgadas)</div>';
+  const orden = ['Tanque 11', 'Tanque 12', 'Tanque 13', 'Interconexión inferior 11 · 12 · 13', 'Aire comprimido', 'Tanques 3 y 4', 'Agregados en el diseño']; Object.keys(secs).sort((a, b) => (orden.indexOf(a) + 99 * (orden.indexOf(a) < 0)) - (orden.indexOf(b) + 99 * (orden.indexOf(b) < 0))).forEach(s => { const S = resumen(secs[s]); const L = lineasRes(S); if (!L.length) return;
+    html += '<h3>' + s + '</h3>' + tabla(['Ítem', 'Cantidad', 'Detalle'], L.concat(Object.keys(S.sold).length ? [Object.assign(['Total soldadura del sector', '', String(+totPul(S).toFixed(2)).replace('.', ',') + ' pulg. diam.'], { t: 1 })] : []));
+    const cx = [...new Set(secs[s].filter(x => x.userData.k === 'tubo').map(x => x.userData.cx != null ? 'c' + x.userData.cx : 'g' + x.userData.root.uuid))];
+    if (cx.length) html += tabla(['Conexión', 'Ø', 'Metros', 'Tiras 6 m', 'Codos', 'Soldaduras', 'Pulg. diam.'], cx.map(id => { const ms = id[0] === 'c' ? secs[s].filter(x => x.userData.cx === +id.slice(1)) : secs[s].filter(x => x.userData.root && 'g' + x.userData.root.uuid === id); const t = ms.find(x => x.userData.k === 'tubo').userData, m = ms.filter(x => x.userData.k === 'tubo').reduce((a, x) => a + x.userData.len, 0), co = ms.filter(x => x.userData.k === 'codo').length, so = ms.filter(x => x.userData.k === 'sold').length;
+      const nom = id[0] === 'c' ? CXN[+id.slice(1)].n : 'Caño dibujado'; return [nom, fPul(t.inch), f2(m), String(tiras(m)), String(co), String(so), String(+(so * t.inch).toFixed(2)).replace('.', ',')]; })); });
+  const ST = resumen(Object.values(secs).flat()); html += '<h3>Total general</h3>' + tabla(['Ítem', 'Cantidad', 'Detalle'], lineasRes(ST).concat([Object.assign(['Total soldadura', '', String(+totPul(ST).toFixed(2)).replace('.', ',') + ' pulg. diam.'], { t: 1 })]));
+  $('cmB').innerHTML = html; $('cmw').style.display = 'block'; };
+$('bCm').onclick = () => computo(false); $('smP').onclick = () => computo(true);
+$('cmX').onclick = () => { $('cmw').style.display = 'none'; }; $('cmw').onclick = (e) => { if (e.target === $('cmw')) $('cmw').style.display = 'none'; };
+$('cmP').onclick = () => { document.body.classList.add('cm'); setTimeout(() => window.print(), 50); }; addEventListener('afterprint', () => document.body.classList.remove('cm'));
+const modoCursor = () => { if (typeof setHerr === 'function') setHerr(null); if (ocultando) $('oH').click(); if (mano) $('pH').click(); seleccionar(null); r.domElement.style.cursor = ''; $('v').style.cursor = modoVista === 'mover' ? 'grab' : 'default'; $('cur').classList.add('on'); };
+$('cur').onclick = modoCursor;
+const actCur = () => $('cur').classList.toggle('on', !herr && !ocultando && !mano); setInterval(actCur, 300);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.tagName !== 'INPUT') modoCursor(); });
+// ===== modo diseño (fantasma técnico) =====
+const KMD = 'twg-dm-3d-modo-diseno', gEd = new T.Group(); sc.add(gEd); gEd.visible = false;
+const grid = new T.GridHelper(30, 60, '#7d9bb8', '#cfd9e3'); grid.position.set(3, 0.004, 0.75); grid.visible = false; sc.add(grid);
+const lMat = new T.LineBasicMaterial({ color: '#2f4a66', transparent: true, opacity: 0.55 }), fant = new Map(); let modoD = false, edHecho = false;
+const esLinea = (o) => { const u = o.userData || {}; return ['tubo', 'codo', 'sold', 'valv', 'brida', 'mang', 'abr'].includes(u.k) || /caño|retorno|colector|succión|descarga|bajada|línea|tubería|manguera|válvula|múltiple/i.test(u.n || ''); };
+const fantasma = (m, fuerte) => { const k = m.uuid + (fuerte ? 'f' : ''); if (!fant.has(k)) { const c = (m.color ? m.color.clone() : new T.Color('#cccccc')); if (fuerte) c.lerp(new T.Color('#3b5068'), 0.45); else c.lerp(new T.Color('#ffffff'), 0.55); fant.set(k, new T.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0, transparent: true, opacity: fuerte ? 0.6 : 0.22, depthWrite: !!fuerte })); } return fant.get(k); };
+const origM = () => pick.filter((o, i, a) => a.indexOf(o) === i && !(o.userData && o.userData.root) && o.isMesh);
+const aplicarMD = () => { const bgOn = new T.Color('#f3f5f7');
+  if (modoD && !edHecho) { origM().forEach(o => { if (o === piso || esLinea(o)) return; o.updateWorldMatrix(true, false); const l = new T.LineSegments(new T.EdgesGeometry(o.geometry, 28), lMat); l.matrixAutoUpdate = false; l.matrix.copy(o.matrixWorld); l.userData.src = o; gEd.add(l); }); edHecho = true; }
+  origM().forEach(o => { const cur = o.userData.m0 ? 'm0' : 'material'; if (modoD) { if (!o.userData.g0) { o.userData.g0 = o[cur] === o.material ? o.material : o.userData.m0; const f = fantasma(o.userData.g0, esLinea(o)); if (o.userData.m0) o.userData.m0 = f; else o.material = f; o.castShadow = false; } } else if (o.userData.g0) { if (o.userData.m0) o.userData.m0 = o.userData.g0; else o.material = o.userData.g0; delete o.userData.g0; o.castShadow = true; } });
+  gEd.children.forEach(l => l.layers.mask = l.userData.src.layers.mask);
+  gEd.visible = grid.visible = modoD; sc.background = modoD ? bgOn : new T.Color('#e9e7e3'); $('bMd').classList.toggle('on', modoD); localStorage.setItem(KMD, modoD ? '1' : '0'); };
+$('bMd').onclick = () => { modoD = !modoD; aplicarMD(); };
+if (localStorage.getItem(KMD) === '1') { modoD = true; aplicarMD(); }
+const ponerCapa0 = ponerCapa; ponerCapa = (ms, oc) => { ponerCapa0(ms, oc); if (edHecho) gEd.children.forEach(l => l.layers.mask = l.userData.src.layers.mask); };
+const t00 = performance.now();
+(function loop() { requestAnimationFrame(loop); { const ab = cam.position.y < 0.15, op = ab ? 0.12 : 1; if (piso.material.opacity !== op) { piso.material.opacity = op; piso.material.depthWrite = !ab; piso.castShadow = piso.receiveShadow = !ab; piso.material.needsUpdate = true; } } if (G.flujo.visible) mover((performance.now() - t00) / 1000); ctl.update(); r.render(sc, cam); })();
+</script></body></html>

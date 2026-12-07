@@ -46,6 +46,10 @@
       <button onClick="{{ onTab3d }}" style="border: 0; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; background: {{ tab3dBg }}; color: {{ tab3dFg }};">Diseño 3D</button>
       <button onClick="{{ onTabLeads }}" style="border: 0; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; background: {{ tabLeadsBg }}; color: {{ tabLeadsFg }};">Leads</button>
     </div>
+    <div data-noprint="1" style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+      <span style="font-size: 11.5px; white-space: nowrap; color: {{ guardColor }}; font-weight: {{ guardPeso }};">{{ guardTxt }}</span>
+      <button onClick="{{ onGuardarAhora }}" title="Guardar ahora todos los proyectos y precios" style="border: 0; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; background: oklch(0.55 0.12 150); color: #fff; white-space: nowrap;">Guardar</button>
+    </div>
   </div>
 
   <sc-if value="{{ enProy }}" hint-placeholder-val="{{ true }}">
@@ -57,7 +61,7 @@
         <div style="display: flex; flex-direction: column; gap: 4px;">
           <sc-for list="{{ lista }}" as="p" hint-placeholder-count="2">
             <button onClick="{{ p.onSel }}" style="text-align: left; border: 1px solid {{ p.borde }}; background: {{ p.bg }}; border-radius: 6px; padding: 9px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px;">
-              <span style="font-size: 13px; font-weight: 600; color: #1b1a18;">{{ p.cliente }}</span>
+              <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%;"><span style="font-size: 13px; font-weight: 600; color: #1b1a18;">{{ p.cliente }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; color: oklch(0.42 0.09 150); white-space: nowrap;">{{ p.nro }}</span></span>
               <span style="font-size: 11.5px; color: #6f6b64;">{{ p.detalle }}</span>
             </button>
           </sc-for>
@@ -120,6 +124,7 @@
         <div style="background: #fff; border: 1px solid #dedad3; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 16px;">
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <input value="{{ opNombre }}" onChange="{{ onOpNombre }}" style="flex: 1; min-width: 220px; border: 0; border-bottom: 1px dashed #c9c5bd; padding: 4px 0; font-size: 16px; font-weight: 700; color: #1b1a18; background: transparent;" />
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 700; color: oklch(0.42 0.09 150); background: oklch(0.95 0.03 150); border: 1px solid oklch(0.80 0.05 150); border-radius: 5px; padding: 4px 10px; white-space: nowrap;">{{ nroProy }}</span>
           </div>
 
           <sc-if value="{{ dimVisible }}" hint-placeholder-val="{{ false }}">
@@ -186,7 +191,7 @@
                   <sc-if value="{{ it.esBio }}" hint-placeholder-val="{{ false }}"><select value="{{ it.code }}" onChange="{{ it.onCode }}" title="Elegí la medida del biodigestor" style="width: 100%; min-width: 0; padding: 5px 8px; border: 1.5px solid oklch(0.70 0.10 150); border-radius: 5px; background: oklch(0.97 0.02 150); font-size: 13px; font-weight: 600; color: #1b1a18; cursor: pointer;"><sc-for list="{{ it.bioOps }}" as="b" hint-placeholder-count="3"><option value="{{ b.code }}">{{ b.label }}</option></sc-for></select></sc-if>
                   <span style="color: #6f6b64;">{{ it.unit }}</span>
                   <input value="{{ it.qty }}" onChange="{{ it.onQty }}" inputMode="decimal" style="text-align: right; padding: 5px 6px; border: 1px solid #c9c5bd; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; font-size: 12.5px; min-width: 0;" />
-                  <span style="text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: #33312e;">{{ it.pu }}</span>
+                  <input value="{{ it.puEdit }}" data-pk="{{ it.puKey }}" onChange="{{ onPuType }}" onBlur="{{ it.onPu }}" onKeyDown="{{ onPuKey }}" title="{{ it.puTitle }}" inputMode="decimal" style="text-align: right; padding: 5px 6px; border: 1px solid #c9c5bd; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; font-size: 12.5px; min-width: 0; background: {{ it.puBg }};" />
                   <input type="checkbox" checked="{{ it.cli }}" onChange="{{ it.onCli }}" title="Lo provee el cliente: queda en el croquis, sin costo" style="justify-self: center; width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: oklch(0.55 0.13 240);" />
                   <span style="text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; font-weight: 600; text-decoration: {{ it.tachado }}; color: {{ it.totColor }};">{{ it.total }}</span>
                   <button onClick="{{ it.onDel }}" title="Quitar" style="border: 0; background: transparent; color: #9a958c; cursor: pointer; font-size: 15px;">×</button>
@@ -476,7 +481,8 @@
             <div style="display: flex; flex-direction: column; gap: 3px;"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;">Obra</div><div style="font-size: 14px; font-weight: 600;">{{ h.obra }}</div><div style="font-size: 12px; color: #6f6b64;">{{ h.ciudad }}</div></div>
           </div>
           <div style="padding: 16px 0 6px; display: flex; flex-direction: column; gap: 6px;">
-            <div style="display: flex; align-items: baseline; gap: 10px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #86817b;">{{ h.n }}</span><span style="font-size: 16px; font-weight: 700;">{{ h.titulo }}</span></div>
+            <label data-noprint="1" style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: #6f6b64; cursor: pointer;"><input type="checkbox" checked="{{ h.verTit }}" onChange="{{ h.onVerTit }}" style="width: 15px; height: 15px; margin: 0; accent-color: oklch(0.42 0.09 150);" />Mostrar el título de la opción en la propuesta</label>
+            <div data-noprint="{{ h.titNp }}" style="display: flex; align-items: baseline; gap: 10px; opacity: {{ h.titOp }};"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #86817b;">{{ h.n }}</span><span style="font-size: 16px; font-weight: 700;">{{ h.titulo }}</span></div>
             <textarea value="{{ h.texto }}" onChange="{{ h.onTexto }}" rows="4" style="width: 100%; box-sizing: border-box; field-sizing: content; padding: 4px 0; border: 1px dashed transparent; font-size: 12.5px; line-height: 1.6; color: #33312e; resize: none; background: transparent;" style-hover="border-color: #dedbd5"></textarea>
           </div>
           <label data-noprint="1" style="display: flex; align-items: center; gap: 7px; padding: 8px 0 0; font-size: 12px; color: #6f6b64; cursor: pointer;"><input type="checkbox" checked="{{ h.verInf }}" onChange="{{ h.onVerInf }}" style="width: 16px; height: 16px; margin: 0; accent-color: oklch(0.42 0.09 150);" />Mostrar el informe técnico en la propuesta</label>
@@ -535,9 +541,9 @@
           <div data-keep="1" style="padding: 6px 0 4px;">
             <label data-noprint="1" style="display: flex; align-items: center; gap: 7px; padding: 4px 0 8px; font-size: 12px; color: #6f6b64; cursor: pointer;"><input type="checkbox" checked="{{ h.verComp }}" onChange="{{ h.onVerComp }}" style="width: 16px; height: 16px; margin: 0; accent-color: oklch(0.42 0.09 150);" />Mostrar la lista de componentes en la propuesta</label>
             <sc-if value="{{ h.verComp }}" hint-placeholder-val="{{ true }}">
-            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 60px; gap: 8px; padding: 4px 0; border-bottom: 1px solid #1b1a18; font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;"><span>Componentes provistos</span><span style="text-align: right;">Cant.</span><span>Un.</span></div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #1b1a18; font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;"><span data-noprint="1" style="width: 15px; flex: none;" title="Mostrar en la propuesta">✓</span><span style="flex: 1; min-width: 0;">Componentes provistos</span><span style="width: 138px; flex: none; display: flex; align-items: center; gap: 6px; justify-content: flex-end;"><input data-noprint="1" type="checkbox" checked="{{ h.verCant }}" onChange="{{ h.onVerCant }}" title="Mostrar cantidades y unidades en la propuesta" style="width: 14px; height: 14px; margin: 0; cursor: pointer; accent-color: oklch(0.42 0.09 150);" /><span data-noprint="{{ h.cantNp }}" style="display: flex; gap: 8px; opacity: {{ h.cantOp }};"><span style="width: 44px; text-align: right;">Cant.</span><span style="width: 60px;">Un.</span></span></span></div>
             <sc-for list="{{ h.comp }}" as="c" hint-placeholder-count="6">
-              <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 60px; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f1eee9; font-size: 12px;"><span>{{ c.desc }}</span><span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ c.cant }}</span><span style="color: #6f6b64;">{{ c.unit }}</span></div>
+              <div data-noprint="{{ c.noprint }}" style="display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid #f1eee9; font-size: 12px; opacity: {{ c.opac }};"><input data-noprint="1" type="checkbox" checked="{{ c.ver }}" onChange="{{ c.onVer }}" title="Mostrar este componente en la propuesta impresa" style="width: 15px; height: 15px; margin: 0; flex: none; cursor: pointer; accent-color: oklch(0.42 0.09 150);" /><span key="{{ c.kD }}" contentEditable="true" suppressContentEditableWarning="{{ true }}" onKeyDown="{{ c.txKey }}" onBlur="{{ c.onDesc }}" title="Texto editable · solo en esta propuesta" style="flex: 1; min-width: 0; padding: 1px 3px; border-radius: 3px; cursor: text;" style-hover="outline: 1px dashed #c9c5bd;" style-focus="outline: 1px solid oklch(0.42 0.09 150); background: #fff;">{{ c.desc }}</span><span data-noprint="{{ h.cantNp }}" style="display: flex; gap: 8px; flex: none; opacity: {{ h.cantOp }};"><input key="{{ c.cant }}" defaultValue="{{ c.cant }}" onBlur="{{ c.onCant }}" onKeyDown="{{ c.onCantKey }}" inputMode="decimal" title="Cantidad · cambia también el cálculo de la propuesta" style="width: 70px; flex: none; box-sizing: border-box; text-align: right; padding: 2px 4px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: inherit;" style-hover="border-color: #c9c5bd;" style-focus="border-color: oklch(0.42 0.09 150); outline: none; background: #fff;" /><span key="{{ c.kU }}" contentEditable="true" suppressContentEditableWarning="{{ true }}" onKeyDown="{{ c.txKey }}" onBlur="{{ c.onUn }}" title="Unidad editable" style="width: 60px; flex: none; color: #6f6b64; padding: 1px 3px; border-radius: 3px; cursor: text;" style-hover="outline: 1px dashed #c9c5bd;" style-focus="outline: 1px solid oklch(0.42 0.09 150); background: #fff;">{{ c.unit }}</span></span></div>
             </sc-for>
             </sc-if>
             <sc-if value="{{ h.haySec }}" hint-placeholder-val="{{ false }}"><label data-noprint="1" style="display: flex; align-items: center; gap: 7px; padding: 4px 0; font-size: 12px; color: #6f6b64; cursor: pointer;"><input type="checkbox" checked="{{ h.secRedonda }}" onChange="{{ h.onSecRedonda }}" style="width: 16px; height: 16px; margin: 0; accent-color: oklch(0.62 0.16 55);" />Cámaras de secado redondas (una por unidad, entre los biodigestores)</label></sc-if>
@@ -546,6 +552,7 @@
               <textarea value="{{ h.instTxt }}" onChange="{{ h.onInstTxt }}" rows="2" style="width: 100%; box-sizing: border-box; field-sizing: content; padding: 7px 0; border: 0; border-bottom: 1px solid #f1eee9; font-size: 12px; line-height: 1.55; color: #33312e; resize: none; background: transparent;"></textarea>
             </sc-if>
           </div>
+          <div data-keep="1" style="display: flex; flex-direction: column; break-inside: avoid; page-break-inside: avoid;">
           <div data-keep="1" style="display: flex; justify-content: flex-end; padding: 14px 0;">
             <div style="width: 300px; max-width: 100%; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px;">
               <div style="display: flex; justify-content: space-between; gap: 10px;"><span style="color: #6f6b64;">Subtotal</span><span style="font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ h.sub }}</span></div>
@@ -558,8 +565,9 @@
             <div style="display: flex; flex-direction: column; gap: 3px;"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;">Forma de pago</div><input value="{{ pago }}" onChange="{{ onPago }}" style="border: 0; padding: 0; font-size: 12px; background: transparent; min-width: 0;" /></div>
             <div style="display: flex; flex-direction: column; gap: 3px;"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;">Validez</div><input value="{{ validez }}" onChange="{{ onValidez }}" style="border: 0; padding: 0; font-size: 12px; background: transparent; min-width: 0;" /></div>
           </div>
-          <div data-keep="1" style="padding-top: 40px;">
+          <div data-keep="1" style="padding-top: 28px;">
             <div style="width: 230px; border-top: 1px solid #1b1a18; padding-top: 6px; font-size: 12.5px; line-height: 1.45;"><div style="font-weight: 600;">Ing. Edgar Mendez</div><div style="color: #6f6b64;">Ejecutivo Comercial</div></div>
+          </div>
           </div>
         </div>
       </sc-for>
@@ -871,11 +879,21 @@ class Component extends DCLogic {
     d.proyectos.forEach(p => { if (p.km === undefined) { p.ciudad = p.ciudad || ''; p.km = ''; } });
     return { ...d, sel: d.sel || d.proyectos[0].id, op: 0, tab: 'proy', factor: "1" };
   }
+  escribir(manual) {
+    const { catalogo, proyectos, sel } = this.state; const hh = new Date().toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit' });
+    try { const prev = JSON.parse(localStorage.getItem(KEY) || '{}'); localStorage.setItem(KEY, JSON.stringify({ ...prev, catalogo, proyectos, sel })); this.setState({ guardTxt: (manual ? 'Guardado · ' : 'Guardado automático · ') + hh, guardErr: false }); }
+    catch (e) { this.setState({ guardTxt: 'No se pudo guardar: el almacenamiento está lleno', guardErr: true }); }
+  }
   guardar(parcial, extra) {
-    this.setState(extra ? { ...parcial, ...extra } : parcial, () => { const { catalogo, proyectos, sel } = this.state; localStorage.setItem(KEY, JSON.stringify({ catalogo, proyectos, sel, migM13: true, migM14: true, migM07: true, migTapas: true })); });
+    this.setState(extra ? { ...parcial, ...extra } : parcial, () => { const { catalogo, proyectos, sel } = this.state; this.setState({ guardTxt: 'Guardado automático · ' + new Date().toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit' }), guardErr: false }); localStorage.setItem(KEY, JSON.stringify({ catalogo, proyectos, sel, migM13: true, migM14: true, migM07: true, migTapas: true })); });
   }
   proy() { return this.state.proyectos.find(p => p.id === this.state.sel) || this.state.proyectos[0]; }
-  editProy(fn) { const id = this.proy().id; this.guardar({ proyectos: this.state.proyectos.map(p => p.id === id ? fn(structuredClone(p)) : p) }); }
+  // El nombre de cada propuesta sigue a los biodigestores que tiene cargados: "Propuesta 1 (4x 800L)", "Propuesta 3 (4x 1.800L + 1x 800L)".
+  nombresAuto(p) { (p.props || []).forEach((o, i) => { if (o.auto || !Array.isArray(o.items) || !/^Propuesta \d+( \(.*\))?$/.test(String(o.nombre || ''))) return;
+    const q = (c) => o.items.filter(t => t.code === c && t.activo !== false).reduce((a, t) => a + num(t.qty), 0);
+    const partes = [['M02', '1.800L'], ['M21', '1.500L'], ['M01', '800L']].map(([c, l]) => [Math.round(q(c)), l]).filter(z => z[0] > 0).map(z => z[0] + 'x ' + z[1]);
+    o.nombre = 'Propuesta ' + (i + 1) + (partes.length ? ' (' + partes.join(' + ') + ')' : ''); }); return p; }
+  editProy(fn) { const id = this.proy().id; this.guardar({ proyectos: this.state.proyectos.map(p => p.id === id ? this.nombresAuto(fn(structuredClone(p))) : p) }); }
   editOp(fn) { const op = this.state.op; this.editProy(p => { fn(p.props[op]); return p; }); }
   calc(prop, margen, kmIda) {
     const cat = Object.fromEntries(this.state.catalogo.map(c => [c.code, c]));
@@ -889,7 +907,7 @@ class Component extends DCLogic {
       prop = { ...prop, pers: prop.pers !== '' && prop.pers != null ? prop.pers : String(cu.pers), dias: prop.dias !== '' && prop.dias != null ? prop.dias : String(cu.dias),
         items: lista.map(x => { const m = man[x.code] || {}; return { code: x.code, qty: m.qty ?? x.qty, activo: m.activo, autoQty: x.qty, manual: m.qty !== undefined }; }) };
     }
-    const items = prop.items.map(it => { const c = cat[it.code]; const pu = num(c?.cost); const activo = it.activo !== false, cli = !!it.cli; return { ...it, activo, cli, desc: c?.desc ?? '—', unit: c?.unit ?? '', pu, bruto: num(it.qty) * pu, total: activo && !cli ? num(it.qty) * pu : 0 }; });
+    const items = prop.items.map(it => { const c = cat[it.code]; const puMan = it.pu !== undefined && it.pu !== null && String(it.pu).trim() !== ''; const pu = puMan ? num(it.pu) : num(c?.cost); const activo = it.activo !== false, cli = !!it.cli; return { ...it, activo, cli, desc: c?.desc ?? '—', unit: c?.unit ?? '', pu, bruto: num(it.qty) * pu, total: activo && !cli ? num(it.qty) * pu : 0 }; });
     const mat = items.reduce((a, i) => a + i.total, 0);
     const pers = num(prop.pers), dias = num(prop.dias), viajes = num(prop.viajes), km = num(kmIda);
     const lejos = km > UMBRAL, noches = Math.max(0, dias - 1);
@@ -931,7 +949,15 @@ class Component extends DCLogic {
         return { n: 'OPCIÓN ' + (i + 1), titulo: x.nombre, nro: p.nro || '—', fecha: p.fecha, cliente: p.cliente, obra: p.obra || 'Sistema de tratamiento de efluentes', ciudad: p.ciudad || '',
           texto: x.texto ?? textoAuto(cc.items, x), onTexto: (e) => { const v = e.target.value; this.editProy(y => { y.props[i].texto = v; return y; }); },
           cq: Object.assign(croquis(cc.items, { secRedonda: !!x.secRedonda }), { firma: p.id + '-' + i + '-' + (x.secRedonda ? 'R' : 'B') + '-' + cc.items.filter(it => it.activo && num(it.qty) > 0).map(it => it.code + ':' + num(it.qty)).join('|') }),
-          comp: cc.items.filter(it => it.activo && num(it.qty) > 0 && (s.catalogo.find(k => k.code === it.code) || {}).prop !== false).map(it => ({ desc: it.desc, cant: String(it.qty).replace('.', ','), unit: it.unit })),
+          comp: cc.items.filter(it => it.activo && num(it.qty) > 0 && (s.catalogo.find(k => k.code === it.code) || {}).prop !== false).map(it => { const oc = !!(x.ocultarComp || {})[it.code];
+            const dTx = (x.compDesc || {})[it.code] ?? it.desc, uTx = (x.compUn || {})[it.code] ?? it.unit;
+            const guardarTx = (campo, orig) => (e) => { const v = String(e.target.innerText || '').replace(/\s+/g, ' ').trim(); this.editProy(y => { const o = y.props[i]; o[campo] = Object.assign({}, o[campo] || {}); if (!v || v === orig) delete o[campo][it.code]; else o[campo][it.code] = v; return y; }); };
+            return { desc: dTx, unit: uTx, kD: it.code + '|' + dTx, kU: it.code + '|' + uTx, onDesc: guardarTx('compDesc', it.desc), onUn: guardarTx('compUn', it.unit),
+              txKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } },
+              cant: String(it.qty).replace('.', ','), ver: !oc, opac: oc ? 0.4 : 1, noprint: oc ? '1' : null,
+              onVer: (e) => { const v = e.target.checked; this.editProy(y => { const o = y.props[i]; o.ocultarComp = Object.assign({}, o.ocultarComp || {}); if (v) delete o.ocultarComp[it.code]; else o.ocultarComp[it.code] = true; return y; }); },
+              onCant: (e) => { const v = String(e.target.value).trim(); if (v === String(it.qty).replace('.', ',')) return; this.editProy(y => { const o = y.props[i]; if (o.auto) { o.man = o.man || {}; o.man[it.code] = { ...(o.man[it.code] || {}), qty: v }; } else { const r = o.items.find(t => t.code === it.code && t.activo !== false); if (r) r.qty = v; } return y; }); },
+              onCantKey: (e) => { if (e.key === 'Enter') e.target.blur(); } }; }),
           secRedonda: !!x.secRedonda, haySec: cc.items.some(it => it.code === 'M13' && it.activo && num(it.qty) > 0),
           onSecRedonda: (e) => { const v = e.target.checked; this.editProy(y => { y.props[i].secRedonda = v; return y; }); },
           verInst: x.verInst !== false, onVerInst: (e) => { const v = e.target.checked; this.editProy(y => { y.props[i].verInst = v; return y; }); },
@@ -940,8 +966,14 @@ class Component extends DCLogic {
           ...(() => { const its = (x.items || []).filter(t => t.activo !== false && num(t.qty) > 0), qq = (c) => its.filter(t => t.code === c).reduce((a, t) => a + num(t.qty), 0);
             const nB = Math.max(1, Math.min(6, Math.round(qq('M01') + qq('M21') + qq('M02')))), sec = qq('M13') > 0 ? 1 : 0, cg = qq('M03') > 0 ? 1 : 0, per = num(x.dimUsuarios) || nB * 15, k = 'v4-' + p.id + '-' + i + '-' + nB + '-' + sec + '-' + cg + '-' + per;
             // Proyectos con modelo 3D propio del sitio (Eusebio Ayala, Villeta): la imagen sale de ese diseño.
-            const ob = String(p.obra || ''), sitio = /Eusebio Ayala/i.test(ob) ? 'Shell Eusebio Ayala 3D.html' : /Villeta/i.test(ob) ? 'Shell Villeta 3D.html' : '';
+            const ob = String(p.obra || ''), sitio = p.sitio3d || (/Eusebio Ayala/i.test(ob) ? 'Shell Eusebio Ayala 3D.html' : /Villeta/i.test(ob) ? 'Shell Villeta 3D.html' : '');
             const nU = Math.round(qq('V02')), kS = 'sitio5-' + p.id + '-' + i + '-' + nU + '-' + sitio.length;
+            if (sitio && p.sitio3d) { const imgS = (this.state.snaps3d || {})[kS] || '', tDef = p.t3d || ('VISTA 3D DE LA INSTALACIÓN · ' + nB + ' BIODIGESTORES DE 1.800 L EN PARALELO');
+              return { ver3d: x.ver3d !== false, onVer3d: (e) => { const v = e.target.checked; this.editProy(y => { y.props[i].ver3d = v; return y; }); },
+                src3d: imgS ? '' : sitio + '?prop=1&k=' + encodeURIComponent(kS),
+                img3d: imgS || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', hay3d: !!imgS, no3d: !imgS,
+                t3dTxt: x.t3dTxt ?? tDef, onT3d: (e) => { const v = e.target.value; this.editProy(y => { y.props[i].t3dTxt = v; return y; }); }, t3d: tDef.replace(/^VISTA 3D DE LA INSTALACIÓN · /, ''),
+                cap3d: p.cap3d || '' }; }
             if (sitio) { const imgS = (this.state.snaps3d || {})[kS] || '';
               return { ver3d: x.ver3d !== false, onVer3d: (e) => { const v = e.target.checked; this.editProy(y => { y.props[i].ver3d = v; return y; }); },
                 src3d: imgS ? '' : sitio + '?prop=1&k=' + encodeURIComponent(kS),
@@ -966,6 +998,10 @@ class Component extends DCLogic {
               inf: D0.map(([t, v], j) => ({ t, v: ov[j] ?? v, on: (e) => { const val = e.target.value; this.editProy(y => { y.props[i].inf = Object.assign({}, y.props[i].inf || {}, { [j]: val }); return y; }); } })),
               infKpi: [{ k: 'Eficiencia', v: '95 %' }, { k: 'Biodigestores', v: nA + ' × 1.800 L' }, { k: 'Reservorio', v: '2.000 L' }, { k: 'Vertido final', v: 'Canal pluvial' }] }; })(),
           verCroq: x.verCroq !== false, onVerCroq: (e) => { const v = e.target.checked; this.editProy(y => { y.props[i].verCroq = v; return y; }); },
+          verTit: !x.ocultarTit, titNp: x.ocultarTit ? '1' : null, titOp: x.ocultarTit ? 0.35 : 1,
+          onVerTit: (e) => { const v = e.target.checked; this.editProy(y => { y.props[i].ocultarTit = !v; return y; }); },
+          verCant: !x.ocultarCant, cantNp: x.ocultarCant ? '1' : null, cantOp: x.ocultarCant ? 0.35 : 1,
+          onVerCant: (e) => { const v = e.target.checked; this.editProy(y => { y.props[i].ocultarCant = !v; return y; }); },
           verComp: x.verComp !== false, onVerComp: (e) => { const v = e.target.checked; this.editProy(y => { y.props[i].verComp = v; return y; }); },
           sub: fmt(cc.venta), iva: fmt(cc.venta * 0.1), total: fmt(cc.venta * 1.1),
           plazo: x.plazoTxt ?? (num(x.dias) + ' días de trabajo desde la aprobación'),
@@ -1018,7 +1054,7 @@ class Component extends DCLogic {
       onTabProy: () => this.setState({ tab: 'proy' }), onTabPrecios: () => this.setState({ tab: 'precios' }),
       lista: s.proyectos.map(x => {
         const v = 0;
-        return { cliente: x.cliente || 'Sin nombre', detalle: (x.ciudad ? x.ciudad + ' · ' : '') + x.fecha, bg: x.id === p.id ? 'oklch(0.95 0.03 150)' : '#fff', borde: x.id === p.id ? 'oklch(0.70 0.08 150)' : '#eeebe6', onSel: () => this.guardar({ sel: x.id, op: 0 }), v };
+        return { cliente: x.cliente || 'Sin nombre', nro: x.nro || '', detalle: (x.ciudad ? x.ciudad + ' · ' : '') + x.fecha, bg: x.id === p.id ? 'oklch(0.95 0.03 150)' : '#fff', borde: x.id === p.id ? 'oklch(0.70 0.08 150)' : '#eeebe6', onSel: () => this.guardar({ sel: x.id, op: 0 }), v };
       }),
       cliente: p.cliente, obra: p.obra, margen: p.margen,
       ciudad: p.ciudad ?? '', km: p.km ?? '', ciudades: Object.keys(KM),
@@ -1026,6 +1062,9 @@ class Component extends DCLogic {
       onCiudad: (e) => { const v = e.target.value, k = buscarKm(v); this.editProy(x => { x.ciudad = v; if (k !== null) x.km = String(k); return x; }); },
       onKm: set('km'),
       onCliente: set('cliente'), onObra: set('obra'), onMargen: set('margen'),
+      onGuardarAhora: () => this.escribir(true),
+      nroProy: p.nro || 'Sin número',
+      guardTxt: s.guardTxt || 'Guardado automático', guardColor: s.guardErr ? 'oklch(0.75 0.15 27)' : '#c9c5bd', guardPeso: s.guardErr ? '700' : '400',
       onNuevo: () => { const n = nuevoProy("Nuevo cliente"); n.nro = this.sigNro(s.proyectos); this.guardar({ proyectos: [n, ...s.proyectos], sel: n.id, op: 0 }); },
       onDuplicar: () => { const n = { ...structuredClone(p), id: 'b' + Date.now().toString(36), cliente: p.cliente + ' (copia)', fecha: new Date().toLocaleDateString('es-PY'), nro: this.sigNro(s.proyectos) }; this.guardar({ proyectos: [n, ...s.proyectos], sel: n.id }); },
       onRestablecer: () => { if (confirm('¿Volver las tres opciones de este proyecto a las cantidades de la plantilla?')) this.editProy(x => { x.props = PROPS0(); return x; }); },
@@ -1094,8 +1133,19 @@ class Component extends DCLogic {
         bioOps: ['M01', 'M21', 'M02'].map(c => { const k = s.catalogo.find(x => x.code === c); return k ? { code: c, label: k.desc } : null; }).filter(Boolean),
         onCode: (e) => { const v = e.target.value; this.editOp(o => { if (o.auto) { o.auto = false; } if (o.items && o.items[i]) o.items[i].code = v; }); },
         onQty: (e) => { const v = e.target.value; this.editOp(o => { if (o.auto) { o.man = o.man || {}; o.man[it.code] = { ...(o.man[it.code] || {}), qty: v }; } else o.items[i].qty = v; }); },
-        onDel: () => this.editOp(o => { if (o.auto) { o.man = o.man || {}; o.man[it.code] = { ...(o.man[it.code] || {}), activo: false }; } else o.items.splice(i, 1); })
-      })),
+        onDel: () => this.editOp(o => { if (o.auto) { o.man = o.man || {}; o.man[it.code] = { ...(o.man[it.code] || {}), activo: false }; } else o.items.splice(i, 1); }),
+        puEdit: (s.puDraft || {})[s.op + '-' + it.code + '-' + i] ?? miles(Math.round(it.pu)), puKey: s.op + '-' + it.code + '-' + i, puBg: (it.pu !== undefined && (() => { const m = (s.proyectos.find(p => p.id === s.sel) || {}).props; const r = m && m[s.op] && m[s.op].items && m[s.op].items[i]; return r && r.pu !== undefined && String(r.pu).trim() !== ''; })()) ? 'oklch(0.96 0.05 85)' : '#fff',
+        puTitle: 'Precio maestro: ' + fmt(num((s.catalogo.find(x => x.code === it.code) || {}).cost)) + ' · borrá el valor para volver al precio maestro',
+        onPu: (e) => { const v = String(e.target.value).replace(/[^\d.,]/g, ''), pk = e.target.dataset.pk; this.setState(p => { const d = Object.assign({}, p.puDraft || {}); delete d[pk]; return { puDraft: d }; }); this.editOp(o => { if (o.auto) { o.auto = false; o.items = c.items.map(x => ({ code: x.code, qty: String(x.qty), activo: x.activo, cli: x.cli })); } if (o.items[i]) { if (v.trim() === '') delete o.items[i].pu; else o.items[i].pu = String(num(v)); } }); }
+      })).concat((() => { const usados = new Set(c.items.map(x => x.code)); return s.catalogo.filter(x => !usados.has(x.code) && !['M16', 'M17', 'M18', 'M19', 'M20'].includes(x.code)).map(x => {
+        const sumar = (patch) => this.editOp(o => { if (o.auto) { o.man = o.man || {}; o.man[x.code] = { ...(o.man[x.code] || {}), qty: patch.qty || '1', activo: true }; } else o.items.push(Object.assign({ code: x.code, qty: '1', activo: true }, patch)); });
+        return { code: x.code, desc: x.desc, unit: x.unit, qty: '', pu: fmt(num(x.cost)), total: '—', activo: false, opac: 0.5, tachado: 'none', cli: false, totColor: '#9a958c',
+          esBio: false, noBio: true, bioOps: [], puEdit: (s.puDraft || {})[s.op + '-' + x.code + '-v'] ?? miles(num(x.cost)), puKey: s.op + '-' + x.code + '-v', puBg: '#fff', puTitle: 'Precio maestro · marcá la casilla o cargá una cantidad para sumarlo',
+          onActivo: (e) => { if (e.target.checked) sumar({}); }, onCli: (e) => { if (e.target.checked) sumar({ cli: true }); },
+          onQty: (e) => { const v = e.target.value; if (num(v) > 0) sumar({ qty: v }); }, onPu: (e) => { const v = String(e.target.value).replace(/[^\d.,]/g, ''), pk = e.target.dataset.pk; this.setState(p => { const d = Object.assign({}, p.puDraft || {}); delete d[pk]; return { puDraft: d }; }); if (v.trim() !== '') sumar({ pu: String(num(v)) }); },
+          onCode: () => {}, onDel: () => {} }; }); })()),
+      onPuType: (e) => { const k = e.target.dataset.pk, v = e.target.value; this.setState(p => ({ puDraft: Object.assign({}, p.puDraft || {}, { [k]: v }) })); },
+      onPuKey: (e) => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { const k = e.target.dataset.pk; this.setState(p => { const d = Object.assign({}, p.puDraft || {}); delete d[k]; return { puDraft: d }; }); } },
       onAddItem: () => this.editOp(o => { if (o.auto) { const usados = new Set(c.items.map(x => x.code)); const libre = s.catalogo.map(x => x.code).find(k => !usados.has(k) && !['M16','M17','M18','M19','M20'].includes(k)); if (libre) { o.man = o.man || {}; o.man[libre] = { qty: '1' }; } } else o.items.push({ code: 'M12', qty: '1' }); }),
       matTotal: fmt(c.mat),
       opRows: c.ops.map(o => {

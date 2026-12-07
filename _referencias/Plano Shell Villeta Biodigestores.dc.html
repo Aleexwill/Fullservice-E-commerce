@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  html, body { margin: 0; background: #d9dcdf; font-family: Arial, Helvetica, sans-serif; color: #111; }
+  a { color: #111; } a:hover { color: #555; }
+  input { font-family: inherit; }
+  @page { size: A3 landscape; margin: 0; }
+  @media print {
+    html, body { background: #fff; }
+    [data-noprint] { display: none !important; }
+    [data-wrap] { padding: 0 !important; }
+    [data-hoja] { box-shadow: none !important; margin: 0 !important; }
+    input { border-color: transparent !important; background: transparent !important; }
+  }
+</style>
+</helmet>
+<div data-wrap="1" style="padding: 16px; display: flex; flex-direction: column; align-items: safe center; gap: 12px; width: max-content; min-width: 100%; box-sizing: border-box;">
+  <div data-noprint="1" style="width: 1587px; max-width: 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: #fff; border: 1px solid #c9ccd0; border-radius: 8px; box-sizing: border-box;">
+    <span style="font-weight: 700; font-size: 14px;">Plano · Shell Villeta biodigestores</span>
+    <span style="font-size: 12px; color: #666;">Hoja A3 horizontal · los datos del rótulo se editan haciendo clic</span>
+    <div style="flex: 1;"></div>
+    <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer;"><input type="checkbox" checked="{{ d.firma }}" onChange="{{ onFirma }}" style="margin: 0;" />Firma y sello</label>
+    <a href="Shell Villeta Biodigestores 3D.html" style="font-size: 12.5px;">Ver 3D</a>
+    <button onClick="{{ imprimir }}" style="padding: 8px 16px; font-size: 13px; font-weight: 700; color: #fff; background: #111; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;">Imprimir / PDF</button>
+  </div>
+
+  <div data-hoja="1" style="width: 1587px; height: 1122px; flex: none; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.18); box-sizing: border-box; padding: 28px; position: relative;">
+    <div style="width: 100%; height: 100%; border: 2.5px solid #111; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) 400px;">
+      <div style="display: grid; grid-template-rows: auto minmax(0, 1fr); border-right: 2px solid #111; min-width: 0;">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 18px 6px; border-bottom: 1px solid #111;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+            <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.06em;">PLANTA GENERAL · CONEXIÓN DE BIODIGESTORES</span>
+            <span style="font-size: 12px;">ESC. 1:100 · cotas en metros</span>
+          </div>
+          <img src="plano-villeta-planta.svg" alt="Planta general de la conexión" style="width: 869px; height: 363px; display: block; margin: 4px auto 6px;" />
+        </div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0;">
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 18px; border-right: 1px solid #111; min-width: 0;">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+              <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.06em;">CORTE A-A · BIODIGESTOR Y SISTEMA DE SECADO</span>
+              <span style="font-size: 12px;">ESC. 1:30 · típico para B1, B2 y B3</span>
+            </div>
+            <img src="plano-villeta-corte.svg" alt="Corte A-A del biodigestor y sistema de secado" style="width: 756px; height: 454px; display: block; margin: 6px auto 0;" />
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; font-size: 11.5px; line-height: 1.45;">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em;">REFERENCIAS</span>
+            <div style="display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 6px 8px; align-items: center;">
+              <span style="height: 4px; background: #c62828;"></span><span>Cañería PVC Ø 100 mm · entradas, salidas y colector</span>
+              <span style="height: 4px; background: #e07020;"></span><span>PVC Ø 150 mm entrada de baño y cocina · PVC Ø 100 mm salida a estero</span>
+              <span style="height: 0; border-top: 3px dashed #1f8a3f;"></span><span>Purga de lodos PVC Ø 50 mm al sistema de secado</span>
+              <span style="display: flex; justify-content: center;"><span style="width: 9px; height: 9px; border: 1.5px solid #111; transform: rotate(45deg);"></span></span><span>Registro cerrado (válvula de purga)</span>
+              <span style="height: 0; border-top: 1.5px dashed #9a927f;"></span><span>Excavación con relleno arena-cemento</span>
+            </div>
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; margin-top: 4px;">COMPONENTES</span>
+            <sc-for list="{{ comp }}" as="c" hint-placeholder-count="7">
+              <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; align-items: start;">
+                <span style="width: 18px; height: 18px; border: 1.5px solid #111; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; box-sizing: border-box;">{{ c.n }}</span>
+                <span>{{ c.t }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; min-width: 0;">
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-bottom: 1px solid #111; font-size: 11.5px; line-height: 1.5;">
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em;">NOTAS TÉCNICAS</span>
+          <sc-for list="{{ notas }}" as="n" hint-placeholder-count="8">
+            <div style="display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 4px;"><span style="font-weight: 700;">{{ n.i }}.</span><span style="text-wrap: pretty;">{{ n.t }}</span></div>
+          </sc-for>
+        </div>
+        <div style="flex: 1;"></div>
+        <div style="display: flex; align-items: center; justify-content: center; padding: 12px; border-top: 1px solid #111;">
+          <img src="logo-full-service.png" alt="Full Service & Clean" style="height: 58px; width: auto;" />
+        </div>
+        <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); border-top: 1px solid #111; font-size: 11px;">
+          <sc-for list="{{ rotulo }}" as="r" hint-placeholder-count="9">
+            <span style="padding: 5px 8px; font-weight: 700; border-bottom: 1px solid #111; border-right: 1px solid #111; background: #f3f3f3;">{{ r.l }}</span>
+            <input value="{{ r.v }}" onChange="{{ r.on }}" style="min-width: 0; padding: 5px 8px; font-size: 11.5px; border: 0; border-bottom: 1px solid #111; background: transparent; outline: none;" />
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; height: 128px;">
+          <div style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 6px; border-right: 1px solid #111; position: relative;">
+            <sc-if value="{{ d.firma }}" hint-placeholder-val="{{ true }}"><img src="firma-edgar-mendez.png" alt="Firma" style="position: absolute; bottom: 30px; height: 82px; width: auto;" /></sc-if>
+            <input value="{{ d.firmante }}" onChange="{{ onFirmante }}" style="width: 100%; text-align: center; font-size: 11px; font-weight: 700; border: 0; border-top: 1px solid #111; padding-top: 3px; background: transparent; outline: none; position: relative;" />
+            <span style="font-size: 10px;">Firma</span>
+          </div>
+          <div style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 6px; position: relative;">
+            <sc-if value="{{ d.firma }}" hint-placeholder-val="{{ true }}"><img src="sello-full-service.png" alt="Sello" style="position: absolute; bottom: 24px; height: 92px; width: auto; opacity: 0.92;" /></sc-if>
+            <span style="width: 100%; border-top: 1px solid #111; text-align: center; font-size: 10px; padding-top: 3px; position: relative;">Sello</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KEY = "twg-plano-villeta-bio-v1";
+const DEF = { proyecto: "Sistema de tratamiento de efluentes cloacales", obra: "Conexión de 3 biodigestores de 1.800 L", cliente: "Shell Villeta", ubicacion: "Villeta, Central", plano: "PL-BIO-VIL-01", escala: "1:100 · 1:30", fecha: new Date().toLocaleDateString("es-PY"), dibujo: "Full Service & Clean", reviso: "Ing. Edgar Mendez", rev: "00", firmante: "Ing. Edgar Mendez", firma: true };
+class Component extends DCLogic {
+  state = { d: (() => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return Object.assign({}, DEF); } })() };
+  set(k, v) { this.setState(s => { const d = Object.assign({}, s.d, { [k]: v }); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} return { d }; }); }
+  renderVals() {
+    const d = this.state.d;
+    const R = [["PROYECTO", "proyecto"], ["OBRA", "obra"], ["CLIENTE", "cliente"], ["UBICACIÓN", "ubicacion"], ["PLANO N°", "plano"], ["ESCALAS", "escala"], ["FECHA", "fecha"], ["DIBUJÓ", "dibujo"], ["REVISÓ", "reviso"], ["REVISIÓN", "rev"]];
+    return {
+      d,
+      rotulo: R.map(([l, k]) => ({ l, v: d[k], on: (e) => this.set(k, e.target.value) })),
+      onFirmante: (e) => this.set("firmante", e.target.value),
+      onFirma: (e) => this.set("firma", e.target.checked),
+      imprimir: () => window.print(),
+      comp: [
+        { n: "1", t: "Registro principal reductor de caudal con rejilla metálica trampa de basura · 1,30 × 1,00 m, mampostería revocada, tapa H°A°." },
+        { n: "2", t: "Biodigestor anaeróbico 1.800 L (3 u) · Ø 1,45 m × 2,65 m, brocal de mampostería y tapa H°A°." },
+        { n: "3", t: "Sistema de secado de lodos (3 u, uno por biodigestor) · troncocónico Ø 1,24 m sup. × 1,25 m · purga PVC Ø 50 mm." },
+        { n: "4", t: "Colector PVC Ø 100 mm · recibe las salidas de B1, B2 y B3." },
+        { n: "5", t: "Tanque horizontal clorador 2.000 L · Ø 1,24 × 3,80 m, base de H° y clorador de pastillas." },
+        { n: "6", t: "Salida final PVC Ø 100 mm al estero con boca de descarga y clapeta." },
+        { n: "7", t: "Entrada PVC Ø 150 mm de baño y cocina hasta el registro principal." }
+      ],
+      notas: [
+        "Cotas y niveles en metros. N.T.N. ±0,00 = nivel de terreno natural.",
+        "Cada biodigestor recibe una línea independiente desde el registro principal para repartir el caudal en partes iguales.",
+        "Cañerías PVC Ø 100 mm sobre colchón de arena de 10 cm, pendiente mínima 1 %, con prueba de estanqueidad antes de tapar.",
+        "Biodigestores asentados sobre base nivelada y rellenos con arena-cemento en capas, llenando el equipo con agua a medida que se rellena.",
+        "La purga de lodos se toma desde el fondo cónico por el caño interno y sale a 0,42 m bajo el terreno hacia el sistema de secado. El registro permanece cerrado y se abre cada 12 a 24 meses.",
+        "El tanque clorador se asienta sobre base de hormigón y lleva boca de inspección y clorador de pastillas accesibles desde la superficie.",
+        "Distancias a verificar en obra según interferencias existentes (cañerías de combustible, eléctricas y de agua).",
+        "Esquema basado en el croquis del cliente y el detalle del fabricante del biodigestor."
+      ].map((t, i) => ({ i: i + 1, t }))
+    };
+  }
+}
+</script>
+</body>
+</html>

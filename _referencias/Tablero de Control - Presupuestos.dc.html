@@ -39,6 +39,16 @@
     input, select { border: 0 !important; background: transparent !important; }
   }
 </style>
+<script>
+  // Escape vuelve a la página anterior, salvo mientras se escribe en un campo.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented || window.__escBack === false || document.querySelector("image-slot[data-reframe]")) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) { t.blur(); return; }
+    if (typeof window.__escInterno === "function" && window.__escInterno()) { e.preventDefault(); return; }
+    if (history.length > 1) history.back();
+  });
+</script>
 </helmet>
 <div style="font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif; color: #1b1a18; min-height: 100vh; background: #f4f3f0;">
 
@@ -71,6 +81,35 @@
 
   <sc-if value="{{ esDash }}" hint-placeholder-val="{{ true }}">
   <div style="max-width: 1520px; margin: 0 auto; padding: 26px; display: flex; flex-direction: column; gap: 22px;">
+
+    <div style="background: #ffffff; border: 1px solid #dedbd5; border-radius: 12px; overflow: hidden;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 15px 20px; border-bottom: 1px solid #dedbd5;">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <div style="font-size: 14px; font-weight: 700;">Resultados mes a mes</div>
+          <div style="font-size: 11.5px; color: #86817b;">Desde agosto 2026, cuando empezó a usarse el sistema, hasta hoy. Cada presupuesto cuenta en el mes de su fecha. Tocá un mes para ver su detalle abajo.</div>
+        </div>
+        <div style="font-size: 12px; color: #4f4b45;">Viendo: <strong>{{ resFiltro }}</strong></div>
+      </div>
+      <div style="overflow-x: auto;"><div style="min-width: 1080px;">
+        <div style="display: grid; grid-template-columns: 120px 70px 90px 70px minmax(160px, 1.4fr) 150px 150px 150px 80px; gap: 12px; align-items: center; padding: 9px 20px; border-bottom: 1px solid #efedea; font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;"><span>Mes</span><span style="text-align: right;">Presup.</span><span style="text-align: right;">Aprobados</span><span style="text-align: right;">Finaliz.</span><span>Cotizado / aprobado</span><span style="text-align: right;">Cotizado</span><span style="text-align: right;">Aprobado</span><span style="text-align: right;">Facturado</span><span style="text-align: right;">% aprob.</span></div>
+        <sc-for list="{{ resMeses }}" as="r" hint-placeholder-count="3">
+          <div onClick="{{ r.onSel }}" style="{{ r.fila }}">
+            <span>{{ r.nombre }}</span>
+            <span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.n }}</span>
+            <span style="text-align: right; font-family: 'IBM Plex Mono', monospace; color: oklch(0.42 0.11 150);">{{ r.nAp }}</span>
+            <span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.nFin }}</span>
+            <div style="position: relative; height: 16px;"><div style="{{ r.barCot }}"></div><div style="{{ r.barApr }}"></div></div>
+            <span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.cot }}</span>
+            <span style="text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: oklch(0.42 0.11 150);">{{ r.apr }}</span>
+            <span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.fac }}</span>
+            <span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.tasa }}</span>
+          </div>
+        </sc-for>
+        <div style="display: grid; grid-template-columns: 120px 70px 90px 70px minmax(160px, 1.4fr) 150px 150px 150px 80px; gap: 12px; align-items: center; padding: 9px 20px; background: #1b1a18; color: #f4f3f0; font-size: 13px; font-weight: 700;">
+          <span>Acumulado</span><span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ resAcum.n }}</span><span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ resAcum.nAp }}</span><span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ resAcum.nFin }}</span><span></span><span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ resAcum.cot }}</span><span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ resAcum.apr }}</span><span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ resAcum.fac }}</span><span style="text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ resAcum.tasa }}</span>
+        </div>
+      </div></div>
+    </div>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px;">
       <div style="background: #ffffff; border: 1px solid #dedbd5; border-radius: 12px; padding: 18px 20px;">
@@ -489,8 +528,19 @@ const PRESUPUESTOS_SISTEMA = [{
 }];
 
 const MESES = [["08", "Agosto"], ["09", "Septiembre"], ["10", "Octubre"], ["11", "Noviembre"], ["12", "Diciembre"]];
+// Mes de un presupuesto según su fecha (d/m/aaaa o aaaa-mm-dd). Antes de agosto cuenta en agosto.
+function mesDeFecha(fe) {
+  const s = String(fe || "").trim(); let mm = null, yy = null, x;
+  if ((x = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/.exec(s))) { mm = +x[2]; yy = +x[3]; if (yy < 100) yy += 2000; }
+  else if ((x = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) { yy = +x[1]; mm = +x[2]; }
+  if (!mm || mm < 1 || mm > 12) return null;
+  if (yy && yy < 2026) mm = 8; if (yy && yy > 2026) mm = 12;
+  return String(Math.min(12, Math.max(8, mm))).padStart(2, "0");
+}
+function mesHoy() { return String(Math.min(12, Math.max(8, new Date().getMonth() + 1))).padStart(2, "0"); }
 
 class Component extends DCLogic {
+
   state = {
     tab: "dash", filtro: "", soloPend: false, mes: "08",
     // Planificación: planilla propia, arranca vacía y se carga a mano.
@@ -537,6 +587,8 @@ class Component extends DCLogic {
     return {
       "APROBADO": "APROBADO",
       "FINALIZADO": "APROBADO",
+      "EN EJECUCION": "APROBADO",
+      "EN EJECUCIÓN": "APROBADO",
       "ENVIADO": "ENVIADO",
       "EN VERIFICACION": "ENVIADO",
       "EN VERIFICACIÓN": "ENVIADO",
@@ -565,6 +617,16 @@ class Component extends DCLogic {
     if (a.fecha) out.fecha = a.fecha;
     const nueva = this.alertaDeEstado(a.estado);
     if (!nueva) return out;
+    // Presupuestos del sistema (P-AAAA-NNN): manda el estado del archivo, en
+    // los dos sentidos, y lo vendido es siempre el total del presupuesto.
+    if (/^P-\d{4}-\d+/.test(String(r.nro || "").trim())) {
+      out.alerta = nueva;
+      if (nueva === "APROBADO") {
+        out.vendido = a.total || "";
+        out.avance = a.estado === "FINALIZADO" ? "Finalizado" : "En Proceso";
+      } else { out.vendido = ""; out.avance = "Pendiente"; }
+      return out;
+    }
     const firme = r.alerta === "APROBADO" || r.alerta === "DE BAJA";
     if (nueva === "APROBADO") {
       out.alerta = "APROBADO";
@@ -600,8 +662,6 @@ class Component extends DCLogic {
     const salida = {};
     Object.keys(meses).forEach(k => {
       salida[k] = (meses[k] || [])
-        // Filas del archivo que quedaron guardadas en otro mes: vuelven al mes en curso.
-        .filter(r => k === "09" || !String(r.id || "").startsWith("arch-"))
         .map(r => {
           const a = arch[String(r.nro || "").trim()];
           if (!a || r.arrastre) return r;
@@ -612,7 +672,18 @@ class Component extends DCLogic {
     // Un solo criterio de mes: todo lo elaborado en el sistema entra en el mes
     // en curso, como ya lo hacían los presupuestos sembrados.
     const nuevas = nros.filter(n => !vistos[n]).map((n, i) => this.filaArchivo(arch[n], i));
-    if (nuevas.length) salida["09"] = (salida["09"] || []).concat(nuevas);
+    nuevas.forEach(r => { const k = mesDeFecha(r.fecha) || mesHoy(); salida[k] = (salida[k] || []).concat([r]); });
+    // Cada presupuesto del sistema cuenta en el mes de su fecha.
+    const mover = [];
+    Object.keys(salida).forEach(k => {
+      salida[k] = salida[k].filter(r => {
+        if (r.arrastre) return true;
+        const a = arch[String(r.nro || "").trim()]; if (!a) return true;
+        const destino = mesDeFecha(a.fecha); if (!destino || destino === k) return true;
+        mover.push([destino, r]); return false;
+      });
+    });
+    mover.forEach(([k, r]) => { salida[k] = (salida[k] || []).concat([r]); });
     return salida;
   }
 
@@ -702,6 +773,39 @@ class Component extends DCLogic {
     } catch (e) {}
     // Red de seguridad: aunque el ciclo de actualización no dispare, los aprobados
     // se revisan al abrir y cada pocos segundos.
+    this._firmaArch = localStorage.getItem("twg-archivo-presupuestos-v1") || "";
+    // Mes pedido desde el filtro del Archivo de Costos y propuestas.
+    this._mesExt = null;
+    this._leerMes = () => {
+      let v = ""; try { v = localStorage.getItem("twg-tablero-mes") || ""; } catch (e) {}
+      if (!v || v === this._mesExt) return;
+      this._mesExt = v;
+      if (v === "todo" || MESES.some(x => x[0] === v)) this.aplicar(() => ({ mes: v }));
+    };
+    setTimeout(this._leerMes, 0);
+    this._resync = () => {
+      this._leerMes();
+      let raw = "";
+      try { raw = localStorage.getItem("twg-archivo-presupuestos-v1") || ""; } catch (e) {}
+      if (raw === this._firmaArch) return;
+      this._firmaArch = raw;
+      this.setState(p => ({ meses: this.sincronizarPrecios(this.sembrar(p.meses)) }));
+      setTimeout(() => this.persistir(this.state), 0);
+    };
+    this._onVis = () => { if (!document.hidden) this._resync(); };
+    this._onStorage = (e) => { if (!e || e.key === "twg-archivo-presupuestos-v1" || e.key === "twg-tablero-refrescar" || e.key === "twg-tablero-mes") this._resync(); };
+    window.addEventListener("focus", this._resync);
+    window.addEventListener("storage", this._onStorage);
+    document.addEventListener("visibilitychange", this._onVis);
+    this._tick = setInterval(this._resync, 3000);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener("focus", this._resync);
+    window.removeEventListener("storage", this._onStorage);
+    document.removeEventListener("visibilitychange", this._onVis);
+    clearInterval(this._tick);
+    if (this._planTimer) clearInterval(this._planTimer);
   }
 
   hoyIso() {
@@ -717,7 +821,7 @@ class Component extends DCLogic {
     return m ? m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2) : "";
   }
 
-  componentWillUnmount() { if (this._planTimer) clearInterval(this._planTimer); }
+
 
   // Un único camino de guardado: se calcula el parche, se aplica y se persiste
   // con los valores ya resueltos (nunca dentro del updater de setState).
@@ -749,10 +853,10 @@ class Component extends DCLogic {
   // Lista de presupuestos del mes a Excel, con los totales al pie.
   exportarExcel() {
     const s = this.state;
-    const todas = (s.meses || {})[s.mes] || [];
+    const todas = s.mes === "todo" ? MESES.reduce((a, [k]) => a.concat(((s.meses || {})[k] || []).filter(r => !r.arrastre)), []) : ((s.meses || {})[s.mes] || []);
     const q = String(s.filtro || "").trim().toLowerCase();
     const rows = q ? todas.filter(r => (r.nro + " " + r.cliente + " " + r.local + " " + r.trabajo).toLowerCase().includes(q)) : todas;
-    const mes = (MESES.find(x => x[0] === s.mes) || ["", ""])[1] + " 2026";
+    const mes = s.mes === "todo" ? "Todos los meses 2026" : (MESES.find(x => x[0] === s.mes) || ["", ""])[1] + " 2026";
     const esc = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const td = (v, estilo, num) => '<td style="' + (estilo || "") + (num ? 'mso-number-format:\\#\\,\\#\\#0;' : '') + '">'
       + (num ? Math.round(N(v)) : esc(v)) + "</td>";
@@ -818,7 +922,12 @@ class Component extends DCLogic {
   }
 
   setRows(fn) {
-    this.aplicar(p => ({ meses: Object.assign({}, p.meses, { [p.mes]: fn(p.meses[p.mes] || []) }) }));
+    this.aplicar(p => {
+      if (p.mes !== "todo") return { meses: Object.assign({}, p.meses, { [p.mes]: fn(p.meses[p.mes] || []) }) };
+      const out = {}, hoy = mesHoy();
+      Object.keys(p.meses || {}).forEach(k => { const l = p.meses[k] || [], r = fn(l); out[k] = (r.length > l.length && k !== hoy) ? l : r; });
+      return { meses: out };
+    });
   }
 
   abrirVecino(nombre) {
@@ -876,7 +985,19 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const m = this.money;
-    const rows = s.meses[s.mes] || [];
+    const todasFilas = MESES.reduce((a, [k]) => a.concat((s.meses[k] || []).filter(r => !r.arrastre)), []);
+    const rows = s.mes === "todo" ? todasFilas : (s.meses[s.mes] || []);
+
+    // Resumen mes a mes desde el inicio hasta hoy.
+    const hoyK = mesHoy();
+    const resumenMeses = MESES.filter(([k]) => k <= hoyK || (s.meses[k] || []).some(r => !r.arrastre)).map(([k, nombre]) => {
+      const l = (s.meses[k] || []).filter(r => !r.arrastre), ap = l.filter(r => r.alerta === "APROBADO"), vv = l.filter(r => r.alerta !== "DE BAJA");
+      const cot = vv.reduce((a, r) => a + N(r.precio), 0), apr = ap.reduce((a, r) => a + N(r.precio), 0), fac = ap.filter(r => r.facturado === "SI").reduce((a, r) => a + N(r.precio), 0);
+      return { k, nombre, n: l.length, nAp: ap.length, nFin: ap.filter(r => r.avance === "Finalizado").length, cot, apr, fac, tasa: cot ? apr / cot : 0 };
+    });
+    const maxApr = Math.max(1, ...resumenMeses.map(x => x.apr), ...resumenMeses.map(x => x.cot));
+    const acum = resumenMeses.reduce((a, x) => ({ n: a.n + x.n, nAp: a.nAp + x.nAp, nFin: a.nFin + x.nFin, cot: a.cot + x.cot, apr: a.apr + x.apr, fac: a.fac + x.fac }), { n: 0, nAp: 0, nFin: 0, cot: 0, apr: 0, fac: 0 });
+    const pct = (v) => (v * 100).toLocaleString("es-PY", { maximumFractionDigits: 1 }) + " %";
 
     const tab = (on) => "padding: 7px 14px; font-size: 12.5px; font-weight: 500; border: 0; border-radius: 6px; cursor: pointer; background: " + (on ? "#ffffff" : "transparent") + "; color: " + (on ? "#1b1a18" : "#7a756e") + "; box-shadow: " + (on ? "0 1px 3px rgba(0,0,0,0.10)" : "none") + ";";
 
@@ -1011,8 +1132,15 @@ class Component extends DCLogic {
         this.setRows(rows => [{ id: "n" + Date.now(), nro: this.siguienteNro(), fecha: new Date().toLocaleDateString("es-PY"), cliente: "", local: "", trabajo: "", precio: "0", vendido: "", alerta: "FALTA PRESUPUESTAR", avance: "Pendiente", os: "NO", informe: "NO", facturado: "NO", nroFactura: "", tecnico: "", prioridad: "Normal", obs: "" }].concat(rows));
       },
 
-      mesesTabs: MESES.map(([num, nombre]) => {
-        const lista = s.meses[num] || [];
+      resMeses: resumenMeses.map(x => ({ nombre: x.nombre, n: String(x.n), nAp: String(x.nAp), nFin: String(x.nFin), cot: m(x.cot), apr: m(x.apr), fac: m(x.fac), tasa: pct(x.tasa),
+        barCot: "position: absolute; top: 0; bottom: 0; left: 0; width: " + (x.cot / maxApr * 100) + "%; background: #e6e2da; border-radius: 4px;",
+        barApr: "position: absolute; top: 3px; bottom: 3px; left: 0; width: " + (x.apr / maxApr * 100) + "%; background: oklch(0.55 0.12 150); border-radius: 3px;",
+        fila: "display: grid; grid-template-columns: 120px 70px 90px 70px minmax(160px, 1.4fr) 150px 150px 150px 80px; gap: 12px; align-items: center; padding: 10px 20px; border-bottom: 1px solid #f1efeb; font-size: 13px; cursor: pointer; background: " + (s.mes === x.k ? "oklch(0.97 0.02 150)" : "#fff") + "; font-weight: " + (s.mes === x.k ? "600" : "400") + ";",
+        onSel: () => this.aplicar(() => ({ mes: x.k })) })),
+      resAcum: { n: String(acum.n), nAp: String(acum.nAp), nFin: String(acum.nFin), cot: m(acum.cot), apr: m(acum.apr), fac: m(acum.fac), tasa: pct(acum.cot ? acum.apr / acum.cot : 0) },
+      resFiltro: s.mes === "todo" ? "Todos los meses" : (MESES.find(x => x[0] === s.mes) || ["", ""])[1] + " 2026",
+      mesesTabs: [["todo", "Todos"]].concat(MESES).map(([num, nombre]) => {
+        const lista = num === "todo" ? todasFilas : (s.meses[num] || []);
         const n = s.tab === "plan" ? lista.filter(r => r.alerta === "APROBADO").length : lista.length;
         const on = s.mes === num;
         return {
@@ -1050,7 +1178,7 @@ class Component extends DCLogic {
         reader.readAsText(f);
         e.target.value = "";
       },
-      mesActual: (MESES.find(x => x[0] === s.mes) || ["", ""])[1] + " 2026",
+      mesActual: s.mes === "todo" ? "Todos los meses 2026" : (MESES.find(x => x[0] === s.mes) || ["", ""])[1] + " 2026",
       exportarExcel: () => this.exportarExcel(),
       imprimirPdf: () => setTimeout(() => window.print(), 150),
       pasarPendientes: () => {

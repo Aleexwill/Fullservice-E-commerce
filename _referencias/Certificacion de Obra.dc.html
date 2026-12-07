@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #ecebe8; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1b1a18; }
+  a { color: #1b1a18; } a:hover { color: #6f6b64; }
+  input, select, button, textarea { font-family: inherit; }
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    html, body { background: #fff; }
+    [data-noprint] { display: none !important; }
+    [data-hoja] { box-shadow: none !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    input, select, textarea { border-color: transparent !important; background: transparent !important; }
+    [data-entero] { break-inside: avoid; }
+    [data-hoja] div[style*="overflow-x"] { overflow: visible !important; }
+  }
+</style>
+</helmet>
+
+<div data-noprint="1" style="position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 18px; background: #1b1a18; color: #f4f3f0;">
+  <span style="font-weight: 700; font-size: 14px; white-space: nowrap;">Certificación de obra</span>
+  <select value="{{ selId }}" onChange="{{ onSel }}" style="max-width: 420px; padding: 6px 8px; font-size: 12.5px; border-radius: 6px; border: 0;">
+    <sc-for list="{{ presus }}" as="p" hint-placeholder-count="1"><option value="{{ p.id }}">{{ p.label }}</option></sc-for>
+  </select>
+  <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="1">
+      <button onClick="{{ t.on }}" style="padding: 6px 11px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; border: 1px solid #8f8a83; color: {{ t.fg }}; background: {{ t.bg }};">{{ t.l }}</button>
+    </sc-for>
+  </div>
+  <button onClick="{{ onNueva }}" style="white-space: nowrap; padding: 6px 12px; font-size: 12px; font-weight: 600; color: #f4f3f0; background: transparent; border: 1px solid #8f8a83; border-radius: 6px; cursor: pointer;">+ Nueva certificación</button>
+  <div style="flex: 1;"></div>
+  <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer;"><input type="checkbox" checked="{{ firma }}" onChange="{{ onFirma }}" style="margin: 0;" />Firma y sello</label>
+  <span style="font-size: 11.5px; color: #b8b3ab;">{{ guardado }}</span>
+  <button onClick="{{ onImprimir }}" style="padding: 7px 16px; font-size: 12.5px; font-weight: 700; color: #1b1a18; background: oklch(0.88 0.08 85); border: 0; border-radius: 6px; cursor: pointer;">Imprimir</button>
+</div>
+
+<sc-if value="{{ sinCert }}" hint-placeholder-val="{{ false }}">
+  <div data-noprint="1" style="max-width: 640px; margin: 60px auto; padding: 28px; background: #fff; border-radius: 10px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center;">
+    <span style="font-size: 15px; font-weight: 600;">Esta obra todavía no tiene certificaciones.</span>
+    <button onClick="{{ onNueva }}" style="padding: 9px 18px; font-size: 13px; font-weight: 700; color: #fff; background: #1b1a18; border: 0; border-radius: 6px; cursor: pointer;">Crear certificación N° 1</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ hayCert }}" hint-placeholder-val="{{ true }}">
+  <div data-hoja="1" style="max-width: 1180px; margin: 22px auto 60px; padding: 36px 44px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.08); box-sizing: border-box; display: flex; flex-direction: column; gap: 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 12px; border-bottom: 2px solid #1b1a18;">
+      <div style="display: flex; flex-direction: column; gap: 3px;">
+        <span style="font-size: 24px; font-weight: 700; letter-spacing: 0.03em;">CERTIFICACIÓN DE OBRA N° {{ certNro }}</span>
+        <span style="font-size: 13px; font-weight: 600;">{{ cliente }}</span>
+        <span style="font-size: 12.5px; color: #55524d;">{{ obra }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #55524d;">Presupuesto {{ nroPresu }} · Monto contratado {{ mon }} <input value="{{ montoTxt }}" onChange="{{ onMonto }}" title="Monto contratado sin IVA (editable)" style="width: 110px; padding: 1px 4px; border: 1px solid #dedbd5; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #1b1a18; background: transparent;" /> + IVA</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+        <img src="logo-full-service.png" alt="Full Service" style="width: 150px; height: auto; display: block;" />
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #55524d;">Fecha<input type="date" value="{{ certFecha }}" onChange="{{ onFecha }}" style="padding: 3px 5px; border: 1px solid #dedbd5; border-radius: 4px; font-size: 12px;" /></label>
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #55524d;">Período<input value="{{ certPeriodo }}" onChange="{{ onPeriodo }}" placeholder="ej. 01/12 al 15/12" style="width: 150px; padding: 3px 5px; border: 1px solid #dedbd5; border-radius: 4px; font-size: 12px;" /></label>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <div style="min-width: 960px; display: grid; grid-template-columns: minmax(200px, 2.4fr) 84px 108px 72px 90px 90px 76px 108px 112px 108px; font-size: 12px; border: 1px solid #1b1a18;">
+        <sc-for list="{{ heads }}" as="h" hint-placeholder-count="10"><span style="padding: 7px 8px; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; background: #1b1a18; color: #fff; text-align: {{ h.a }};">{{ h.l }}</span></sc-for>
+        <sc-for list="{{ filas }}" as="f" hint-placeholder-count="1">
+          <span style="padding: 7px 8px; border-bottom: 1px solid #dedbd5; font-weight: 600; line-height: 1.35;">{{ f.nombre }}</span>
+          <div style="padding: 4px 6px; border-bottom: 1px solid #dedbd5; display: flex; align-items: center; gap: 2px;"><input value="{{ f.cant }}" onChange="{{ f.onCantTot }}" title="Cantidad total (editable)" style="width: 100%; min-width: 0; padding: 3px 3px; border: 1px solid #dedbd5; border-radius: 4px; font-size: 12px; text-align: right; background: transparent;" /><input value="{{ f.un }}" onChange="{{ f.onUn }}" title="Unidad (editable)" style="width: 30px; padding: 3px 2px; border: 1px solid #dedbd5; border-radius: 4px; font-size: 11px; background: transparent;" /></div>
+          <span style="padding: 7px 8px; border-bottom: 1px solid #dedbd5; text-align: right;">{{ f.precio }}</span>
+          <span style="padding: 7px 8px; border-bottom: 1px solid #dedbd5; text-align: right; color: #55524d;">{{ f.antPct }}</span>
+          <div style="padding: 4px 6px; border-bottom: 1px solid #dedbd5; background: oklch(0.96 0.04 85); display: flex; align-items: center; gap: 3px;"><input value="{{ f.pct }}" onChange="{{ f.onPct }}" style="width: 100%; padding: 4px 5px; border: 1px solid #c9c5bd; border-radius: 4px; font-size: 12.5px; font-weight: 700; text-align: right; background: #fff;" /><span>%</span></div>
+          <div style="padding: 4px 6px; border-bottom: 1px solid #dedbd5; background: oklch(0.96 0.04 85); display: flex; align-items: center; gap: 3px;"><input value="{{ f.cantAct }}" onChange="{{ f.onCant }}" style="width: 100%; padding: 4px 5px; border: 1px solid #c9c5bd; border-radius: 4px; font-size: 12.5px; text-align: right; background: #fff;" /><span style="font-size: 10.5px; color: #55524d;">{{ f.un }}</span></div>
+          <span style="padding: 7px 8px; border-bottom: 1px solid #dedbd5; text-align: right; font-weight: 600; color: {{ f.accColor }};">{{ f.accPct }}</span>
+          <span style="padding: 7px 8px; border-bottom: 1px solid #dedbd5; text-align: right; color: #55524d;">{{ f.antMonto }}</span>
+          <span style="padding: 7px 8px; border-bottom: 1px solid #dedbd5; text-align: right; font-weight: 700;">{{ f.monto }}</span>
+          <span style="padding: 7px 8px; border-bottom: 1px solid #dedbd5; text-align: right;">{{ f.saldo }}</span>
+        </sc-for>
+        <span style="padding: 8px; font-weight: 700; background: #f1efeb;">TOTAL</span>
+        <span style="background: #f1efeb;"></span>
+        <span style="padding: 8px; text-align: right; font-weight: 700; background: #f1efeb;">{{ tPrecio }}</span>
+        <span style="padding: 8px; text-align: right; background: #f1efeb;">{{ tAntPct }}</span>
+        <span style="padding: 8px; text-align: right; font-weight: 700; background: #f1efeb;">{{ tPct }}</span>
+        <span style="background: #f1efeb;"></span>
+        <span style="padding: 8px; text-align: right; font-weight: 700; background: #f1efeb;">{{ tAccPct }}</span>
+        <span style="padding: 8px; text-align: right; background: #f1efeb;">{{ tAnt }}</span>
+        <span style="padding: 8px; text-align: right; font-weight: 700; background: #f1efeb;">{{ tMonto }}</span>
+        <span style="padding: 8px; text-align: right; background: #f1efeb;">{{ tSaldo }}</span>
+      </div>
+    </div>
+
+    <div data-entero="1" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 560px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-weight: 700; font-size: 12.5px;">CERTIFICACIONES</span>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #55524d;">Anticipo<input value="{{ antPctTxt }}" onChange="{{ onAntPct }}" style="width: 46px; padding: 3px 5px; border: 1px solid #dedbd5; border-radius: 4px; font-size: 12px; text-align: right;" />% del contrato · se descuenta proporcional en cada certificado</div>
+        <div style="display: grid; grid-template-columns: 40px 112px 66px 60px minmax(96px, 1fr) minmax(96px, 1fr) 46px; font-size: 12px; border: 1px solid #dedbd5;">
+          <span style="padding: 5px 8px; font-weight: 600; background: #f1efeb;">N°</span><span style="padding: 5px 8px; font-weight: 600; background: #f1efeb;">Fecha</span><span style="padding: 5px 8px; font-weight: 600; background: #f1efeb;">Avance</span><span style="padding: 5px 8px; font-weight: 600; background: #f1efeb; text-align: right;">{{ unHist }}</span><span style="padding: 5px 8px; font-weight: 600; background: #f1efeb; text-align: right; line-height: 1.2;">A cobrar + IVA</span><span style="padding: 5px 8px; font-weight: 600; background: #f1efeb; text-align: right; line-height: 1.2;">Cobrado</span><span style="padding: 5px 8px; font-weight: 600; background: #f1efeb; text-align: center;">Pagado</span>
+          <sc-if value="{{ hayAnt }}" hint-placeholder-val="{{ false }}">
+            <span style="padding: 5px 8px; border-top: 1px solid #ece9e3;">Anticipo</span><input type="date" value="{{ antFecha }}" onChange="{{ onAntFecha }}" style="padding: 2px 3px; border: 0; border-top: 1px solid #ece9e3; font-size: 11.5px; background: transparent;" /><div style="padding: 2px 4px; border-top: 1px solid #ece9e3; display: flex; align-items: center; gap: 2px;"><input value="{{ antPctTxt }}" onChange="{{ onAntPct }}" style="width: 100%; min-width: 0; padding: 2px 3px; border: 1px solid #dedbd5; border-radius: 3px; font-size: 11.5px; text-align: right; background: transparent;" /><span>%</span></div><span style="border-top: 1px solid #ece9e3;"></span><span style="padding: 5px 8px; border-top: 1px solid #ece9e3; text-align: right;">{{ antMonto }}</span><span style="border-top: 1px solid #ece9e3;"></span><span style="display: flex; justify-content: center; align-items: center; border-top: 1px solid #ece9e3;"><input type="checkbox" checked="{{ antPagado }}" onChange="{{ onAntPagado }}" style="margin: 0;" /></span>
+          </sc-if>
+          <sc-for list="{{ hist }}" as="h" hint-placeholder-count="1">
+            <span style="padding: 5px 8px; border-top: 1px solid #ece9e3; font-weight: {{ h.w }};">{{ h.nro }}</span><input type="date" value="{{ h.fechaIso }}" onChange="{{ h.onFecha }}" style="padding: 2px 3px; border: 0; border-top: 1px solid #ece9e3; font-size: 11.5px; font-weight: {{ h.w }}; background: transparent;" /><div style="padding: 2px 4px; border-top: 1px solid #ece9e3; display: flex; align-items: center; gap: 2px;"><input value="{{ h.pctTxt }}" onChange="{{ h.onPct }}" disabled="{{ h.multi }}" title="{{ h.tip }}" style="width: 100%; min-width: 0; padding: 2px 3px; border: 1px solid #dedbd5; border-radius: 3px; font-size: 11.5px; font-weight: {{ h.w }}; text-align: right; background: transparent;" /><span>%</span></div><div style="display: flex; border-top: 1px solid #ece9e3;"><input value="{{ h.q }}" onChange="{{ h.onQ }}" disabled="{{ h.multi }}" style="flex: 1; width: 100%; min-width: 0; margin: 2px 3px; padding: 2px 4px; border: 1px solid #dedbd5; border-radius: 3px; font-size: 11.5px; font-weight: {{ h.w }}; text-align: right; background: transparent;" /></div><div style="display: flex; border-top: 1px solid #ece9e3;"><input value="{{ h.monto }}" onChange="{{ h.onMonto }}" disabled="{{ h.multi }}" style="flex: 1; width: 100%; min-width: 0; margin: 2px 3px; padding: 2px 4px; border: 1px solid #dedbd5; border-radius: 3px; font-size: 11.5px; font-weight: {{ h.w }}; text-align: right; background: transparent;" /></div><input value="{{ h.cobrado }}" onChange="{{ h.onCobrado }}" placeholder="—" style="min-width: 0; padding: 2px 6px; border: 0; border-top: 1px solid #ece9e3; font-size: 11.5px; font-weight: {{ h.w }}; text-align: right; background: transparent;" /><span style="display: flex; justify-content: center; align-items: center; border-top: 1px solid #ece9e3;"><input type="checkbox" checked="{{ h.pagado }}" onChange="{{ h.onPagado }}" style="margin: 0;" /></span>
+          </sc-for>
+        </div>
+        <sc-for list="{{ metros }}" as="mt" hint-placeholder-count="1"><div style="display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 7px 10px; font-size: 12.5px; background: #f6f5f2; border: 1px solid #dedbd5;"><span style="font-weight: 600;">{{ mt.nombre }}</span><span>Total {{ mt.total }}</span><span>Ejecutado <b>{{ mt.hecho }}</b></span><span>Faltan <b>{{ mt.falta }}</b></span></div></sc-for>
+        <button data-noprint="1" onClick="{{ onNueva }}" style="align-self: flex-start; padding: 5px 11px; font-size: 12px; font-weight: 600; background: #fff; border: 1px dashed #8f8a83; border-radius: 5px; cursor: pointer;">+ Agregar fila de avance</button>
+        <textarea value="{{ certObs }}" onChange="{{ onObs }}" rows="2" placeholder="Observaciones" style="width: 100%; box-sizing: border-box; field-sizing: content; padding: 6px 8px; border: 1px solid #dedbd5; border-radius: 4px; font-size: 12px; resize: none;"></textarea>
+      </div>
+      <div style="width: 340px; display: grid; grid-template-columns: 1fr auto; gap: 0; font-size: 13px; border: 1px solid #1b1a18;">
+        <span style="padding: 7px 10px; border-bottom: 1px solid #dedbd5;">Avance de este certificado</span><span style="padding: 7px 10px; border-bottom: 1px solid #dedbd5; text-align: right; font-weight: 600;">{{ tMonto }}</span>
+        <span style="padding: 7px 10px; border-bottom: 1px solid #dedbd5;">Descuento anticipo {{ antPctTxt }} %</span><span style="padding: 7px 10px; border-bottom: 1px solid #dedbd5; text-align: right;">{{ tDescAnt }}</span>
+        <span style="padding: 7px 10px; border-bottom: 1px solid #dedbd5;">Subtotal</span><span style="padding: 7px 10px; border-bottom: 1px solid #dedbd5; text-align: right; font-weight: 600;">{{ tSub }}</span>
+        <span style="padding: 7px 10px; border-bottom: 1px solid #dedbd5;">IVA {{ ivaPct }} %</span><span style="padding: 7px 10px; border-bottom: 1px solid #dedbd5; text-align: right;">{{ tIva }}</span>
+        <span style="padding: 9px 10px; font-weight: 700; background: #1b1a18; color: #fff;">TOTAL A COBRAR</span><span style="padding: 9px 10px; text-align: right; font-weight: 700; background: #1b1a18; color: #fff;">{{ tCobrar }}</span>
+        <span style="grid-column: 1 / -1; padding: 7px 10px 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #55524d;">ESTADO DE LA OBRA (CON IVA)</span>
+        <span style="padding: 4px 10px; color: #55524d;">Monto contratado</span><span style="padding: 4px 10px; text-align: right; color: #55524d;">{{ eContrato }}</span>
+        <span style="padding: 4px 10px; color: #55524d;">Anticipo</span><span style="padding: 4px 10px; text-align: right; color: #55524d;">{{ antMonto }}</span>
+        <span style="padding: 4px 10px; color: #55524d;">Certificados anteriores</span><span style="padding: 4px 10px; text-align: right; color: #55524d;">{{ eAnteriores }}</span>
+        <span style="padding: 4px 10px; color: #55524d;">Este certificado</span><span style="padding: 4px 10px; text-align: right; color: #55524d;">{{ tCobrar }}</span>
+        <span style="padding: 4px 10px; color: #55524d;">Total pagado</span><span style="padding: 4px 10px; text-align: right; color: #55524d;">{{ ePagado }}</span>
+        <span style="padding: 7px 10px; font-weight: 700; border-top: 1px solid #dedbd5;">Saldo por certificar</span><span style="padding: 7px 10px; text-align: right; font-weight: 700; border-top: 1px solid #dedbd5;">{{ tSaldoIva }}</span>
+      </div>
+    </div>
+
+    <div data-entero="1" style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; padding-top: 40px;">
+      <div style="display: flex; flex-direction: column; align-items: center;">
+        <div style="position: relative; width: 280px; height: 90px;">
+          <sc-if value="{{ firma }}" hint-placeholder-val="{{ true }}">
+            <img src="sello-full-service.png" alt="Sello" style="position: absolute; right: 0; bottom: 2px; height: 84px; width: auto; opacity: 0.92;" />
+            <img src="firma-edgar-mendez.png" alt="Firma" style="position: absolute; left: 20px; bottom: -6px; height: 80px; width: auto;" />
+          </sc-if>
+        </div>
+        <div style="width: 280px; border-top: 1px solid #1b1a18; padding-top: 4px; text-align: center; font-size: 12px; line-height: 1.4;"><div style="font-weight: 700;">Ing. Edgar Mendez</div><div style="color: #55524d;">Full Service &amp; Clean</div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end;">
+        <div style="width: 280px; border-top: 1px solid #1b1a18; padding-top: 4px; text-align: center; font-size: 12px; line-height: 1.4;"><div style="font-weight: 700;">Conformidad del cliente</div><div style="color: #55524d;">Firma, aclaración y fecha</div></div>
+      </div>
+    </div>
+    <div data-noprint="1" style="display: flex; justify-content: flex-end;">
+      <button onClick="{{ onBorrar }}" style="padding: 6px 12px; font-size: 12px; font-weight: 600; color: #fff; background: oklch(0.52 0.17 25); border: 0; border-radius: 5px; cursor: pointer;">Eliminar esta certificación</button>
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KP = "twg-archivo-presupuestos-v1", KC = "twg-certificaciones-obra-v1";
+const num = (v) => { const s = String(v ?? "").trim(); if (!s) return 0; const n = +(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s); return isFinite(n) ? n : 0; };
+const gs = (v) => +(String(v ?? "").split(",")[0].replace(/\D/g, "")) || 0, gsTxt = (v) => { const d = String(v ?? "").split(",")[0].replace(/\D/g, ""); return d ? (+d).toLocaleString("es-PY") : ""; };
+const parseTotal = (s) => +(String(s || "").replace(/[^\d,]/g, "").replace(",", ".")) || 0;
+const fd = (n, d) => (+n || 0).toLocaleString("es-PY", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const dm = (iso) => { const m = String(iso || "").match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + "/" + m[2] + "/" + m[1] : (iso || ""); };
+class Component extends DCLogic {
+  state = { sel: null, cur: null, t: "", C: (() => { try { return JSON.parse(localStorage.getItem(KC) || "{}"); } catch (e) { return {}; } })() };
+  presus() { try { return (JSON.parse(localStorage.getItem(KP) || "{}").items || []).filter(x => x.datos && (x.datos.rubros || []).length); } catch (e) { return []; } }
+  save(fn) { this.setState(s => { const C = JSON.parse(JSON.stringify(s.C)); fn(C); let t = "Guardado " + new Date().toLocaleTimeString().slice(0, 5); try { localStorage.setItem(KC, JSON.stringify(C)); } catch (e) { t = "⚠ No se pudo guardar"; } return { C, t }; }); }
+  rubros(p) {
+    const d = p.datos, iva = num(d.iva ?? 10), neto = parseTotal(p.total) / (1 + iva / 100);
+    const rs = d.rubros.map((r, i) => ({ r, i })).filter(x => x.r.incluir !== false);
+    const w = rs.map(({ r }) => {
+      const mat = (r.mats || []).reduce((s, m) => s + num(m.cant) * num(m.costo) * (1 + num(m.desp) / 100), 0);
+      const mo = (r.mos || []).reduce((s, m) => s + (m.vh != null ? num(m.pers || 1) * num(m.horas) * num(m.vh) : num(m.cant) * num(m.costo)), 0);
+      const ot = num(r.flete) + num(r.equipos) + num(r.subcontratos) + num(r.varios);
+      return (mat + mo + ot) * (1 + num(r.overhead) / 100) * (1 + num(r.margen) / 100);
+    });
+    const W = w.reduce((a, b) => a + b, 0);
+    return { iva, neto, list: rs.map((x, k) => ({ key: x.r.id || ("r" + x.i), nombre: x.r.nombre, cant: num(x.r.medida) || 1, un: x.r.unidad || "", precio: W ? neto * w[k] / W : neto / rs.length })) };
+  }
+  renderVals() {
+    const P = this.presus(), def = P.find(x => x.nro === "P-2026-164") || P[0];
+    const selId = this.state.sel || (def && def.id), p = P.find(x => x.id === selId);
+    if (!p) return { presus: [], tabs: [], sinCert: true, hayCert: false, onNueva: () => {} };
+    const R = this.rubros(p), ru = (this.state.C.$rub || {})[selId] || {}; R.list.forEach(x => { const o = ru[x.key]; if (o) { if (num(o.cant) > 0) x.cant = num(o.cant); if (o.un != null) x.un = o.un; } });
+    const setRub = (key, k, v) => this.save(C => { C.$rub = C.$rub || {}; C.$rub[selId] = C.$rub[selId] || {}; C.$rub[selId][key] = Object.assign({}, C.$rub[selId][key], { [k]: v }); });
+    const ov = num((this.state.C.$monto || {})[selId]); if (ov > 0) { const k = ov / R.neto; R.list.forEach(x => { x.precio *= k; }); R.neto = ov; }
+    const mon = p.datos.moneda || "Gs.", F = (n) => mon + " " + fd(n);
+    const certs = this.state.C[selId] || [];
+    const ci = Math.min(this.state.cur ?? certs.length - 1, certs.length - 1), c = certs[ci];
+    const antOf = (key) => certs.slice(0, ci).reduce((s, x) => s + num((x.pct || {})[key]), 0);
+    const setPct = (key, v, q) => this.save(C => { const x = C[selId][ci]; x.pct = x.pct || {}; x.pct[key] = v; x.qty = x.qty || {}; if (q == null) delete x.qty[key]; else x.qty[key] = q; });
+    let tA = 0, tM = 0, tAp = 0, tMp = 0;
+    const filas = R.list.map(r => {
+      const ant = antOf(r.key), pc = c ? num((c.pct || {})[r.key]) : 0, acc = ant + pc;
+      const mA = r.precio * ant / 100, mM = r.precio * pc / 100; tA += mA; tM += mM;
+      return { nombre: r.nombre, cant: fd(r.cant, r.cant % 1 ? 2 : 0), onCantTot: (e) => setRub(r.key, "cant", e.target.value), onUn: (e) => setRub(r.key, "un", e.target.value), un: r.un, precio: fd(r.precio), antPct: fd(ant, 1) + " %",
+        pct: c ? String((c.pct || {})[r.key] ?? "") : "", cantAct: c && c.qty && c.qty[r.key] != null ? c.qty[r.key] : (pc ? fd(r.cant * pc / 100, 2) : ""),
+        accPct: fd(acc, 1) + " %", accColor: acc > 100.001 ? "oklch(0.52 0.17 25)" : "#1b1a18",
+        antMonto: fd(mA), monto: fd(mM), saldo: fd(r.precio - mA - mM),
+        onPct: (e) => setPct(r.key, e.target.value.replace("%", "").trim()),
+        onCant: (e) => { const raw = e.target.value, q = num(raw); setPct(r.key, q ? String(Math.round(q / r.cant * 1000000) / 10000).replace(".", ",") : "", raw); } };
+    });
+    const iv = R.iva / 100, tot = R.neto, AN = (this.state.C.$ant || {})[selId] || {}, ap = num(AN.pct) / 100;
+    const setAnt = (k, v) => this.save(C => { C.$ant = C.$ant || {}; C.$ant[selId] = Object.assign({}, C.$ant[selId], { [k]: v }); });
+    const mOf = (x) => R.list.reduce((s, r) => s + r.precio * num((x.pct || {})[r.key]) / 100, 0), cob = (m) => m * (1 - ap) * (1 + iv);
+    const hist = certs.map((x, k) => { const m = mOf(x); const one = R.list.length === 1; return { q: one ? ((x.qty || {})[R.list[0].key] != null ? x.qty[R.list[0].key] : fd(R.list[0].cant * num((x.pct || {})[R.list[0].key]) / 100, 2)) : "—", nro: x.nro, fecha: dm(x.fecha), fechaIso: x.fecha || "", onFecha: (e) => { const v = e.target.value; this.save(C => { C[selId][k].fecha = v; }); }, multi: !one, tip: one ? "Avance de este certificado" : "Con varios rubros el avance se carga en la tabla", pctTxt: one ? (x.montoRaw != null || (x.qty || {})[R.list[0].key] != null ? fd(num((x.pct || {})[R.list[0].key]), 2) : String((x.pct || {})[R.list[0].key] ?? "")) : fd(tot ? m / tot * 100 : 0, 1), onPct: (e) => { if (!one) return; const v = e.target.value.replace("%", "").trim(); this.save(C => { const y = C[selId][k]; y.pct = y.pct || {}; y.pct[R.list[0].key] = v; if (y.qty) delete y.qty[R.list[0].key]; delete y.montoRaw; }); },
+        onQ: (e) => { if (!one) return; const raw = e.target.value, q = num(raw), r0 = R.list[0]; this.save(C => { const y = C[selId][k]; y.pct = y.pct || {}; y.qty = y.qty || {}; y.pct[r0.key] = q ? String(Math.round(q / r0.cant * 1e6) / 1e4).replace(".", ",") : ""; y.qty[r0.key] = raw; delete y.montoRaw; }); },
+        onMonto: (e) => { if (!one) return; const raw = gsTxt(e.target.value), v = gs(raw), r0 = R.list[0], base = r0.precio * (1 - ap) * (1 + iv); this.save(C => { const y = C[selId][k]; y.pct = y.pct || {}; y.pct[r0.key] = v && base ? String(Math.round(v / base * 1e8) / 1e6).replace(".", ",") : ""; y.montoRaw = raw; if (y.qty) delete y.qty[r0.key]; }); }, pct: fd(tot ? m / tot * 100 : 0, 1) + " %", monto: x.montoRaw != null ? gsTxt(x.montoRaw) : fd(cob(m)), w: k === ci ? "700" : "400", cobrado: gsTxt(x.cobrado), onCobrado: (e) => { const v = gsTxt(e.target.value); this.save(C => { C[selId][k].cobrado = v; }); }, pagado: !!x.pagado, onPagado: (e) => { const v = e.target.checked; this.save(C => { C[selId][k].pagado = v; }); } }; });
+    const antM = tot * ap * (1 + iv), antCob = certs.slice(0, ci).reduce((s, x) => s + cob(mOf(x)), 0), pag = (AN.pagado !== false && ap ? antM : 0) + certs.reduce((s, x) => s + (String(x.cobrado ?? "").trim() ? gs(x.cobrado) : (x.pagado ? cob(mOf(x)) : 0)), 0);
+    const upd = (k) => (e) => { const v = e.target.value; this.save(C => { C[selId][ci][k] = v; }); };
+    return {
+      presus: P.map(x => ({ id: x.id, label: x.nro + " · " + (x.cliente || "") + " · " + String(x.obra || "").slice(0, 60) })), selId,
+      onSel: (e) => this.setState({ sel: e.target.value, cur: null }),
+      tabs: certs.map((x, k) => ({ l: "N° " + x.nro, on: () => this.setState({ cur: k }), bg: k === ci ? "#f4f3f0" : "transparent", fg: k === ci ? "#1b1a18" : "#f4f3f0" })),
+      onNueva: () => { this.save(C => { C[selId] = C[selId] || []; C[selId].push({ nro: C[selId].length + 1, fecha: new Date().toISOString().slice(0, 10), periodo: "", obs: "", pct: {} }); }); this.setState({ cur: null }); },
+      sinCert: !c, hayCert: !!c, guardado: this.state.t, firma: this.state.C.$firma !== false,
+      onFirma: (e) => { const v = e.target.checked; this.save(C => { C.$firma = v; }); },
+      onImprimir: () => window.print(),
+      certNro: c ? c.nro : "", certFecha: c ? c.fecha : "", certPeriodo: c ? c.periodo : "", certObs: c ? c.obs : "",
+      onFecha: upd("fecha"), onPeriodo: upd("periodo"), onObs: upd("obs"),
+      mon, montoTxt: fd(R.neto), onMonto: (e) => { const v = num(e.target.value); this.save(C => { C.$monto = C.$monto || {}; if (v > 0) C.$monto[selId] = v; else delete C.$monto[selId]; }); },
+      cliente: p.datos.cliente || p.cliente, obra: p.datos.obra || p.obra, nroPresu: p.nro, fContrato: F(tot),
+      heads: [["Rubro", "left"], ["Cantidad", "right"], ["Precio total", "right"], ["% anterior", "right"], ["% este cert.", "right"], ["Cant. este cert.", "right"], ["% acumulado", "right"], ["Monto anterior", "right"], ["Monto este cert.", "right"], ["Saldo", "right"]].map(([l, a]) => ({ l, a })),
+      unHist: R.list.length === 1 ? R.list[0].un || "Cant." : "Cant.",
+      metros: R.list.map(r => { const acc = certs.slice(0, ci + 1).reduce((s, x) => s + num((x.pct || {})[r.key]), 0), h = r.cant * acc / 100, u = " " + r.un; return { nombre: R.list.length > 1 ? r.nombre : "Acumulado al certificado N° " + (c ? c.nro : ""), total: fd(r.cant, 2) + u, hecho: fd(h, 2) + u + " (" + fd(acc, 1) + " %)", falta: fd(r.cant - h, 2) + u + " (" + fd(100 - acc, 1) + " %)" }; }),
+      filas, tPrecio: fd(tot), tAntPct: fd(tot ? tA / tot * 100 : 0, 1) + " %", tPct: fd(tot ? tM / tot * 100 : 0, 1) + " %", tAccPct: fd(tot ? (tA + tM) / tot * 100 : 0, 1) + " %",
+      tAnt: fd(tA), tMonto: F(tM), tSaldo: fd(tot - tA - tM), ivaPct: fd(R.iva), tDescAnt: "− " + F(tM * ap), tSub: F(tM * (1 - ap)), tIva: F(tM * (1 - ap) * iv), tCobrar: F(cob(tM)),
+      hayAnt: ap > 0, antPctTxt: AN.pct ?? "", onAntPct: (e) => setAnt("pct", e.target.value), antFecha: AN.fecha || "", onAntFecha: (e) => setAnt("fecha", e.target.value), antPagado: AN.pagado !== false, onAntPagado: (e) => setAnt("pagado", e.target.checked), antMonto: F(antM),
+      eContrato: F(tot * (1 + iv)), eAnteriores: F(antCob), ePagado: F(pag),
+      tSaldoIva: F(tot * (1 + iv) - antM - antCob - cob(tM)), hist,
+      onBorrar: () => { if (confirm("¿Eliminar la certificación N° " + c.nro + "?")) { this.save(C => { C[selId].splice(ci, 1); C[selId].forEach((x, k) => { x.nro = k + 1; }); }); this.setState({ cur: null }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

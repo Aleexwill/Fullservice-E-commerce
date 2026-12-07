@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Base de datos · Clientes y proveedores · Full Service</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #f4f3f0; }
+a { color: oklch(0.45 0.11 235); text-decoration: none; }
+a:hover { color: oklch(0.35 0.12 235); text-decoration: underline; }
+input, textarea, select, button { font-family: inherit; }
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: 'IBM Plex Sans', sans-serif; color: #1b1a18; background: #f4f3f0;">
+  <div style="position: sticky; top: 0; z-index: 10; background: #ffffff; border-bottom: 1px solid #dedbd5;">
+    <div style="max-width: 1440px; margin: 0 auto; padding: 14px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;">
+      <div style="display: flex; flex-direction: column; gap: 2px; margin-right: auto;">
+        <div style="font-size: 19px; font-weight: 700; letter-spacing: -0.01em;">Base de datos · Clientes y proveedores</div>
+        <div style="font-size: 12px; color: #6f6b64;">{{ resumen }}</div>
+      </div>
+      <div style="display: flex; gap: 4px; padding: 3px; background: #f1efeb; border-radius: 8px;">
+        <button onClick="{{ verCli }}" style="padding: 8px 14px; font-size: 13px; font-weight: 600; color: {{ tabCliColor }}; background: {{ tabCliBg }}; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;">Clientes · {{ nCli }}</button>
+        <button onClick="{{ verProv }}" style="padding: 8px 14px; font-size: 13px; font-weight: 600; color: {{ tabProvColor }}; background: {{ tabProvBg }}; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;">Proveedores · {{ nProv }}</button>
+      </div>
+      <input value="{{ q }}" onChange="{{ onQ }}" placeholder="Buscar: nombre, RUC, C.I., dirección, personal…" style="flex: 1 1 260px; max-width: 380px; padding: 9px 12px; font-size: 13px; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 7px; outline: none;" style-focus="border-color: #1b1a18;">
+      <select value="{{ fCal }}" onChange="{{ onFCal }}" title="Filtrar por calificación" style="padding: 9px 10px; font-size: 12.5px; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 7px;">
+        <option value="">Todas las calificaciones</option>
+        <option value="A">A · Excelente</option>
+        <option value="B">B · Bueno</option>
+        <option value="C">C · Regular</option>
+        <option value="D">D · Crítico</option>
+        <option value="-">Sin calificar</option>
+      </select>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button onClick="{{ onNuevo }}" style="padding: 9px 13px; font-size: 12.5px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap;">+ Nuevo {{ tipoTxt }}</button>
+        <button onClick="{{ onImportar }}" title="Vuelve a leer presupuestos, acuerdos y catálogo y agrega lo nuevo sin borrar lo que editaste" style="padding: 9px 13px; font-size: 12.5px; font-weight: 600; color: #33312e; background: #ffffff; border: 1px solid #dedbd5; border-radius: 7px; cursor: pointer; white-space: nowrap;" style-hover="border-color: #1b1a18;">Actualizar desde los datos anteriores</button>
+        <button onClick="{{ onCSV }}" style="padding: 9px 13px; font-size: 12.5px; font-weight: 600; color: #33312e; background: #ffffff; border: 1px solid #dedbd5; border-radius: 7px; cursor: pointer; white-space: nowrap;" style-hover="border-color: #1b1a18;">Descargar CSV</button>
+        <a href="Cielite - Costos y Propuesta.dc.html" style="padding: 9px 13px; font-size: 12.5px; font-weight: 600; color: #33312e; background: #ffffff; border: 1px solid #dedbd5; border-radius: 7px; white-space: nowrap;">← Presupuestos</a>
+        <a href="Acuerdo de Trabajo.dc.html" style="padding: 9px 13px; font-size: 12.5px; font-weight: 600; color: #33312e; background: #ffffff; border: 1px solid #dedbd5; border-radius: 7px; white-space: nowrap;">Acuerdos</a>
+      </div>
+    </div>
+    <sc-if value="{{ hayAviso }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width: 1440px; margin: 0 auto; padding: 0 22px 10px; font-size: 12.5px; color: oklch(0.40 0.10 150);">{{ aviso }}</div>
+    </sc-if>
+  </div>
+
+  <div style="max-width: 1440px; margin: 0 auto; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start;">
+    <div style="flex: 1 1 280px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 140px); overflow-y: auto; padding-right: 4px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #86817b; padding: 0 2px 4px;">{{ listaTit }}</div>
+      <sc-for list="{{ lista }}" as="it" hint-placeholder-count="8">
+        <button onClick="{{ it.onSel }}" style="display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; text-align: left; background: {{ it.bg }}; border: 1px solid {{ it.bd }}; border-radius: 8px; cursor: pointer;" style-hover="border-color: #1b1a18;">
+          <span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #ffffff; background: {{ it.color }}; border-radius: 7px;">{{ it.ini }}</span>
+          <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+            <span style="font-size: 13.5px; font-weight: 600; color: #1b1a18; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ it.nombre }}</span>
+            <span style="font-size: 11.5px; color: #6f6b64; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ it.sub }}</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px;">
+            <span title="{{ it.calTit }}" style="min-width: 22px; padding: 2px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; text-align: center; color: {{ it.calColor }}; background: {{ it.calBg }}; border-radius: 4px;">{{ it.cal }}</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #86817b; white-space: nowrap;">{{ it.cnt }}</span>
+          </span>
+        </button>
+      </sc-for>
+      <sc-if value="{{ listaVacia }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 20px 12px; font-size: 13px; color: #86817b; text-align: center;">Sin resultados para la búsqueda.</div>
+      </sc-if>
+    </div>
+
+    <div style="flex: 999 1 460px; min-width: 0;">
+      <sc-if value="{{ sinSel }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 60px 24px; text-align: center; font-size: 14px; color: #86817b; background: #ffffff; border: 1px dashed #c9c5bd; border-radius: 10px;">Elegí un {{ tipoTxt }} de la lista para abrir su carpeta.</div>
+      </sc-if>
+      <sc-if value="{{ haySel }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px;">
+            <span style="width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #ffffff; background: {{ selColor }}; border-radius: 9px;">{{ selIni }}</span>
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #86817b;">Carpeta de {{ tipoTxt }} · {{ selCodigo }}</div>
+              <div style="font-size: 20px; font-weight: 700; letter-spacing: -0.01em;">{{ selNombre }}</div>
+            </div>
+            <button onClick="{{ onBorrar }}" style="padding: 8px 12px; font-size: 12px; font-weight: 600; color: oklch(0.48 0.17 25); background: oklch(0.97 0.015 25); border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap;">Borrar carpeta</button>
+          </div>
+
+          <div style="padding: 16px 18px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="font-size: 13px; font-weight: 700;">Datos</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px;">
+              <sc-for list="{{ campos }}" as="c" hint-placeholder-count="8">
+                <label style="display: flex; flex-direction: column; gap: 4px;">
+                  <span style="font-size: 11px; font-weight: 600; color: #6f6b64;">{{ c.l }}</span>
+                  <input value="{{ c.v }}" onChange="{{ c.on }}" placeholder="{{ c.ph }}" style="padding: 8px 10px; font-size: 13px; color: #1b1a18; background: #faf9f7; border: 1px solid #dedbd5; border-radius: 6px; outline: none;" style-focus="border-color: #1b1a18; background: #ffffff;">
+                </label>
+              </sc-for>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 11px; font-weight: 600; color: #6f6b64;">Direcciones / sedes (una por línea)</span>
+              <textarea value="{{ selDirs }}" onChange="{{ onDirs }}" rows="3" style="padding: 8px 10px; font-size: 13px; line-height: 1.45; color: #1b1a18; background: #faf9f7; border: 1px solid #dedbd5; border-radius: 6px; outline: none; resize: vertical;" style-focus="border-color: #1b1a18; background: #ffffff;"></textarea>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 11px; font-weight: 600; color: #6f6b64;">Notas</span>
+              <textarea value="{{ selNotas }}" onChange="{{ onNotas }}" rows="2" style="padding: 8px 10px; font-size: 13px; line-height: 1.45; color: #1b1a18; background: #faf9f7; border: 1px solid #dedbd5; border-radius: 6px; outline: none; resize: vertical;" style-focus="border-color: #1b1a18; background: #ffffff;"></textarea>
+            </label>
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 12px 18px; border-bottom: 1px solid #efede8;">
+              <div style="display: flex; flex-direction: column; gap: 2px;">
+                <div style="font-size: 13px; font-weight: 700;">Calificación según indicadores de calidad</div>
+                <div style="font-size: 11.5px; color: #86817b;">Puntaje de 1 (muy malo) a 5 (excelente) en cada indicador.</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px;">
+                  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 700;">{{ calProm }}</span>
+                  <span style="font-size: 11px; color: #6f6b64;">{{ calTxt }}</span>
+                </div>
+                <span style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: {{ calColor }}; background: {{ calBg }}; border-radius: 8px;">{{ calLetra }}</span>
+              </div>
+            </div>
+            <sc-for list="{{ inds }}" as="ind" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: minmax(200px, 1fr) auto; gap: 8px 16px; align-items: center; padding: 9px 18px; border-top: 1px solid #f1efeb;">
+                <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0;">
+                  <span style="font-size: 13px; font-weight: 600;">{{ ind.t }}</span>
+                  <span style="font-size: 11.5px; color: #86817b; text-wrap: pretty;">{{ ind.d }}</span>
+                </div>
+                <div style="display: flex; gap: 4px;">
+                  <sc-for list="{{ ind.opts }}" as="o" hint-placeholder-count="5">
+                    <button onClick="{{ o.on }}" title="{{ o.tit }}" style="width: 32px; height: 30px; padding: 0; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 700; color: {{ o.color }}; background: {{ o.bg }}; border: 1px solid {{ o.bd }}; border-radius: 6px; cursor: pointer;">{{ o.n }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 18px; background: #faf9f7; border-top: 1px solid #efede8;">
+              <input value="{{ evObra }}" onChange="{{ onEvObra }}" placeholder="Obra o presupuesto evaluado (ej. P-2026-176)" style="flex: 1 1 220px; padding: 8px 10px; font-size: 12.5px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 6px; outline: none;" style-focus="border-color: #1b1a18;">
+              <input value="{{ evNota }}" onChange="{{ onEvNota }}" placeholder="Observación de calidad" style="flex: 2 1 260px; padding: 8px 10px; font-size: 12.5px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 6px; outline: none;" style-focus="border-color: #1b1a18;">
+              <button onClick="{{ onRegEval }}" style="padding: 8px 13px; font-size: 12.5px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;">Registrar evaluación</button>
+            </div>
+            <sc-if value="{{ hayEvals }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 8px 18px 12px; display: flex; flex-direction: column;">
+                <div style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #86817b;">Historial de evaluaciones</div>
+                <sc-for list="{{ evals }}" as="ev" hint-placeholder-count="0">
+                  <div style="display: grid; grid-template-columns: 86px 54px minmax(0, 1fr) 26px; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid #f1efeb; font-size: 12.5px;">
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #6f6b64;">{{ ev.f }}</span>
+                    <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: {{ ev.color }};">{{ ev.res }}</span>
+                    <span style="color: #33312e; text-wrap: pretty;">{{ ev.txt }}</span>
+                    <button onClick="{{ ev.onDel }}" title="Quitar" style="padding: 0; font-size: 14px; color: oklch(0.5 0.17 25); background: transparent; border: 0; cursor: pointer;">×</button>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-bottom: 1px solid #efede8;">
+              <div style="font-size: 13px; font-weight: 700;">Nómina de personal · {{ nPers }}</div>
+              <button onClick="{{ onAddPers }}" style="padding: 6px 11px; font-size: 12px; font-weight: 600; color: #33312e; background: #f1efeb; border: 0; border-radius: 6px; cursor: pointer;">+ Agregar persona</button>
+            </div>
+            <div style="overflow-x: auto;">
+              <div style="min-width: 760px;">
+                <div style="display: grid; grid-template-columns: 34px minmax(170px, 2fr) 120px minmax(130px, 1.2fr) 130px 52px 62px 34px; align-items: center; background: #f6f5f2; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">
+                  <div style="padding: 8px 6px; text-align: right;">N°</div><div style="padding: 8px 8px;">Nombre y apellido</div><div style="padding: 8px 8px;">C.I.</div><div style="padding: 8px 8px;">Función</div><div style="padding: 8px 8px;">Teléfono</div><div style="padding: 8px 4px; text-align: center;">IPS</div><div style="padding: 8px 4px; text-align: center;">Altura</div><div></div>
+                </div>
+                <sc-for list="{{ pers }}" as="p" hint-placeholder-count="2">
+                  <div style="display: grid; grid-template-columns: 34px minmax(170px, 2fr) 120px minmax(130px, 1.2fr) 130px 52px 62px 34px; align-items: center; border-top: 1px solid #efede8;">
+                    <div style="padding: 6px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #86817b;">{{ p.n }}</div>
+                    <input value="{{ p.nom }}" onChange="{{ p.onNom }}" placeholder="Nombre y apellido" style="margin: 4px; padding: 6px 8px; font-size: 12.5px; border: 1px solid transparent; border-radius: 5px; background: transparent; outline: none;" style-focus="border-color: #1b1a18; background: #ffffff;">
+                    <input value="{{ p.ci }}" onChange="{{ p.onCi }}" placeholder="C.I." style="margin: 4px; padding: 6px 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; outline: none;" style-focus="border-color: #1b1a18; background: #ffffff;">
+                    <input value="{{ p.fun }}" onChange="{{ p.onFun }}" placeholder="Oficial, ayudante…" style="margin: 4px; padding: 6px 8px; font-size: 12.5px; border: 1px solid transparent; border-radius: 5px; background: transparent; outline: none;" style-focus="border-color: #1b1a18; background: #ffffff;">
+                    <input value="{{ p.tel }}" onChange="{{ p.onTel }}" placeholder="09xx…" style="margin: 4px; padding: 6px 8px; font-size: 12.5px; border: 1px solid transparent; border-radius: 5px; background: transparent; outline: none;" style-focus="border-color: #1b1a18; background: #ffffff;">
+                    <div style="display: flex; justify-content: center;"><input type="checkbox" checked="{{ p.ips }}" onChange="{{ p.onIps }}" style="width: 15px; height: 15px; accent-color: #1b1a18;"></div>
+                    <div style="display: flex; justify-content: center;"><input type="checkbox" checked="{{ p.alt }}" onChange="{{ p.onAlt }}" style="width: 15px; height: 15px; accent-color: #1b1a18;"></div>
+                    <button onClick="{{ p.onDel }}" title="Quitar" style="width: 26px; height: 26px; padding: 0; font-size: 14px; color: oklch(0.5 0.17 25); background: transparent; border: 0; cursor: pointer;">×</button>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding: 14px 18px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+              <div style="font-size: 13px; font-weight: 700;">Archivos de la carpeta · {{ nDocs }}</div>
+              <label style="padding: 6px 11px; font-size: 12px; font-weight: 600; color: #ffffff; background: #1b1a18; border-radius: 6px; cursor: pointer;">+ Subir archivos<input type="file" multiple="multiple" onChange="{{ onSubir }}" style="display: none;"></label>
+            </div>
+            <div style="font-size: 11.5px; color: #86817b;">Cédulas, RUC, contratos, certificados, fotos o PDF. Se guardan en este navegador.</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;">
+              <sc-for list="{{ docs }}" as="d" hint-placeholder-count="0">
+                <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #faf9f7; border: 1px solid #efede8; border-radius: 7px; min-width: 0;">
+                  <span style="flex: none; padding: 3px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 600; color: #ffffff; background: #6f6b64; border-radius: 4px;">{{ d.ext }}</span>
+                  <button onClick="{{ d.onAbrir }}" title="{{ d.n }}" style="flex: 1; min-width: 0; padding: 0; text-align: left; font-size: 12.5px; color: oklch(0.42 0.11 235); background: transparent; border: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ d.n }}</button>
+                  <span style="font-size: 10.5px; color: #86817b; white-space: nowrap;">{{ d.f }}</span>
+                  <button onClick="{{ d.onDel }}" title="Borrar archivo" style="padding: 0 4px; font-size: 14px; color: oklch(0.5 0.17 25); background: transparent; border: 0; cursor: pointer;">×</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="padding: 14px 18px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-size: 13px; font-weight: 700;">Antecedentes · {{ nRefs }}</div>
+            <sc-for list="{{ refs }}" as="r" hint-placeholder-count="3">
+              <div style="display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid #efede8;">
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;">{{ r.nro }}</span>
+                <span style="font-size: 12.5px; color: #33312e; text-wrap: pretty;">{{ r.obra }}</span>
+                <span style="font-size: 11px; color: #6f6b64; white-space: nowrap;">{{ r.info }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tipo: 'cliente', q: '', sel: null, recs: [], docs: [], aviso: '', fCal: '', evObra: '', evNota: '' };
+  IND = {
+    proveedor: [['cal', 'Calidad del trabajo', 'Terminaciones, medidas y especificaciones cumplidas; pocos retrabajos'], ['plazo', 'Cumplimiento de plazos', 'Inicio y entrega en las fechas acordadas'], ['seg', 'Seguridad e higiene', 'Uso de EPP, trabajo en altura, señalización y orden'], ['doc', 'Documentación', 'IPS del personal, factura legal, cédulas y permisos al día'], ['precio', 'Precio y costo', 'Precio competitivo y sin adicionales no acordados'], ['com', 'Comunicación y respuesta', 'Disponibilidad, avisos a tiempo y respuesta ante reclamos'], ['limp', 'Orden y limpieza', 'Retiro de escombros y limpieza al terminar']],
+    cliente: [['pago', 'Puntualidad de pago', 'Paga en los plazos y condiciones acordadas'], ['alc', 'Claridad del alcance', 'Pedidos claros y pocos cambios no previstos'], ['frente', 'Coordinación y liberación de frentes', 'Acceso, permisos y materiales a tiempo'], ['aprob', 'Aprobación de presupuestos', 'Proporción de propuestas aprobadas'], ['vol', 'Volumen y continuidad', 'Cantidad y frecuencia de trabajos'], ['trato', 'Trato y comunicación', 'Respuesta, respeto y facilidad para coordinar']]
+  };
+  clase(p) { if (!p) return { l: '–', t: 'Sin calificar', c: '#6f6b64', b: '#efede8' }; if (p >= 4.5) return { l: 'A', t: 'Excelente', c: '#ffffff', b: 'oklch(0.50 0.13 150)' }; if (p >= 3.5) return { l: 'B', t: 'Bueno', c: '#ffffff', b: 'oklch(0.55 0.12 235)' }; if (p >= 2.5) return { l: 'C', t: 'Regular', c: '#1b1a18', b: 'oklch(0.85 0.13 85)' }; return { l: 'D', t: 'Crítico', c: '#ffffff', b: 'oklch(0.52 0.18 25)' }; }
+  prom(r) { const v = (this.IND[r.tipo] || []).map(([k]) => +((r.cal || {})[k] || 0)).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; }
+  KEY = 'twg-base-datos-v1';
+  FS = /wealth group|full service/i;
+  componentDidMount() {
+    let recs = null; try { recs = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
+    const nueva = !Array.isArray(recs);
+    recs = this.importar(nueva ? [] : recs); this.guardar(recs);
+    this.setState({ recs, aviso: nueva ? 'Base creada con los datos de presupuestos, acuerdos y catálogo de materiales.' : '' });
+    this._sync = () => { const r = this.importar(this.state.recs || []); if (JSON.stringify(r) !== JSON.stringify(this.state.recs)) { this.guardar(r); this.setState({ recs: r }); } };
+    this._onStorage = (e) => { if (!e.key || /presupuestos|acuerdo|catalogo|calificados/.test(e.key)) this._sync(); };
+    this._onVis = () => { if (document.visibilityState === 'visible') this._sync(); };
+    window.addEventListener('storage', this._onStorage); document.addEventListener('visibilitychange', this._onVis); window.addEventListener('focus', this._sync);
+    this._iv = setInterval(this._sync, 15000);
+  }
+  componentWillUnmount() { window.removeEventListener('storage', this._onStorage); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('focus', this._sync); clearInterval(this._iv); }
+  key(v) { return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^[\s\-\u2013\u2014\u00b7.,]+/, '').replace(/\s+/g, ' ').trim(); }
+  limpio(v) { return String(v || '').replace(/^[\s\-\u2013\u2014]+/, '').replace(/\s+/g, ' ').trim(); }
+  leer(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  guardar(recs) { try { localStorage.setItem(this.KEY, JSON.stringify(recs)); } catch (e) { this.setState({ aviso: 'No se pudo guardar: el navegador está lleno.' }); } }
+  importar(base) {
+    const recs = JSON.parse(JSON.stringify(base)), idx = {};
+    recs.forEach(r => { idx[r.tipo + '|' + this.key(r.nombre)] = r; r.refs = []; });
+    let n = recs.length;
+    const borr = this.leer('twg-base-borrados-v1', []);
+    const get = (tipo, nombre) => { const nm = this.limpio(nombre); const k = tipo + '|' + this.key(nm); if (!this.key(nm)) return null; if (!idx[k] && borr.indexOf(k) >= 0) return null;
+      let r = idx[k]; if (!r) { r = idx[k] = { id: tipo[0] + Date.now().toString(36) + (n++), tipo, nombre: nm, razon: '', ruc: '', ci: '', contacto: '', tel: '', email: '', rubro: '', dirs: [], notas: '', personal: [], refs: [], _v: {} }; recs.push(r); }
+      r._v = r._v || {}; r._v[nm] = (r._v[nm] || 0) + 1; return r; };
+    const fill = (r, k, v) => { v = this.limpio(v); if (r && v && !r[k]) r[k] = v; };
+    const dir = (r, v) => { v = this.limpio(v); if (r && v && !r.dirs.some(x => this.key(x) === this.key(v))) r.dirs.push(v); };
+    const per = (r, p) => { if (!r || !p) return; const nom = this.limpio(p.nom || p.n), ci = this.limpio(p.ci); if (!nom && !ci) return; const ex = r.personal.find(x => (ci && this.key(x.ci) === this.key(ci)) || (nom && this.key(x.nom) === this.key(nom))); if (ex) { ['ci', 'fun', 'tel'].forEach(k => { if (!ex[k] && p[k]) ex[k] = this.limpio(p[k]); }); return; } r.personal.push({ nom, ci, fun: this.limpio(p.fun), tel: this.limpio(p.tel), ips: !!p.ips, alt: !!p.alt }); };
+    const ref = (r, o) => { if (r && !r.refs.some(x => x.nro === o.nro && x.obra === o.obra)) r.refs.push(o); };
+    const A = this.leer('twg-archivo-presupuestos-v1', { items: [] });
+    (A.items || []).forEach(it => { const d = it.datos || {}; const r = get('cliente', d.cliente || it.cliente); if (!r) return; dir(r, d.domicilio); fill(r, 'contacto', d.contacto); ref(r, { nro: it.nro || '', obra: d.obra || it.obra || '', info: [it.estado || d.estado, it.total].filter(Boolean).join(' · '), ts: +(it.creado || it.editado || 0) }); });
+    const pendientes = [];
+    const procAc = (k, cli) => { const o = this.leer(k, {}); Object.values(o).forEach(a => { if (!a) return;
+      const otro = cli ? { raz: a.cRazon, ruc: a.cRuc, rep: a.cRep, tel: a.cTel } : { raz: a.pRazon, ruc: a.pRuc, rep: a.pRep, tel: a.pTel };
+      const pers = Array.isArray(a.pers) ? a.pers.filter(p => p && (p.nom || p.ci)) : [];
+      if (cli) { const r = get('cliente', a.cliente || otro.raz); if (!r) return; if (otro.raz && this.key(otro.raz) !== this.key(r.nombre)) fill(r, 'razon', otro.raz); fill(r, 'ruc', otro.ruc); fill(r, 'contacto', otro.rep); fill(r, 'tel', otro.tel); dir(r, a.dir);
+        (a.firmas || []).forEach(f => { if (f && f.n && f.ci && !/edgar mendez/i.test(f.n)) per(r, { nom: f.n, ci: f.ci, fun: 'Firmante del acuerdo' }); });
+        ref(r, { nro: a.nro || '', obra: a.obra || '', info: 'Acuerdo con cliente' + (a.fecha ? ' · ' + a.fecha : '') });
+        if (pers.length) pendientes.push({ a, pers });
+      } else { if (this.FS.test(otro.raz || '')) return; const nom = this.limpio(otro.raz) || this.limpio(otro.rep) || this.limpio(((a.firmas || [])[1] || {}).n); const r = get('proveedor', nom); if (!r) return;
+        if (/^\d[\d.]*$/.test(this.limpio(otro.ruc))) fill(r, 'ci', otro.ruc); else fill(r, 'ruc', otro.ruc);
+        if (otro.rep && this.key(otro.rep) !== this.key(r.nombre)) fill(r, 'contacto', otro.rep); fill(r, 'tel', otro.tel); fill(r, 'rubro', 'Mano de obra / subcontratista');
+        pers.forEach(p => per(r, p)); ref(r, { nro: a.nro || '', obra: a.obra || '', info: 'Acuerdo de trabajo' + (a.fecha ? ' · ' + a.fecha : '') + (a.cliente ? ' · ' + a.cliente : '') }); } }); };
+    procAc('twg-acuerdo-trabajo-v1', false); procAc('twg-acuerdo-cliente-v1', true);
+    pendientes.forEach(({ a, pers }) => { const provs = Object.values(idx).filter(x => x.tipo === 'proveedor'); let prov = null;
+      pers.forEach(p => { if (!prov) prov = provs.find(x => this.key(x.nombre) === this.key(p.nom) || (x.personal || []).some(y => p.ci && this.key(y.ci) === this.key(p.ci))); });
+      prov = prov || get('proveedor', 'Personal de obra sin proveedor asignado'); fill(prov, 'rubro', 'Mano de obra / subcontratista'); pers.forEach(p => per(prov, p));
+      const lider = pers[0] && prov.nombre && this.key(pers[0].nom) === this.key(prov.nombre) ? pers[0] : null; if (lider) { fill(prov, 'ci', lider.ci); fill(prov, 'tel', lider.tel); }
+      ref(prov, { nro: a.nro || '', obra: a.obra || '', info: 'Personal en obra' + (a.cliente ? ' · ' + a.cliente : '') }); });
+    const cat = this.leer('twg-catalogo-materiales-v1', []); const ci = Array.isArray(cat) ? cat : (cat.items || cat.lista || []);
+    const cnt = {}; ci.forEach(x => { const p = this.limpio(x.prov); if (!p || p.length > 30) return; const k = this.key(p); (cnt[k] = cnt[k] || { n: 0, nom: p, items: [] }).n++; cnt[k].items.push(x.desc); });
+    Object.values(cnt).forEach(c => { const r = get('proveedor', c.nom); fill(r, 'rubro', 'Materiales'); ref(r, { nro: 'Catálogo', obra: c.n + ' materiales: ' + c.items.slice(0, 4).join(', ') + (c.items.length > 4 ? '…' : ''), info: 'Precios cargados' }); });
+    const Ld = this.leer('fs-clientes-calificados-v1', {}); (Ld.leads || []).forEach(l => { const r = idx['cliente|' + this.key(l.nombre)]; if (!r) return; const m = String(l.empresa || '').match(/RUC\s*([\d.\-]+)/i); if (m) fill(r, 'ruc', m[1]); fill(r, 'tel', l.telefono); });
+    recs.forEach(r => { const vs = Object.entries(r._v || {}).sort((a, b) => b[1] - a[1]); if (vs.length && !r._editado) { const best = vs.find(([v]) => v !== v.toUpperCase()) || vs[0]; r.nombre = best[0]; } if (vs.length) r.otros = vs.map(x => x[0]).filter(v => v !== r.nombre); delete r._v; r.refs.sort((a, b) => (b.ts || 0) - (a.ts || 0) || String(b.nro).localeCompare(String(a.nro))); });
+    return recs;
+  }
+  set(fn) { const recs = this.state.recs.map(r => r.id === this.state.sel ? fn(JSON.parse(JSON.stringify(r))) : r); this.guardar(recs); this.setState({ recs }); }
+  idb() { return new Promise((res, rej) => { const q = indexedDB.open('twg-base-docs-db', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+  async docsGet(id) { try { const db = await this.idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(id); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); } catch (e) { return []; } }
+  async docsPut(id, v) { try { const db = await this.idb(); await new Promise(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, id); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} }
+  async abrir(id) { this.setState({ sel: id, docs: [] }); const d = await this.docsGet(id); if (this.state.sel === id) this.setState({ docs: d }); }
+  renderVals() {
+    const s = this.state, recs = s.recs || [], tipo = s.tipo, q = this.key(s.q);
+    const COL = ['oklch(0.50 0.12 235)', 'oklch(0.55 0.14 45)', 'oklch(0.48 0.10 155)', 'oklch(0.48 0.12 300)', 'oklch(0.50 0.13 20)', 'oklch(0.45 0.08 200)'];
+    const color = (r) => COL[[...String(r.nombre)].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
+    const ini = (n) => String(n || '?').replace(/^(shell|estaci[oó]n)\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    const hay = (r) => !q || this.key([r.nombre, r.razon, r.ruc, r.ci, r.contacto, r.tel, r.email, r.rubro, r.notas, (r.dirs || []).join(' '), (r.otros || []).join(' '), (r.personal || []).map(p => p.nom + ' ' + p.ci).join(' '), (r.refs || []).map(x => x.nro + ' ' + x.obra).join(' ')].join(' ')).indexOf(q) >= 0;
+    const fC = s.fCal; const pasaCal = (r) => !fC || (fC === '-' ? !this.prom(r) : this.clase(this.prom(r)).l === fC);
+    const L = recs.filter(r => r.tipo === tipo && hay(r) && pasaCal(r)).sort((a, b) => (b.refs || []).length - (a.refs || []).length || a.nombre.localeCompare(b.nombre, 'es'));
+    const sel = recs.find(r => r.id === s.sel && r.tipo === tipo);
+    const setF = (k) => (e) => { const v = e.target.value; this.set(r => { r[k] = v; if (k === 'nombre') r._editado = true; return r; }); };
+    const setP = (i, k) => (e) => { const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value; this.set(r => { r.personal[i][k] = v; return r; }); };
+    const nC = recs.filter(r => r.tipo === 'cliente').length, nP = recs.filter(r => r.tipo === 'proveedor').length;
+    const camposDef = tipo === 'cliente'
+      ? [['Nombre', 'nombre', ''], ['Razón social', 'razon', 'Razón social legal'], ['RUC', 'ruc', '80000000-0'], ['C.I. (persona física)', 'ci', '1.234.567'], ['Contacto / encargado', 'contacto', 'Nombre y apellido'], ['Teléfono', 'tel', '09xx…'], ['Correo', 'email', 'correo@empresa.com'], ['Rubro', 'rubro', 'Estación de servicio, industria…']]
+      : [['Nombre', 'nombre', ''], ['Razón social', 'razon', 'Razón social legal'], ['RUC', 'ruc', '80000000-0'], ['C.I.', 'ci', '1.234.567'], ['Responsable', 'contacto', 'Nombre y apellido'], ['Teléfono', 'tel', '09xx…'], ['Correo', 'email', 'correo@proveedor.com'], ['Rubro', 'rubro', 'Materiales, mano de obra…']];
+    const codigo = (r) => (r.tipo === 'cliente' ? 'CLI-' : 'PRV-') + String(recs.filter(x => x.tipo === r.tipo).indexOf(r) + 1).padStart(3, '0');
+    return {
+      resumen: nC + ' clientes · ' + nP + ' proveedores · datos tomados de presupuestos, acuerdos y catálogo de materiales',
+      nCli: nC, nProv: nP, tipoTxt: tipo === 'cliente' ? 'cliente' : 'proveedor',
+      tabCliBg: tipo === 'cliente' ? '#1b1a18' : 'transparent', tabCliColor: tipo === 'cliente' ? '#ffffff' : '#4f4b45',
+      tabProvBg: tipo === 'proveedor' ? '#1b1a18' : 'transparent', tabProvColor: tipo === 'proveedor' ? '#ffffff' : '#4f4b45',
+      verCli: () => this.setState({ tipo: 'cliente', sel: null }), verProv: () => this.setState({ tipo: 'proveedor', sel: null }),
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
+      hayAviso: !!s.aviso, aviso: s.aviso,
+      listaTit: L.length + (tipo === 'cliente' ? ' clientes' : ' proveedores') + (q ? ' encontrados' : ''),
+      listaVacia: L.length === 0,
+      lista: L.map(r => ({ nombre: r.nombre, ini: ini(r.nombre), color: color(r),
+        sub: [codigo(r), r.ruc ? 'RUC ' + r.ruc : (r.ci ? 'C.I. ' + r.ci : ''), r.rubro, (r.dirs || [])[0]].filter(Boolean).join(' · '),
+        cnt: (r.refs || []).length + ' ant.' + ((r.personal || []).length ? ' · ' + r.personal.length + ' pers.' : ''),
+        ...(() => { const p = this.prom(r), c = this.clase(p); return { cal: c.l, calColor: c.c, calBg: c.b, calTit: c.t + (p ? ' · ' + p.toFixed(1).replace('.', ',') : '') }; })(),
+        bg: sel && sel.id === r.id ? '#ffffff' : '#fbfaf8', bd: sel && sel.id === r.id ? '#1b1a18' : '#e6e3dd', onSel: () => this.abrir(r.id) })),
+      fCal: fC, onFCal: (e) => this.setState({ fCal: e.target.value }),
+      ...(() => { if (!sel) return { inds: [], calProm: '', calTxt: '', calLetra: '', calColor: '#6f6b64', calBg: '#efede8', evals: [], hayEvals: false };
+        const p = this.prom(sel), c = this.clase(p), nInd = (this.IND[sel.tipo] || []).length, nCal = (this.IND[sel.tipo] || []).filter(([k]) => (sel.cal || {})[k]).length;
+        return {
+          inds: (this.IND[sel.tipo] || []).map(([k, t, d]) => { const v = +((sel.cal || {})[k] || 0); return { t, d, opts: [1, 2, 3, 4, 5].map(n => ({ n, tit: ['Muy malo', 'Malo', 'Regular', 'Bueno', 'Excelente'][n - 1], color: v === n ? '#ffffff' : '#4f4b45', bg: v === n ? this.clase(n === 5 ? 5 : n === 4 ? 4 : n === 3 ? 3 : 1).b : (v && n < v ? '#f1efeb' : '#ffffff'), bd: v === n ? 'transparent' : '#dedbd5', on: () => this.set(r => { r.cal = r.cal || {}; r.cal[k] = r.cal[k] === n ? 0 : n; return r; }) })) }; }),
+          calProm: p ? p.toFixed(1).replace('.', ',') + ' / 5' : '– / 5', calTxt: c.t + ' · ' + nCal + ' de ' + nInd + ' indicadores', calLetra: c.l, calColor: c.c, calBg: c.b,
+          evals: (sel.evals || []).map((ev, i) => { const cc = this.clase(ev.p); return { f: ev.f, res: cc.l + ' ' + String(ev.p.toFixed(1)).replace('.', ','), color: cc.l === 'C' ? 'oklch(0.55 0.13 70)' : cc.b, txt: [ev.obra, ev.nota].filter(Boolean).join(' · ') || 'Sin observación', onDel: () => this.set(r => { r.evals.splice(i, 1); return r; }) }; }).reverse(),
+          hayEvals: (sel.evals || []).length > 0 }; })(),
+      evObra: s.evObra, onEvObra: (e) => this.setState({ evObra: e.target.value }),
+      evNota: s.evNota, onEvNota: (e) => this.setState({ evNota: e.target.value }),
+      onRegEval: () => { if (!sel) return; const p = this.prom(sel); if (!p) { this.setState({ aviso: 'Marcá al menos un indicador antes de registrar la evaluación.' }); return; }
+        const ev = { f: new Date().toLocaleDateString('es-PY'), p, obra: this.state.evObra.trim(), nota: this.state.evNota.trim(), cal: Object.assign({}, sel.cal) };
+        this.set(r => { r.evals = (r.evals || []).concat([ev]); return r; }); this.setState({ evObra: '', evNota: '', aviso: 'Evaluación registrada: ' + this.clase(p).l + ' · ' + p.toFixed(1).replace('.', ',') + ' / 5.' }); },
+      sinSel: !sel, haySel: !!sel,
+      selNombre: sel ? sel.nombre : '', selIni: sel ? ini(sel.nombre) : '', selColor: sel ? color(sel) : '#999', selCodigo: sel ? codigo(sel) : '',
+      campos: sel ? camposDef.map(([l, k, ph]) => ({ l, v: sel[k] || '', ph, on: setF(k) })) : [],
+      selDirs: sel ? (sel.dirs || []).join('\n') : '', onDirs: (e) => { const v = e.target.value; this.set(r => { r.dirs = v.split('\n'); return r; }); },
+      selNotas: sel ? (sel.notas || '') : '', onNotas: setF('notas'),
+      nPers: sel ? (sel.personal || []).length : 0,
+      pers: sel ? (sel.personal || []).map((p, i) => ({ n: i + 1, nom: p.nom || '', ci: p.ci || '', fun: p.fun || '', tel: p.tel || '', ips: !!p.ips, alt: !!p.alt,
+        onNom: setP(i, 'nom'), onCi: setP(i, 'ci'), onFun: setP(i, 'fun'), onTel: setP(i, 'tel'), onIps: setP(i, 'ips'), onAlt: setP(i, 'alt'),
+        onDel: () => this.set(r => { r.personal.splice(i, 1); return r; }) })) : [],
+      onAddPers: () => this.set(r => { r.personal = (r.personal || []).concat([{ nom: '', ci: '', fun: '', tel: '', ips: false, alt: false }]); return r; }),
+      nRefs: sel ? (sel.refs || []).length : 0,
+      refs: sel ? (sel.refs || []).concat((sel.otros || []).length ? [{ nro: 'Variantes', obra: 'También escrito como: ' + sel.otros.join(', '), info: '' }] : []) : [],
+      nDocs: (s.docs || []).length,
+      docs: (s.docs || []).map((d, i) => ({ n: d.n, f: d.f, ext: (String(d.n).split('.').pop() || 'arch').slice(0, 4).toUpperCase(),
+        onAbrir: () => { try { const [h, b] = d.src.split(','); const mime = (h.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream'; const bin = atob(b); const u8 = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j); window.open(URL.createObjectURL(new Blob([u8], { type: mime })), '_blank'); } catch (e) {} },
+        onDel: async () => { if (!window.confirm('¿Borrar el archivo ' + d.n + '?')) return; const id = this.state.sel; const nd = (this.state.docs || []).filter((_, j) => j !== i); await this.docsPut(id, nd); this.setState({ docs: nd }); } })),
+      onSubir: async (e) => { const fs = [...(e.target.files || [])]; e.target.value = ''; const id = this.state.sel; if (!id || !fs.length) return;
+        const leer = (f) => new Promise(res => { const rd = new FileReader(); rd.onload = () => res({ n: f.name, f: new Date().toLocaleDateString('es-PY'), src: rd.result }); rd.onerror = () => res(null); rd.readAsDataURL(f); });
+        const nuevos = (await Promise.all(fs.filter(f => f.size <= 15 * 1024 * 1024).map(leer))).filter(Boolean);
+        const nd = (await this.docsGet(id)).concat(nuevos); await this.docsPut(id, nd); if (this.state.sel === id) this.setState({ docs: nd, aviso: nuevos.length + ' archivo(s) guardado(s) en la carpeta.' }); },
+      onNuevo: () => { const t = this.state.tipo; const r = { id: t[0] + Date.now().toString(36), tipo: t, nombre: t === 'cliente' ? 'Nuevo cliente' : 'Nuevo proveedor', razon: '', ruc: '', ci: '', contacto: '', tel: '', email: '', rubro: '', dirs: [], notas: '', personal: [], refs: [], otros: [], _editado: true }; const recs = [r].concat(this.state.recs); this.guardar(recs); this.setState({ recs, q: '' }); this.abrir(r.id); },
+      onBorrar: async () => { const r = sel; if (!r || !window.confirm('¿Borrar la carpeta de ' + r.nombre + '? Se borran sus datos, nómina y archivos de esta base (los presupuestos no se tocan).')) return; const recs = this.state.recs.filter(x => x.id !== r.id); this.guardar(recs); try { const b = this.leer('twg-base-borrados-v1', []); b.push(r.tipo + '|' + this.key(r.nombre)); localStorage.setItem('twg-base-borrados-v1', JSON.stringify(b)); } catch (e) {} await this.docsPut(r.id, []); this.setState({ recs, sel: null, docs: [] }); },
+      onImportar: () => { const antes = this.state.recs.length; const recs = this.importar(this.state.recs); this.guardar(recs); this.setState({ recs, aviso: 'Actualizado: ' + (recs.length - antes) + ' carpeta(s) nueva(s). Lo que editaste se conserva. (También se actualiza solo al abrir o volver a esta pestaña.)' }); },
+      onCSV: () => { const e = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; const rows = [['Tipo', 'Código', 'Calificación', 'Puntaje', 'Nombre', 'Razón social', 'RUC', 'C.I.', 'Contacto', 'Teléfono', 'Correo', 'Rubro', 'Direcciones', 'Personal (nombre · C.I.)', 'Antecedentes']].concat(L.map(r => [r.tipo, codigo(r), this.clase(this.prom(r)).l + ' ' + this.clase(this.prom(r)).t, this.prom(r) ? this.prom(r).toFixed(1).replace('.', ',') : '', r.nombre, r.razon, r.ruc, r.ci, r.contacto, r.tel, r.email, r.rubro, (r.dirs || []).filter(Boolean).join(' / '), (r.personal || []).map(p => p.nom + (p.ci ? ' · ' + p.ci : '')).join(' / '), (r.refs || []).length]));
+        const b = new Blob(['\ufeff' + rows.map(x => x.map(e).join(';')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (tipo === 'cliente' ? 'clientes' : 'proveedores') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); },
+    };
+  }
+}
+</script>
+</body>
+</html>

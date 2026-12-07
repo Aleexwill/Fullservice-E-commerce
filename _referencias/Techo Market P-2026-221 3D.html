@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P-2026-221 · Techo de market · canaletas y desagües · 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#eef0f2;font-family:system-ui,sans-serif}
+#v{position:absolute;inset:0}
+#top{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;pointer-events:none}#top>*{pointer-events:auto}
+#hd{background:rgba(255,255,255,.94);padding:9px 12px;border-radius:8px;border:1px solid #d6d3cd;max-width:440px}
+#hd b{display:block;font-size:15px;color:#1b1a18}#hd span{display:block;font-size:11.5px;color:#5b5750;margin-top:3px;line-height:1.4}
+#bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:720px}
+#bt button{padding:7px 11px;font:600 12px system-ui;border:1px solid #c9c5bd;background:#fff;border-radius:7px;cursor:pointer;white-space:nowrap}
+#bt button.on{background:#1b1a18;color:#fff;border-color:#1b1a18}
+#tip{position:absolute;pointer-events:none;background:rgba(27,26,24,.93);color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;max-width:300px;display:none;line-height:1.35}
+#tip i{display:block;font-style:normal;color:#d9d5cc;font-size:11px;margin-top:2px}
+#ley{position:absolute;left:12px;bottom:10px;background:rgba(255,255,255,.94);border:1px solid #d6d3cd;border-radius:8px;padding:8px 10px;font-size:11.5px;color:#3f3b35;display:grid;gap:4px}
+#ley div{display:flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.3}#ley i{width:12px;height:12px;border-radius:3px;display:inline-block}
+#e{position:absolute;right:12px;bottom:10px;font-size:11px;color:#5b5750;background:rgba(255,255,255,.9);padding:4px 8px;border-radius:5px;white-space:nowrap}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="v"></div>
+<div id="top"><div id="hd"><b>Techo de market · canaletas y desagües</b><span>P-2026-221 · 200 m² de chapa trapezoidal N° 26 a dos aguas · correas perfil C 75 × 40 × 17 · canaleta 32 ml (2 × 16 m) contra parapeto de 1,00 m · 4 bajadas PVC 100 mm · 18 ml en total</span></div>
+<div id="bt"><button id="vG" class="on">Vista general</button><button id="vC">Detalle canaleta</button><button id="vI">Interior (bajadas)</button><button id="bCorte">Corte</button><button id="bCh">Sacar chapas</button><button id="bAg">Lluvia</button><button id="bM">Ocultar medidas</button></div></div>
+<div id="tip"></div>
+<div id="ley"><div><i style="background:#c9ccd1"></i>Chapa trapezoidal prepintada N° 26</div><div><i style="background:#9aa3ab"></i>Canaleta galvanizada N° 24</div><div><i style="background:#8a9096"></i>Correas perfil C 75 × 40 × 17</div><div><i style="background:#e6e3dc"></i>Bajadas PVC 100 mm</div><div><i style="background:#d8c9b3"></i>Parapeto de mampostería revocado</div><div><i style="background:#3d7fc1"></i>Recorrido del agua</div></div>
+<div id="e">Arrastrá para girar · rueda para acercar · pasá el cursor sobre cada pieza</div>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = (i) => document.getElementById(i);
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.outputColorSpace = T.SRGBColorSpace; r.localClippingEnabled = true; $('v').appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color('#eef0f2'); sc.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new T.PerspectiveCamera(35, 1, 0.05, 400);
+sc.add(new T.HemisphereLight('#ffffff', '#8a8a80', 0.9));
+const sun = new T.DirectionalLight('#ffffff', 1.5); sun.position.set(14, 22, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); sc.add(sun);
+const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.495; ctl.maxDistance = 90;
+const fit = () => { const w = innerWidth || 800, h = innerHeight || 560; r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit();
+
+const corte = new T.Plane(new T.Vector3(-1, 0, 0), 2.0); const clip = [];
+const M = (c, o) => { const m = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o || {})); clip.push(m); return m; };
+const tex = (base, v, rx, ry, draw) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 6000; i++) { x.fillStyle = Math.random() > .5 ? `rgba(255,255,255,${v * Math.random()})` : `rgba(0,0,0,${v * Math.random()})`; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } if (draw) draw(x); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = T.SRGBColorSpace; return t; };
+const capas = {}; const pick = [];
+['suelo', 'muros', 'parapeto', 'chapa', 'estr', 'canaleta', 'bajadas', 'cielo', 'agua', 'cotas'].forEach(k => { capas[k] = new T.Group(); sc.add(capas[k]); });
+const reg = (m, n, d, cap) => { m.userData = { n, d }; m.castShadow = m.receiveShadow = true; if (n) pick.push(m); capas[cap].add(m); return m; };
+const box = (w, h, d, x, y, z, mat, n, ds, cap) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return reg(m, n, ds, cap); };
+const tubo = (pts, rr, mat, n, ds, cap) => { for (let i = 1; i < pts.length; i++) { const A = new T.Vector3(...pts[i - 1]), B = new T.Vector3(...pts[i]), v = B.clone().sub(A), L = v.length(); const m = new T.Mesh(new T.CylinderGeometry(rr, rr, L, 20), mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()); reg(m, n, ds, cap); if (i < pts.length - 1) { const s = new T.Mesh(new T.SphereGeometry(rr * 1.05, 16, 10), mat); s.position.copy(B); reg(s, n, ds, cap); } } };
+
+// geometría: 16,00 × 12,50 m = 200 m² · cumbrera a lo largo (eje X) · aguas hacia los lados largos (±Z)
+const L = 16, W = 12.5, hM = 4.0, pend = 0.10, rise = (W / 2) * pend, e = 0.15, hP = 1.0, cw = 0.12, ch = 0.30;
+const yE = hM, yC = hM + rise, yCielo = 3.0, yG = yE - ch, zP = W / 2;
+const tPiso = tex('#a9a59c', .12, 10, 10), tMur = tex('#e8e1d2', .07, 6, 2), tChapa = tex('#c9ccd1', 0, 1, 1, (x) => { for (let i = 0; i < 256; i += 32) { const g = x.createLinearGradient(i, 0, i + 32, 0); g.addColorStop(0, '#b7bbc1'); g.addColorStop(.3, '#dfe2e6'); g.addColorStop(.55, '#c2c6cc'); g.addColorStop(1, '#aeb2b8'); x.fillStyle = g; x.fillRect(i, 0, 32, 256); } });
+tChapa.repeat.set(L / 1.0, 1);
+box(40, 0.1, 36, 0, -0.05, 0, M('#b9b5ab', { map: tPiso }), '', '', 'suelo');
+
+// muros del market
+const mMur = M('#e8e1d2', { map: tMur });
+const yTopMur = yE - ch;
+box(L, yTopMur, e, 0, yTopMur / 2, W / 2 + e / 2, mMur, 'Muro de fachada', 'Mampostería existente', 'muros');
+box(L, yTopMur, e, 0, yTopMur / 2, -W / 2 - e / 2, mMur, 'Muro posterior', 'Mampostería existente', 'muros');
+[-1, 1].forEach(s => { const sh = new T.Shape(); sh.moveTo(-W / 2 - e, 0); sh.lineTo(W / 2 + e, 0); sh.lineTo(W / 2 + e, yE); sh.lineTo(0, yC); sh.lineTo(-W / 2 - e, yE); sh.closePath(); const g = new T.ExtrudeGeometry(sh, { depth: e, bevelEnabled: false }); const m = new T.Mesh(g, mMur); m.rotation.y = Math.PI / 2; m.position.set(s * (L / 2) + (s > 0 ? 0 : -e), 0, 0); if (s > 0) m.position.x = L / 2; else m.position.x = -L / 2 - e; reg(m, 'Muro lateral (hastial)', 'Mampostería existente', 'muros'); });
+// vidrieras y puerta del frente
+box(6, 2.4, 0.05, -2, 1.4, W / 2 + e + 0.01, M('#5d7d93', { roughness: 0.15, metalness: 0.3 }), 'Vidriera del market', '', 'muros');
+box(2, 2.4, 0.05, 4.5, 1.2, W / 2 + e + 0.01, M('#3f5a6c', { roughness: 0.15, metalness: 0.3 }), 'Acceso', '', 'muros');
+
+// parapetos de 1,00 m sobre los lados largos (32 ml) que ocultan la canaleta
+const mPar = M('#d8c9b3', { map: tMur });
+[-1, 1].forEach(s => { box(L + 2 * e, hP + ch, e, 0, yE - ch + (hP + ch) / 2, s * (W / 2 + e / 2), mPar, 'Parapeto de mampostería · 16 ml × 1,00 m', 'Se rompe para retirar la canaleta y se reconstruye con revoque en ambas caras, hidrófugo y pintura', 'parapeto'); box(L + 2 * e + 0.06, 0.05, e + 0.08, 0, yE + hP + 0.025, s * (W / 2 + e / 2), M('#b5b0a6'), 'Babeta / cubremuro del parapeto', '', 'parapeto'); });
+
+// estructura: cabriadas/correas simplificadas
+const mEst = M('#6b7178', { metalness: 0.6, roughness: 0.45 });
+const yR = (z) => yC - Math.abs(z) * pend;
+for (let i = 0; i <= 5; i++) { const x = -L / 2 + i * L / 5; const zt = W / 2 - 0.62; tubo([[x, yG - 0.06, -W / 2 + 0.05], [x, yR(zt) - 0.14, -zt], [x, yC - 0.14, 0], [x, yR(zt) - 0.14, zt], [x, yG - 0.06, W / 2 - 0.05]], 0.05, mEst, 'Cabriada existente', 'Se conserva', 'estr'); tubo([[x, yG - 0.12, -W / 2], [x, yG - 0.12, W / 2]], 0.035, mEst, 'Cabriada existente · cordón inferior', '', 'estr'); }
+const perfC = (() => { const t = 0.004, hw = 0.075, bf = 0.04, lp = 0.017, s = new T.Shape();
+  s.moveTo(0, 0); s.lineTo(bf, 0); s.lineTo(bf, lp); s.lineTo(bf - t, lp); s.lineTo(bf - t, t); s.lineTo(t, t); s.lineTo(t, hw - t); s.lineTo(bf - t, hw - t); s.lineTo(bf - t, hw - lp); s.lineTo(bf, hw - lp); s.lineTo(bf, hw); s.lineTo(0, hw); s.closePath();
+  const g = new T.ExtrudeGeometry(s, { depth: L, bevelEnabled: false }); g.translate(-bf / 2, -hw, -L / 2); g.rotateY(Math.PI / 2); return g; })();
+const mCorr = M('#8a9096', { metalness: 0.6, roughness: 0.4, side: T.DoubleSide });
+const ZC = []; for (let j = 0; j <= 7; j++) ZC.push(0.35 + j * (W / 2 - 1.0) / 7);
+[-1, 1].forEach(s => ZC.forEach(zz => { const z = s * zz; const m = new T.Mesh(perfC, mCorr); m.rotation.x = s * Math.atan2(rise, W / 2); m.scale.z = s; m.position.set(0, yR(z) - 0.005, z); reg(m, 'Correa perfil C 75 × 40 × 17 mm', 'Chapa de 2 mm · apoyo y fijación de la chapa trapezoidal', 'estr'); }));
+
+// chapas: dos faldones con textura trapezoidal
+const mCh = M('#c9ccd1', { map: tChapa, metalness: 0.45, roughness: 0.4, side: T.DoubleSide });
+const zFin = W / 2 - 0.18; const faldon = (s) => { const len = Math.hypot(zFin, zFin * pend); const g = new T.BoxGeometry(L + 0.1, 0.035, len); const m = new T.Mesh(g, mCh); const ang = Math.atan2(rise, W / 2); m.rotation.x = s * ang; m.position.set(0, yC - zFin * pend / 2 + 0.02, s * zFin / 2); return reg(m, 'Chapa trapezoidal prepintada N° 26 · 100 m²', 'Faldón ' + (s > 0 ? 'frontal' : 'posterior') + ' · pendiente 10 % · fijada con autoperforantes con arandela de goma', 'chapa'); };
+faldon(1); faldon(-1);
+for (let k = 0; k <= 32; k++) { const x = -L / 2 + k * L / 32; [-1, 1].forEach(s => { const g = new T.BoxGeometry(0.06, 0.05, Math.hypot(zFin, zFin * pend)); const m = new T.Mesh(g, mCh); m.rotation.x = s * Math.atan2(rise, W / 2); m.position.set(x, yC - zFin * pend / 2 + 0.05, s * zFin / 2); reg(m, 'Nervio de la chapa trapezoidal', '', 'chapa'); }); }
+const cumb = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, L + 0.1, 3, 1, false), M('#b9bdc3', { metalness: 0.5, roughness: 0.4 })); cumb.rotation.z = Math.PI / 2; cumb.rotation.x = Math.PI; cumb.position.set(0, yC + 0.06, 0); cumb.scale.set(0.35, 1, 1); reg(cumb, 'Cumbrera de chapa prepintada', 'Con sellado poliuretánico en los solapes', 'chapa');
+
+// canaletas embutidas detrás de los parapetos: 2 × 16 ml = 32 ml
+const mCan = M('#9aa3ab', { metalness: 0.7, roughness: 0.35, side: T.DoubleSide });
+const perfCan = (() => { const t = 0.012, P = [[0, 0.5], [0, 0], [-0.55, 0.24]];
+  const s = new T.Shape(); s.moveTo(0.06, 0.5 + t); s.lineTo(0.06, 0.5); s.lineTo(-t, 0.5); s.lineTo(-t, 0); s.lineTo(-0.55, 0.24 - t * 2); s.lineTo(-0.55, 0.24); s.lineTo(-0.55 + t, 0.24 + t); s.lineTo(0, 0 + t * 2.2); s.lineTo(0, 0.5 + t); s.closePath();
+  const g = new T.ExtrudeGeometry(s, { depth: L, bevelEnabled: false }); g.translate(0, 0, -L / 2); g.rotateY(Math.PI / 2); return g; })();
+const canaleta = (s) => { const m = new T.Mesh(perfCan, mCan); m.scale.z = -s; m.position.set(0, yG, s * zP);
+  reg(m, 'Canaleta de chapa galvanizada N° 24 · 16 ml', 'Ala exterior de 50 cm pegada al parapeto con doblez de anclaje · ala interior inclinada que sube bajo la chapa · la chapa vuelca dentro de la canaleta', 'canaleta');
+  box(L, 0.05, 0.05, 0, yG + 0.5 + 0.03, s * (zP - 0.0), M('#7d858c', { metalness: .6 }), 'Babeta de sellado sobre el ala de la canaleta', 'Fijada al parapeto con tarugos y sellador', 'canaleta');
+  for (let i = 0; i <= 16; i++) { const x = -L / 2 + i * L / 16; tubo([[x, yG - 0.01, s * (zP - 0.02)], [x, yG + 0.2, s * (zP - 0.45)]], 0.012, M('#6f767d', { metalness: .6 }), 'Soporte de canaleta', 'Planchuela fijada a la correa y al muro', 'canaleta'); } };
+canaleta(1); canaleta(-1);
+
+// bajadas: 2 por canaleta, por dentro del market, atravesando el cielorraso · 4 × 4,50 m = 18 ml
+const mPVC = M('#e6e3dc', { roughness: 0.35 }); const XB = [-L / 2 + 1.2, L / 2 - 1.2]; const bajadas = [];
+[-1, 1].forEach(s => XB.forEach(xb => { const z = s * (W / 2 - 0.07), zi = s * (W / 2 - 0.25);
+  const embudo = new T.Mesh(new T.CylinderGeometry(0.13, 0.06, 0.12, 20), mPVC); embudo.position.set(xb, yG - 0.04, z); reg(embudo, 'Embudo de salida de canaleta', 'Conexión canaleta → bajada PVC 100 mm', 'bajadas');
+  const pts = [[xb, yG - 0.02, z], [xb, yE - 0.6, z], [xb, yE - 0.75, zi], [xb, 0.35, zi], [xb, 0.15, zi + s * 0.25]];
+  tubo(pts, 0.055, mPVC, 'Bajada PVC 100 mm · 4,50 m', 'Por dentro del market, junto al muro, con abrazaderas cada 1,50 m · se corta el cielorraso para pasarla', 'bajadas');
+  for (let k = 0; k < 3; k++) box(0.16, 0.04, 0.14, xb, 0.9 + k * 1.3, zi + s * 0.05, M('#7a7f85', { metalness: .6 }), 'Abrazadera', '', 'bajadas');
+  box(0.45, 0.06, 0.45, xb, 0.03, zi + s * 0.35, M('#6d6a63'), 'Registro / conexión al desagüe pluvial existente', '', 'bajadas');
+  bajadas.push(pts); }));
+
+// cielorraso interior con los cortes en los pasos de bajada
+const mCie = M('#f4f2ec', { roughness: 0.9, side: T.DoubleSide, transparent: true, opacity: 0.92 });
+box(L, 0.03, W, 0, yCielo, 0, mCie, 'Cielorraso del market', 'Se corta en los 4 pasos de bajada y se repara con placa, masilla y pintura', 'cielo');
+bajadas.forEach(p => { const m = new T.Mesh(new T.RingGeometry(0.09, 0.22, 24), M('#c0392b', { side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(p[3][0], yCielo + 0.02, p[3][2]); reg(m, 'Corte de cielorraso para la bajada', 'Se repara al terminar', 'cielo'); const m2 = m.clone(); m2.position.y = yCielo - 0.02; reg(m2, 'Corte de cielorraso para la bajada', 'Se repara al terminar', 'cielo'); });
+
+// cotas
+const mCot = new T.LineBasicMaterial({ color: '#c8102e', depthTest: false, transparent: true });
+const etiq = (txt, p, k) => { const c = document.createElement('canvas'); const w = 70 + txt.length * 28; c.width = w; c.height = 64; const g = c.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(0, 0, w, 64); g.strokeStyle = '#c8102e'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, 61); g.fillStyle = '#9b0d23'; g.font = 'bold 36px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, 34); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false })); k = k || 0.012; s.scale.set(w * k, 64 * k, 1); s.position.copy(p); s.renderOrder = 11; capas.cotas.add(s); };
+const cota = (a, b, txt, off, k) => { const A = new T.Vector3(...a), B = new T.Vector3(...b); const l = new T.Line(new T.BufferGeometry().setFromPoints([A, B]), mCot); l.renderOrder = 10; capas.cotas.add(l); etiq(txt, A.clone().add(B).multiplyScalar(.5).add(new T.Vector3(...off)), k); };
+cota([-L / 2, yE + hP + 0.6, W / 2 + 0.6], [L / 2, yE + hP + 0.6, W / 2 + 0.6], '16,00 m · canaleta 16 ml', [0, 0.5, 0]);
+cota([L / 2 + 0.8, yE + hP + 0.6, -W / 2], [L / 2 + 0.8, yE + hP + 0.6, W / 2], '12,50 m', [0, 0.5, 0]);
+cota([-L / 2 - 0.8, yE, W / 2 + 0.4], [-L / 2 - 0.8, yE + hP, W / 2 + 0.4], 'Parapeto 1,00 m', [-1.4, 0, 0], 0.01);
+cota([XB[0] - 0.5, 0, W / 2 + 0.3], [XB[0] - 0.5, yE - ch, W / 2 + 0.3], 'Bajada 4,50 m', [-1.2, 0, 0], 0.01);
+etiq('200 m² · 2 aguas · pendiente 10 %', new T.Vector3(0, yC + 1.2, 0));
+
+// lluvia: gotas que bajan por los faldones, recorren la canaleta y caen por las bajadas
+const mGota = new T.MeshBasicMaterial({ color: '#3d7fc1' }); const gotas = [];
+const camino = (xs, s) => { const xb = XB.reduce((a, b) => Math.abs(b - xs) < Math.abs(a - xs) ? b : a); const z = s * (W / 2 - 0.07), zi = s * (W / 2 - 0.25);
+  const pts = [[xs, yC + 0.1, s * 0.1], [xs, yC - zFin * pend + 0.06, s * zFin], [xs, yG + 0.05, z], [xb, yG + 0.04, z], [xb, yE - 0.6, z], [xb, yE - 0.75, zi], [xb, 0.35, zi], [xb, 0.1, zi + s * 0.35]];
+  return new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), false, 'catmullrom', 0.05); };
+for (let i = 0; i < 70; i++) { const s = i % 2 ? 1 : -1; const g = new T.Mesh(new T.SphereGeometry(0.07, 10, 8), mGota); g.userData.c = camino(-L / 2 + 0.6 + Math.random() * (L - 1.2), s); g.userData.t = Math.random(); g.userData.v = 0.07 + Math.random() * 0.04; capas.agua.add(g); gotas.push(g); }
+capas.agua.visible = false;
+
+// tooltip
+const ray = new T.Raycaster(), mv = new T.Vector2(), tip = $('tip');
+const vis = o => { let p = o; while (p) { if (!p.visible) return false; p = p.parent; } return true; };
+r.domElement.addEventListener('pointermove', (ev) => { mv.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1); ray.setFromCamera(mv, cam); const hit = ray.intersectObjects(pick.filter(vis), false).find(h => !cortando || h.point.x <= corte.constant + 0.01); if (hit) { tip.style.display = 'block'; tip.style.left = Math.min(ev.clientX + 14, innerWidth - 310) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; tip.innerHTML = hit.object.userData.n + (hit.object.userData.d ? '<i>' + hit.object.userData.d + '</i>' : ''); } else tip.style.display = 'none'; });
+
+// vistas y botones
+let anim = 0; const ir = (p, t) => { const id = ++anim, p0 = cam.position.clone(), t0 = ctl.target.clone(), P = new T.Vector3(...p), Q = new T.Vector3(...t); let k = 0; const st = () => { if (id !== anim) return; k = Math.min(1, k + 0.035); const u = k * k * (3 - 2 * k); cam.position.lerpVectors(p0, P, u); ctl.target.lerpVectors(t0, Q, u); if (k < 1) requestAnimationFrame(st); }; st(); };
+const far = (d) => d * Math.max(1, 1.6 / (cam.aspect || 1.6));
+const VG = () => [[19 * far(1), 15 * far(1), 22 * far(1)], [0, 3, 0]];
+let medidas = true; const syncCot = (k) => { capas.cotas.visible = medidas && k === 'vG'; };
+const on = (id) => { ['vG', 'vC', 'vI'].forEach(b => $(b).classList.toggle('on', b === id)); syncCot(id); };
+let cortando = false; const setCorte = (v) => { cortando = v; clip.forEach(m => { m.clippingPlanes = v ? [corte] : []; m.needsUpdate = true; }); $('bCorte').classList.toggle('on', v); };
+$('vG').onclick = () => { on('vG'); setCorte(false); ir(...VG()); };
+$('vC').onclick = () => { on('vC'); setCorte(true); ir([corte.constant + 2.4 * far(1), yE + 0.35, W / 2 - 0.35], [corte.constant - 0.2, yE - 0.05, W / 2 - 0.3]); };
+$('vI').onclick = () => { on('vI'); setCorte(true); ir([corte.constant + 5 * far(1), 1.7, 2.2], [XB[0], 2.2, W / 2 - 0.5]); };
+$('bCorte').onclick = () => setCorte(!cortando);
+$('bCh').onclick = () => { capas.chapa.visible = !capas.chapa.visible; $('bCh').textContent = capas.chapa.visible ? 'Sacar chapas' : 'Colocar chapas'; $('bCh').classList.toggle('on', !capas.chapa.visible); };
+$('bAg').onclick = () => { capas.agua.visible = !capas.agua.visible; $('bAg').classList.toggle('on', capas.agua.visible); };
+$('bM').onclick = () => { medidas = !medidas; capas.cotas.visible = medidas; $('bM').textContent = medidas ? 'Ocultar medidas' : 'Mostrar medidas'; };
+const [p0, t0] = VG(); cam.position.set(...p0); ctl.target.set(...t0);
+let last = performance.now();
+(function loop() { requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (capas.agua.visible) gotas.forEach(g => { g.userData.t = (g.userData.t + dt * g.userData.v) % 1; g.position.copy(g.userData.c.getPointAt(g.userData.t)); });
+  if (!isFinite(cam.position.x + cam.position.y + cam.position.z)) { const [p, t] = VG(); cam.position.set(...p); ctl.target.set(...t); }
+  ctl.update(); r.render(sc, cam); })();
+</script></body></html>

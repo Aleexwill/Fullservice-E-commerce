@@ -19,6 +19,16 @@
     table { border-collapse: collapse; width: 100%; }
   </style>
   <script src="./doc-page.js"></script>
+<script>
+  // Escape vuelve a la página anterior, salvo mientras se escribe en un campo.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented || window.__escBack === false || document.querySelector("image-slot[data-reframe]")) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) { t.blur(); return; }
+    if (typeof window.__escInterno === "function" && window.__escInterno()) { e.preventDefault(); return; }
+    if (history.length > 1) history.back();
+  });
+</script>
 </helmet>
 
 <doc-page margin="0.8in">

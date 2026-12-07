@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Shell Villeta · 3 biodigestores 1.800 L · 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe6ea;font-family:system-ui,sans-serif}
+#v{position:absolute;inset:0}
+#hd{position:absolute;left:12px;bottom:40px;background:rgba(255,255,255,.95);border:1px solid #d2d8dc;border-radius:10px;padding:10px 12px;font-size:12px;display:flex;flex-direction:column;gap:4px;z-index:3;max-width:230px}
+#hd b{font-size:13.5px}#hd label{display:flex;gap:6px;align-items:center;cursor:pointer}#hd i{width:11px;height:11px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+#bt{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:3;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+#bt button{white-space:nowrap;line-height:1.2;font:600 12px system-ui;padding:6px 10px;border:1px solid #c9c5bd;background:#fff;border-radius:6px;cursor:pointer}
+#bt button.on{background:#14382f;color:#fff;border-color:#14382f}
+#tip{position:absolute;pointer-events:none;background:rgba(16,36,30,.95);color:#fff;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:7px;max-width:290px;display:none;z-index:5}
+#tip b{display:block;font-size:13px;margin-bottom:2px}#tip span{color:#cfe3da}
+#e{position:absolute;right:12px;bottom:10px;font-size:11px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;color:#3f3b35;background:rgba(255,255,255,.9);padding:4px 8px;border-radius:5px}
+#ps{display:none}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{height:auto;overflow:visible;background:#fff}#v,#hd,#bt,#tip,#e{display:none!important}#ps{display:block;font-family:system-ui,sans-serif;color:#1b1a18}#ps img{width:100%;height:auto;display:block;border:1px solid #ccc}#ps h1{font-size:16pt;margin:0 0 2mm}#ps p{font-size:10pt;margin:0 0 4mm;color:#444}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="ps"><h1>Shell Villeta · Sistema de 3 biodigestores 1.800 L</h1><p>Baño y cocina → registro principal con rejilla → 3 biodigestores → colector PVC Ø 100 → tanque horizontal clorador 2.000 L → estero · cada biodigestor con su sistema de secado de lodos</p><img id="psImg" alt="Vista 3D"></div><div id="v"></div><div id="hd"></div><div id="tip"></div>
+<div id="bt"><button id="b1" class="on">Vista general</button><button id="b2">Planta de tratamiento</button><button id="b3">Equipos bajo tierra</button><button id="b4">Como el croquis</button><button id="bImp">Imprimir vista</button><button id="bStl">Descargar STL (impresora 3D)</button><button id="bP">Ocultar panel</button></div>
+<div id="e">Arrastrá para girar · rueda para acercar</div>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+const $ = (i) => document.getElementById(i);
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+r.toneMapping = T.ACESFilmicToneMapping; r.outputColorSpace = T.SRGBColorSpace; $('v').appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color('#cfdde6'); sc.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new T.PerspectiveCamera(40, 1, 0.05, 3000);
+sc.add(new T.HemisphereLight('#ffffff', '#7d8a70', 0.6));
+const sun = new T.DirectionalLight('#fff4e0', 1.7); sun.position.set(40, 60, 25); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 200 }); sun.shadow.bias = -0.0004; sc.add(sun);
+const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.minDistance = 0.8; ctl.maxDistance = 220; ctl.screenSpacePanning = true; ctl.maxPolarAngle = Math.PI * 0.62;
+ctl.addEventListener('change', () => { const d = cam.position.distanceTo(ctl.target); cam.near = Math.max(0.02, d / 500); cam.updateProjectionMatrix(); });
+const fit = () => { const w = innerWidth || 800, h = innerHeight || 560; r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+addEventListener('resize', fit); new ResizeObserver(fit).observe($('v')); fit(); requestAnimationFrame(fit);
+(function loop() { requestAnimationFrame(loop); ctl.update(); r.render(sc, cam); })();
+
+const texC = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; if (rep) t.repeat.set(...rep); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+const ruido = (x, w, h, base, a) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (let i = 0; i < w * h / 5; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,' + a + ')' : 'rgba(0,0,0,' + a + ')'; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } };
+const tH = texC(256, 256, (x, w, h) => { ruido(x, w, h, '#bdb9b0', 0.06); x.strokeStyle = 'rgba(60,60,60,.25)'; x.lineWidth = 2; x.strokeRect(0, 0, w, h); }, [12, 12]);
+const tP = texC(256, 256, (x, w, h) => ruido(x, w, h, '#5f7f3c', 0.12), [16, 16]);
+const tA = texC(256, 256, (x, w, h) => ruido(x, w, h, '#3c3e41', 0.05), [20, 2]);
+const tChapa = texC(64, 64, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#8e959b' : '#a9b0b6'; x.fillRect(0, i * 8, w, 8); } for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(40,40,40,.35)'; x.fillRect(Math.random() * w, Math.random() * h, 3, 1); } }, [3, 3]);
+const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o || {}));
+const capas = {}, pick = [];
+['terreno', 'estacion', 'vehiculos', 'equipos', 'tapas', 'canos', 'estero'].forEach(k => { capas[k] = new T.Group(); sc.add(capas[k]); });
+const reg = (m, n, d, cap, ex) => { m.userData = { n, d, x: ex || '' }; m.castShadow = true; m.receiveShadow = true; if (n) pick.push(m); capas[cap].add(m); return m; };
+const box = (w, h, d, x, y, z, mat, n, ds, cap, ex) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return reg(m, n, ds, cap, ex); };
+const cyl = (rt, rb, h, x, y, z, mat, n, ds, cap, seg, ex) => { const m = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg || 32), mat); m.position.set(x, y, z); return reg(m, n, ds, cap, ex); };
+const pipe = (pts, rr, mat, n, ds, cap) => { for (let i = 1; i < pts.length; i++) { const A = new T.Vector3(...pts[i - 1]), B = new T.Vector3(...pts[i]), v = B.clone().sub(A), L = v.length(); if (L < 1e-3) continue; const m = new T.Mesh(new T.CylinderGeometry(rr, rr, L, 14), mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()); reg(m, n, ds, cap); if (i > 1) { const c = new T.Mesh(new T.SphereGeometry(rr * 1.15, 12, 8), mat); c.position.copy(A); reg(c, n, ds, cap); } } };
+
+// ---------- terreno: playa de hormigón (izquierda), césped (derecha), ruta (arriba)
+const mHorm = M('#bdb9b0', { map: tH, roughness: 0.9 }), mPasto = M('#5f7f3c', { map: tP, roughness: 1, transparent: true, opacity: 1 });
+box(41, 0.2, 70, -24.5, -0.1, -18, mHorm, 'Playa de la estación', 'Pavimento de hormigón', 'terreno');
+const pasto = box(32, 0.2, 58, 12, -0.1, -24, mPasto, 'Área verde', 'Terreno natural', 'terreno');
+box(120, 0.05, 10, 0, 0.0, -60, M('#3c3e41', { map: tA, roughness: 0.95 }), 'Ruta', '', 'terreno');
+for (let x = -55; x < 60; x += 6) box(3, 0.02, 0.18, x, 0.04, -60, M('#f2efe6'), '', '', 'terreno');
+// estero / canal de desagüe al frente
+const agua = new T.Mesh(new T.BoxGeometry(60, 0.1, 3.2), M('#4f6f6a', { roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85 })); agua.position.set(10, -0.7, -51.5); reg(agua, 'Estero / canal pluvial', 'Recibe el efluente tratado', 'estero');
+box(60, 0.8, 0.6, 10, -0.4, -49.6, M('#6d5a3f', { roughness: 1 }), 'Talud del canal', '', 'estero');
+
+// ---------- estación de servicio: market, techo de playa con columnas, surtidores
+const mFach = M('#f1ede4', { roughness: 0.8 }), mRojo = M('#d52b1e', { roughness: 0.45 }), mAma = M('#f7c300', { roughness: 0.45 });
+box(12, 4.2, 10, -28, 2.1, 0, mFach, 'Market / tienda de conveniencia', '', 'estacion');
+box(12.6, 0.5, 10.6, -28, 4.45, 0, M('#d9d9d9', { map: tChapa, metalness: 0.4, roughness: 0.4 }), 'Techo del market', '', 'estacion');
+box(10, 2.2, 0.08, -28, 1.4, 5.04, M('#8fb3c9', { roughness: 0.08, metalness: 0.5, transparent: true, opacity: 0.8 }), 'Vidriera del market', '', 'estacion');
+box(12.2, 0.6, 0.15, -28, 3.9, 5.1, mRojo, 'Franja de imagen Shell', '', 'estacion'); box(12.2, 0.2, 0.16, -28, 3.5, 5.12, mAma, '', '', 'estacion');
+// techo de playa con columnas y surtidores
+box(22, 0.9, 14, -30, 6.0, -18, M('#f4f4f2'), 'Techo de playa (canopy)', '', 'estacion'); box(22.2, 0.5, 14.2, -30, 5.5, -18, mRojo, '', '', 'estacion'); box(22.2, 0.15, 14.2, -30, 5.18, -18, mAma, '', '', 'estacion');
+[[-37, -23], [-23, -23], [-37, -13], [-23, -13]].forEach(([x, z]) => cyl(0.25, 0.25, 5.2, x, 2.6, z, M('#e9e9e7'), 'Columna del techo de playa', '', 'estacion'));
+[[-34, -18], [-26, -18]].forEach(([x, z], k) => { box(3.2, 0.25, 1.2, x, 0.12, z, M('#d0ccc3'), 'Isla de surtidores ' + (k + 1), '', 'estacion'); box(0.9, 1.8, 0.6, x, 1.15, z, M('#f2f2f2'), 'Surtidor de combustible', '', 'estacion'); box(0.92, 0.3, 0.62, x, 1.9, z, mRojo, '', '', 'estacion'); });
+// cartel Shell
+cyl(0.18, 0.18, 7, -12, 3.5, -46, M('#cfcfcf', { metalness: 0.6 }), 'Mástil del cartel', '', 'estacion');
+const logo = new T.Mesh(new T.CircleGeometry(1.4, 40), M('#f7c300', { roughness: 0.4 })); logo.position.set(-12, 7.6, -45.8); reg(logo, 'Cartel Shell', '', 'estacion');
+const logo2 = new T.Mesh(new T.RingGeometry(1.2, 1.4, 40), mRojo); logo2.position.set(-12, 7.6, -45.78); capas.estacion.add(logo2);
+// muro / cerco en el borde del área verde
+box(0.2, 1.2, 40, -4.4, 0.6, -28, M('#cfc9bd'), 'Cordón / muro bajo del área verde', '', 'estacion');
+
+// ---------- vehículos (camión cisterna y auto, como en la foto)
+const auto = (x, z, rot, col) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = rot; capas.vehiculos.add(g); const pin = M(col, { roughness: 0.25, metalness: 0.6 });
+  [[new T.BoxGeometry(1.8, 0.6, 4.3), pin, 0, 0.55, 0], [new T.BoxGeometry(1.6, 0.5, 2.2), M('#222b33', { roughness: 0.1, metalness: 0.7 }), 0, 1.07, -0.2]].forEach(([g2, m, a, b, c]) => { const k = new T.Mesh(g2, m); k.position.set(a, b, c); k.castShadow = true; g.add(k); });
+  [[-0.8, 1.35], [0.8, 1.35], [-0.8, -1.35], [0.8, -1.35]].forEach(([a, b]) => { const w = new T.Mesh(new T.CylinderGeometry(0.33, 0.33, 0.22, 18), M('#1a1a1a')); w.rotation.z = Math.PI / 2; w.position.set(a, 0.33, b); g.add(w); }); };
+auto(-14, -40, 0.3, '#2a2a2a');
+{ const g = new T.Group(); g.position.set(-6.5, 0, -8); capas.vehiculos.add(g); const mC = M('#ececec', { roughness: 0.3, metalness: 0.5 });
+  const cab = new T.Mesh(new T.BoxGeometry(2.4, 2.6, 2.2), M('#e6e6e6', { roughness: 0.4 })); cab.position.set(0, 1.6, 6); cab.castShadow = true; g.add(cab);
+  const tq = new T.Mesh(new T.CylinderGeometry(1.15, 1.15, 9, 32), mC); tq.rotation.x = Math.PI / 2; tq.position.set(0, 2.0, 0); tq.castShadow = true; g.add(tq); tq.userData = { n: 'Camión cisterna', d: 'Abastecimiento de combustible' }; pick.push(tq);
+  [-3, -1.5, 2, 3.5, 6].forEach(z => [-1.05, 1.05].forEach(x => { const w = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.35, 18), M('#1a1a1a')); w.rotation.z = Math.PI / 2; w.position.set(x, 0.5, z); g.add(w); })); }
+
+// ---------- PLANTA DE TRATAMIENTO (ubicada según la imagen)
+const mPVC = M('#e9e4d4', { roughness: 0.35 }), mHA = M('#a9a59c', { map: tH, roughness: 0.9 }), mAcero = M('#5d6469', { metalness: 0.75, roughness: 0.35 }), mUni = M('#2d5f7a', { roughness: 0.4 }), mTq = M('#1f2421', { roughness: 0.5 });
+const yG = 0.0, prof = -0.5;
+const tapaAD = (w, d, x, z, n) => { const t = box(w, 0.08, d, x, 0.06, z, M('#7d858b', { metalness: 0.7, roughness: 0.35 }), 'Tapa metálica antideslizante · ' + n, 'Chapa semilla de melón con ángulos de refuerzo', 'tapas');
+  for (let i = -w / 2 + 0.15; i < w / 2; i += 0.18) box(0.05, 0.02, d - 0.1, x + i, 0.11, z, M('#6b7378', { metalness: 0.7 }), '', '', 'tapas'); return t; };
+// Disposición según croquis (vista desde arriba: izquierda = estero, arriba = colector y tanque, abajo = cámaras de lodo)
+capas.etiquetas = new T.Group(); sc.add(capas.etiquetas);
+const etiqueta = (txt, x, y, z, col, s) => { const c = document.createElement('canvas'), g = c.getContext('2d'), L = txt.split('\n'); g.font = '600 44px system-ui'; const w = Math.max(...L.map(l => g.measureText(l).width)) + 40; c.width = w; c.height = 60 * L.length + 24;
+  g.fillStyle = 'rgba(255,255,255,0.92)'; g.strokeStyle = col; g.lineWidth = 6; g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height - 6, 18); g.fill(); g.stroke(); g.fillStyle = '#1b1a18'; g.font = '600 44px system-ui'; L.forEach((l, i) => g.fillText(l, 20, 58 + i * 60));
+  const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false })); const k = (s || 1) * 0.011; sp.scale.set(c.width * k, c.height * k, 1); sp.position.set(x, y, z); sp.renderOrder = 10; capas.etiquetas.add(sp); };
+const tapa = (w, x, z, n, y) => box(w, 0.08, w, x, (y ?? 0.05), z, M('#9a978f', { map: tH }), 'Tapa de H°A° · ' + n, '', 'tapas');
+const mRojoC = M('#d63a3a', { roughness: 0.4 }), mVerde = M('#2f9e4f', { roughness: 0.4 }), mNar = M('#e8803a', { roughness: 0.4 }), mAmaC = M('#e2c21c', { roughness: 0.5 });
+// Coordenadas tomadas del croquis (px → m): derecha = +z, arriba = +x
+const P = (px, py) => [12 - py / 60, -18.9 + px / 60];
+const at = (px, py, y) => { const [x, z] = P(px, py); return [x, y, z]; };
+const borde = (px, py, c, R, y) => { const [x, z] = P(px, py), dx = x - c[0], dz = z - c[1], L = Math.hypot(dx, dz) || 1; return [c[0] + dx / L * R, y, c[1] + dz / L * R]; };
+// (A) registro principal reductor de caudal con rejilla metálica trampa de basura
+const RP = P(1225, 325), RPw = 1.3, RPd = 1.0;
+pipe([[RP[0] - 3.0, -0.45, RP[1] + 0.35], [RP[0] - RPd / 2, -0.45, RP[1] + 0.35]], 0.085, mNar, 'Entrada PVC Ø 150 mm · baño y cocina', 'Llega al registro principal', 'canos');
+box(RPd, 0.8, RPw, RP[0], -0.4, RP[1], mHA, 'Registro principal reductor de caudal', 'Con rejilla metálica trampa de basura · reparte el caudal en 3 líneas', 'equipos', 'Mampostería con revoque impermeable');
+for (let k = -4; k <= 4; k++) box(RPd - 0.1, 0.02, 0.025, RP[0], -0.2, RP[1] + k * 0.12, M('#5d6469', { metalness: 0.8 }), 'Rejilla metálica trampa de basura', 'Retiene sólidos y basura antes de los biodigestores', 'equipos');
+tapa(RPw + 0.1, RP[0], RP[1], 'registro principal');
+etiqueta('Registro principal\nreductor de caudal\ncon rejilla trampa de basura', RP[0] - 1.4, 1.6, RP[1] + 3.0, '#e8803a', 0.9);
+etiqueta('Salida de baño y cocina', RP[0] - 3.4, 1.0, RP[1] + 3.6, '#e8803a', 0.85);
+// (B) 3 biodigestores 1.800 L
+const TQc = P(370, 143), TQL = 3.8;
+const BIO = [P(1080, 247), P(840, 245), P(580, 233)].map(([x, z]) => [8.0, z]), RBio = 0.72, HBio = 1.55, yTopB = -0.55, yBotB = yTopB - HBio;
+const mBio = M('#2f3a33', { roughness: 0.5, transparent: true, opacity: 0.7 }), mBio2 = M('#27302a', { roughness: 0.5 });
+// trazados del croquis por biodigestor: alimentación (rojo abajo), salida (rojo arriba), purga (verde) y cámara de lodo
+const TR = [
+  { ali: [[1180, 312], [1128, 312], [1095, 287]], sal: [[1045, 207], [1010, 155]], pur: [[1018, 258], [880, 402]], cam: [845, 425] },
+  { ali: [[1180, 325], [935, 330], [865, 285]], sal: [[815, 203], [788, 152]], pur: [[788, 268], [652, 382]], cam: [630, 412] },
+  { ali: [[1180, 343], [668, 353], [590, 278]], sal: [[540, 197], [517, 150]], pur: [[543, 265], [465, 352]], cam: [440, 390] }];
+BIO.forEach(([x, z], i) => { const n = i + 1, nm = 'Biodigestor ' + n + ' · 1.800 L', ds = 'Tratamiento anaeróbico con filtro biológico interno', ex = 'Ø 1,45 m × 2,00 m · relleno de arena y cemento', c = [x, z], tr = TR[i];
+  const rel = new T.Mesh(new T.CylinderGeometry(1.05, 1.05, -yBotB + 0.5, 32, 1, true), M('#d1c39f', { transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false })); rel.position.set(x, (yBotB - 0.5) / 2, z); reg(rel, 'Relleno de arena y cemento', nm, 'equipos');
+  cyl(RBio, RBio, HBio, x, yTopB - HBio / 2, z, mBio, nm, ds, 'equipos', 40, ex);
+  const cono = new T.Mesh(new T.ConeGeometry(RBio, 0.55, 40), mBio2); cono.rotation.x = Math.PI; cono.position.set(x, yBotB - 0.27, z); reg(cono, nm + ' · fondo cónico', 'Acumula los lodos para su purga', 'equipos');
+  for (let k = 0; k < 5; k++) { const rg = new T.Mesh(new T.TorusGeometry(RBio + 0.01, 0.025, 8, 40), mBio2); rg.rotation.x = Math.PI / 2; rg.position.set(x, yBotB + 0.15 + k * 0.33, z); reg(rg, nm, ds, 'equipos', ex); }
+  const dm = new T.Mesh(new T.SphereGeometry(RBio, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), mBio); dm.scale.y = 0.3; dm.position.set(x, yTopB, z); reg(dm, nm, ds, 'equipos', ex);
+  cyl(0.3, 0.3, 0.35, x, yTopB + 0.3, z, mBio2, 'Boca de inspección · ' + nm, 'Tapa roscada', 'equipos', 32);
+  const br = new T.Mesh(new T.BoxGeometry(0.9, 0.5, 0.9), M('#b5a690', { map: tH, transparent: true, opacity: 0.55 })); br.position.set(x, -0.25, z); reg(br, 'Brocal de mampostería revocada · ' + nm, '', 'equipos');
+  tapa(1.0, x, z, nm);
+  etiqueta('Biodigestor ' + n, x, 1.3, z, '#1b1a18', 1);
+  // alimentación: sale del registro principal, corre en paralelo y entra por abajo a la derecha del biodigestor
+  const A = tr.ali, eA = borde(A[2][0], A[2][1], c, RBio + 0.02, yTopB - 0.2);
+  pipe([at(A[0][0], A[0][1], -0.6), at(A[1][0], A[1][1], -0.6), [eA[0], -0.6, eA[2]], eA], 0.06, mRojoC, 'Entrada PVC Ø 100 mm · registro principal → ' + nm, 'Línea independiente desde el registro principal', 'canos');
+  // salida: arriba a la izquierda del biodigestor hacia el colector
+  const S = tr.sal, eS = borde(S[0][0], S[0][1], c, RBio + 0.02, yTopB - 0.35);
+  pipe([eS, [TQc[0], -1.05, P(S[1][0], 0)[1]]], 0.06, mRojoC, 'Salida tratada PVC Ø 100 mm · ' + nm, 'Al colector que va al tanque clorador', 'canos');
+  // purga de lodos (como el detalle del fabricante): caño vertical interno desde el fondo cónico, sale arriba en horizontal al sistema de secado con registro cerrado
+  const U = tr.pur, cm = P(tr.cam[0], tr.cam[1]), dx = cm[0] - x, dz = cm[1] - z, dL = Math.hypot(dx, dz), ux = dx / dL, uz = dz / dL, yP = -0.42;
+  const pIn = [x + ux * 0.22, 0, z + uz * 0.22];
+  pipe([[pIn[0], yBotB - 0.4, pIn[2]], [pIn[0], yP, pIn[2]]], 0.03, mVerde, 'Caño interno PVC Ø 50 mm · extracción de lodos · ' + nm, 'Toma los lodos desde el fondo cónico del biodigestor', 'canos');
+  pipe([[pIn[0], yP, pIn[2]], [cm[0] - ux * 0.5, yP, cm[1] - uz * 0.5]], 0.03, mVerde, 'Purga PVC Ø 50 mm a sistema de secado · ' + nm, 'Sale por la parte superior del biodigestor, en horizontal, hacia su cámara', 'canos');
+  cyl(0.05, 0.05, 0.14, cm[0] - ux * 0.6, yP, cm[1] - uz * 0.6, M('#c9302c', { metalness: 0.4 }), 'Registro cerrado (válvula) · ' + nm, 'Se abre para purgar los lodos al sistema de secado · cada 12 a 24 meses', 'canos', 16).rotation.z = Math.PI / 2;
+  cyl(0.56, 0.42, 1.25, cm[0], -0.6, cm[1], M('#b3aea5', { map: tH, transparent: true, opacity: 0.8 }), 'Sistema de secado de lodos ' + n, 'Recibe los lodos purgados del biodigestor ' + n + ' · los lodos secos se retiran a mano', 'equipos', 32, 'Cámara troncocónica · tope a nivel de terreno');
+  cyl(0.62, 0.62, 0.08, cm[0], 0.05, cm[1], mAmaC, 'Tapa · sistema de secado ' + n, '', 'tapas', 32);
+  etiqueta('Secado de lodos ' + n, cm[0] - 1.0, 1.0, cm[1], '#e2c21c', 0.7); });
+// (C) colector superior PVC Ø 100 (de biodigestor 1 hasta el tanque)
+pipe([[TQc[0], -1.05, P(1010, 0)[1]], [TQc[0], -1.05, TQc[1] + TQL / 2]], 0.065, mRojoC, 'Colector PVC Ø 100 mm', 'Recibe las salidas de los 3 biodigestores y las lleva al tanque clorador', 'canos');
+etiqueta('Caño PVC de 100', P(720, 120)[0], 1.0, P(720, 120)[1], '#d63a3a', 0.85);
+// (D) tanque horizontal clorador de 2.000 L
+const tq = new T.Mesh(new T.CapsuleGeometry(0.62, 2.6, 8, 24), mTq); tq.rotation.x = Math.PI / 2; tq.position.set(TQc[0], -1.05, TQc[1]); reg(tq, 'Tanque horizontal clorador de 2.000 L', 'Desinfección final del efluente con pastillas de cloro', 'equipos', 'Ø 1,24 m × 3,8 m');
+for (let k = -1; k <= 1; k++) { const rg = new T.Mesh(new T.TorusGeometry(0.63, 0.03, 8, 24), M('#2a302c')); rg.position.set(TQc[0], -1.05, TQc[1] + k * 0.9); reg(rg, 'Tanque horizontal clorador de 2.000 L', '', 'equipos'); }
+box(1.6, 0.12, 4.2, TQc[0], -1.75, TQc[1], mHA, 'Base de hormigón del tanque clorador', '', 'equipos');
+cyl(0.25, 0.25, 0.7, TQc[0], -0.2, TQc[1] + 0.8, M('#2a302c'), 'Boca de inspección del tanque', '', 'equipos'); tapa(0.7, TQc[0], TQc[1] + 0.8, 'tanque clorador');
+cyl(0.12, 0.12, 0.8, TQc[0], -0.35, TQc[1] - 0.8, M('#e8f0f2'), 'Clorador de pastillas', 'Dosifica el cloro dentro del tanque', 'equipos'); tapa(0.5, TQc[0], TQc[1] - 0.8, 'clorador');
+etiqueta('Tanque horizontal clorador\nde 2.000 litros', TQc[0] + 1.6, 1.6, TQc[1], '#e8803a', 0.95);
+// (E) salida final naranja hacia la izquierda y al estero
+const SF = P(60, 143);
+pipe([[TQc[0], -1.1, TQc[1] - TQL / 2], [SF[0], -1.1, SF[1]], [SF[0], -1.1, -47.5], [SF[0], -0.75, -49.6]], 0.06, mNar, 'Salida final PVC Ø 100 mm al estero', 'Descarga del efluente tratado y clorado · prueba de estanqueidad', 'canos');
+cyl(0.09, 0.09, 0.3, SF[0], -0.75, -49.9, mPVC, 'Boca de descarga con clapeta', 'Evita el retroceso del agua del canal', 'canos').rotation.x = Math.PI / 2;
+etiqueta('Salida al estero', SF[0], 1.0, -30, '#e8803a', 0.85);
+
+// ---------- leyenda y vistas
+const LY = [['estacion', 'Estación de servicio', '#f1ede4'], ['vehiculos', 'Vehículos', '#ececec'], ['terreno', 'Terreno y playa', '#bdb9b0'], ['tapas', 'Tapas metálicas y de H°A°', '#7d858b'], ['equipos', 'Biodigestores y cámaras', '#2f3a33'], ['canos', 'Cañerías', '#e9e4d4'], ['estero', 'Estero / canal', '#4f6f6a'], ['etiquetas', 'Nombres', '#ffffff']];
+$('hd').innerHTML = '<b>Shell Villeta · planta de tratamiento</b><span style="color:#5f5a52">Baño y cocina → registro principal con rejilla → 3 líneas a 3 biodigestores 1.800 L → colector → tanque clorador horizontal 2.000 L → estero · cada biodigestor con su cámara de lodo</span>' + LY.map(([k, t, c]) => '<label><input type="checkbox" data-k="' + k + '" checked style="margin:0"><i style="background:' + c + '"></i>' + t + '</label>').join('');
+const setCapa = (k, v) => { capas[k].visible = v; const el = document.querySelector('#hd input[data-k="' + k + '"]'); if (el) el.checked = v; };
+document.querySelectorAll('#hd input').forEach(i => i.onchange = () => setCapa(i.dataset.k, i.checked));
+const suelo = (op) => { [mPasto, mHorm].forEach(m => { m.transparent = op < 1; m.opacity = op; m.depthWrite = op >= 1; m.needsUpdate = true; }); };
+const marcar = (id) => document.querySelectorAll('#bt button').forEach(b => b.classList.toggle('on', b.id === id));
+let panel = true;
+const vista = (n) => { Object.keys(capas).forEach(k => setCapa(k, true)); suelo(1);
+  if (n === 1) { ctl.target.set(-6, 0, -20); cam.position.set(38, 30, 26); marcar('b1'); }
+  else if (n === 2) { ctl.target.set(8, -0.5, -6); cam.position.set(-6, 12, 4); marcar('b2'); }
+  else if (n === 3) { setCapa('tapas', false); setCapa('vehiculos', false); suelo(0.25); ctl.target.set(7.5, -1.2, -5); cam.position.set(1, 4, 3); marcar('b3'); }
+  else { suelo(0.3); setCapa('vehiculos', false); ctl.target.set(8, 0, -7); cam.position.set(7.99, 30, -7); marcar('b4'); }
+  ctl.update(); };
+{ panel = false; } $('b1').onclick = () => vista(1); $('b2').onclick = () => vista(2); $('b3').onclick = () => vista(3); $('b4').onclick = () => vista(4); vista(4);
+// Modo propuesta: sin paneles, encuadre de la planta y captura para la hoja de Biodigestores.
+const QS3 = new URLSearchParams(location.search);
+if (QS3.get('prop') === '1') { ['hd', 'bt', 'e'].forEach(i => { const el = $(i); if (el) el.style.display = 'none'; });
+  vista(4); suelo(0.45); setCapa('tapas', false); if (capas.vehiculos) setCapa('vehiculos', false);
+  // planta a lo ancho de la imagen: se gira la escena 90° y se encuadra solo la planta de tratamiento
+  Object.values(capas).forEach(gr => gr.rotation.y = -Math.PI / 2);
+  r.toneMappingExposure = 1.35; sc.background = new T.Color('#eef2f4');
+  ctl.target.set(22, 0, -7); cam.position.set(22 + 0.01, 44, -7 + 0.01); ctl.update(); r.setPixelRatio(2); fit();
+  setTimeout(() => { r.render(sc, cam); try { parent.postMessage({ bio3d: 'snap', key: QS3.get('k') || '', url: r.domElement.toDataURL('image/jpeg', 0.88) }, '*'); } catch (x) {} }, 1200); }
+$('hd').style.display = 'none'; $('bP').textContent = 'Mostrar panel'; $('bP').onclick = () => { panel = !panel; $('hd').style.display = panel ? 'flex' : 'none'; $('e').style.display = panel ? 'block' : 'none'; $('bP').textContent = panel ? 'Ocultar panel' : 'Mostrar panel'; };
+const ray = new T.Raycaster(), mp = new T.Vector2(); let hov = null;
+const vis = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+r.domElement.addEventListener('pointermove', (e) => { const b = r.domElement.getBoundingClientRect(); mp.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(mp, cam);
+  const h = ray.intersectObjects(pick, false).find(x => vis(x.object) && !(x.object.material.transparent && x.object.material.opacity < 0.4 && !/Relleno/.test(x.object.userData.n)));
+  if (hov && (!h || h.object !== hov.o)) { hov.o.material = hov.m; hov = null; }
+  const t = $('tip'); if (!h) { t.style.display = 'none'; return; }
+  if (!hov && h.object.material.emissive) { const m0 = h.object.material, m1 = m0.clone(); m1.emissive = new T.Color('#ffb300'); m1.emissiveIntensity = 0.25; h.object.material = m1; hov = { o: h.object, m: m0 }; }
+  const u = h.object.userData; t.innerHTML = '<b>' + u.n + '</b>' + (u.d || '') + (u.x ? '<br><span>' + u.x + '</span>' : ''); t.style.display = 'block'; t.style.left = Math.min(innerWidth - 300, e.clientX + 14) + 'px'; t.style.top = (e.clientY + 12) + 'px'; });
+r.domElement.addEventListener('pointerleave', () => { $('tip').style.display = 'none'; if (hov) { hov.o.material = hov.m; hov = null; } });
+$('bImp').onclick = () => { const w0 = r.domElement.width, h0 = r.domElement.height, pr = r.getPixelRatio(); r.setPixelRatio(2); r.render(sc, cam); $('psImg').src = r.domElement.toDataURL('image/png'); r.setPixelRatio(pr); fit(); setTimeout(() => window.print(), 300); };
+$('bStl').onclick = () => { const g = new T.Group(); ['equipos', 'canos', 'tapas'].forEach(k => capas[k].traverse(o => { if (o.isMesh && !(o.material.transparent && o.material.opacity < 0.4)) { o.updateWorldMatrix(true, false); const m = new T.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld)); g.add(m); } }));
+  const bb = new T.Box3().setFromObject(g), c = bb.getCenter(new T.Vector3()); g.children.forEach(m => m.geometry.translate(-c.x, -bb.min.y, -c.z)); g.scale.setScalar(1000); g.updateMatrixWorld(true);
+  const data = new STLExporter().parse(g, { binary: true }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'model/stl' })); a.download = 'Shell Villeta biodigestores.stl'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+</script></body></html>

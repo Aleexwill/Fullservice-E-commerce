@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #f4f3f0; }
+  a { color: #1b1a18; text-decoration: none; } a:hover { color: #1f5f99; }
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif; color: #1b1a18; max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; display: flex; flex-direction: column; gap: 18px;">
+  <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+    <div style="display: flex; flex-direction: column; gap: 2px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #86817b;">Full Service &amp; Clean</span>
+      <span style="font-size: 22px; font-weight: 700;">Páginas del proyecto</span>
+    </div>
+    <span style="font-size: 12.5px; color: #6f6b64;">{{ cuenta }}</span>
+  </div>
+  <div style="position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: #ffffff; border: 1.5px solid oklch(0.70 0.12 240); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);">
+    <input ref="{{ inputRef }}" value="{{ q }}" onChange="{{ onQ }}" onKeyDown="{{ onKey }}" placeholder="Buscar por nombre: 3D, informe, Shell, Kromberg, tablero…" style="flex: 1; min-width: 0; padding: 8px 0; font-family: inherit; font-size: 15px; border: 0; outline: none; background: transparent;">
+    <sc-if value="{{ hayQ }}" hint-placeholder-val="{{ false }}"><button onClick="{{ limpiar }}" title="Borrar" style="width: 30px; height: 30px; font-size: 16px; color: #6f6b64; background: #f0eee9; border: 0; border-radius: 7px; cursor: pointer;">×</button></sc-if>
+  </div>
+  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+    <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+      <button onClick="{{ c.on }}" style="padding: 6px 12px; font-family: inherit; font-size: 12px; font-weight: 600; color: {{ c.fg }}; background: {{ c.bg }}; border: 1px solid #dedbd5; border-radius: 999px; cursor: pointer; white-space: nowrap;">{{ c.label }}</button>
+    </sc-for>
+  </div>
+  <sc-for list="{{ grupos }}" as="g" hint-placeholder-count="3">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;">{{ g.nombre }} · {{ g.n }}</span>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px;">
+        <sc-for list="{{ g.items }}" as="p" hint-placeholder-count="4">
+          <a href="{{ p.href }}" style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 8px;" style-hover="border-color: oklch(0.70 0.12 240); background: #f6f9fc;">
+            <span style="width: 8px; height: 8px; border-radius: 50%; flex: none; background: {{ g.color }};"></span>
+            <span style="font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ p.nombre }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <sc-if value="{{ sinRes }}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 30px; text-align: center; font-size: 13.5px; color: #6f6b64; background: #ffffff; border: 1px dashed #dedbd5; border-radius: 10px;">No hay páginas con ese nombre.</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const PAGINAS = ["Cielite - Costos y Propuesta.dc.html", "Tablero de Control - Presupuestos.dc.html", "Seguimiento de Presupuestos.dc.html", "Tablero por Departamento.dc.html", "Tablero Clientes Calificados.dc.html", "Agenda de Trabajo.dc.html", "Orden de Trabajo.dc.html", "Acuerdo de Trabajo.dc.html", "Adicional P-2026-164 Construservi.dc.html", "Liquidacion Honorarios Domingo Savio.dc.html", "Presupuesto Instalacion Electrica LUQUE.dc.html", "Cuestionario Clientes.dc.html", "Plan de Marketing y Ventas.dc.html", "TWG Full Service.dc.html",
+"Informe Tecnico Compacto.dc.html", "Informe Tecnico.dc.html", "Informe Tecnico Heladeras Boggiani.dc.html", "Informe Cambio de Tejas P-2026-193.dc.html", "Nota Tecnica Fundaciones Misericordia.dc.html", "Memoria Estructural Techo Kromberg.dc.html", "Estudios Estructurales.dc.html", "Calculo PCI.dc.html", "Calculo Pararrayos y Aterramiento.dc.html", "Biodigestores.dc.html",
+"Acta de Entrega.dc.html", "Licitaciones/Licitaciones.dc.html", "Licitaciones/Base Rubros.dc.html", "Licitaciones/Licitacion Bahia Aviadores Lubricentro.dc.html", "Licitaciones/Licitacion Shell Expo Bahia.dc.html", "Certificacion de Obra.dc.html", "Analisis de Riesgo P-2026-236.dc.html", "Certificado de Disposicion Final.dc.html", "Mantenimientos Aire Acondicionado.dc.html", "Base de Datos Clientes y Proveedores.dc.html", "Centro de Computo.dc.html", "Despacho Aduanero.dc.html",
+"Plano Constructivo Camara Desengrasadora.dc.html", "Plano Shell Villeta Biodigestores.dc.html", "Plano Estructura Techo Kromberg.dc.html", "Plano Planta de Tratamiento.dc.html",
+"Visor 3D Presupuesto.html", "Shell Villeta Biodigestores 3D.html", "Separador de Hidrocarburos Estacion de Servicio 3D.html", "DM Soluciones Bombas Tanques 3D.html", "Escalera Abatible DM Soluciones 3D.html", "Techo Market P-2026-221 3D.html", "Bombeo MAO Ypacarai P-2026-232 3D.html", "Efluentes Mbigua 500 Personas 3D.html", "Bocetos 3D.html", "Porteria Kromberg 3D.html", "Camara Desengrasadora 3D.html", "Biodigestor 45 Personas 3D.html", "Efluentes BIO-2026-004 3D.html", "Efluentes BIO-2026-005 Mbigua 3D.html", "Efluentes Thiago 3D.html", "Estructura 3D.html", "Fundaciones 3D.html", "Nave Portones 3D.html", "PCI 3D.html", "Pararrayos 3D.html", "Puesta a Tierra PCI Ypane 3D.html", "Shell Eusebio Ayala 3D.html", "Shell Villeta 3D.html",
+"Especificacion ERP.dc.html", "Especificacion ERP (standalone).html", "Exportar Migracion ERP.dc.html", "Cielite - Costos y Propuesta -standalone-.dc.html", "Costos y Propuesta - Full Service.html"];
+const GRUPOS = [["Presupuestos y gestión", "oklch(0.55 0.14 150)", n => !/3D|Informe|Nota|Memoria|Estudio|Calculo|Biodig|Plano|ERP|standalone|Analisis|Certificado|Acta|Full Service\.html/i.test(n)], ["Informes y cálculos", "oklch(0.55 0.13 240)", n => /Informe|Nota|Memoria|Estudio|Calculo|Biodigestores\.dc|Analisis|Certificado|Certificacion|Acta/i.test(n)], ["Planos", "oklch(0.60 0.14 60)", n => /^Plano/i.test(n)], ["Diseños 3D", "oklch(0.52 0.15 300)", n => /3D/i.test(n)], ["ERP y exportación", "#86817b", n => /ERP|standalone|Full Service\.html/i.test(n)]];
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+class Component extends DCLogic {
+  state = { q: "", grupo: "" };
+  inputRef = React.createRef();
+  componentDidMount() { try { const v = JSON.parse(localStorage.getItem("twg-inicio-busq") || "\"\""); if (v) this.setState({ q: v }); } catch (e) {} setTimeout(() => this.inputRef.current && this.inputRef.current.focus(), 50); }
+  setQ(q) { try { localStorage.setItem("twg-inicio-busq", JSON.stringify(q)); } catch (e) {} this.setState({ q }); }
+  renderVals() {
+    const s = this.state, pal = norm(s.q).split(/\s+/).filter(Boolean);
+    const ok = n => pal.every(p => norm(n.replace(/\.dc\.html$|\.html$/, "")).indexOf(p) >= 0);
+    const grupos = GRUPOS.filter(g => !s.grupo || g[0] === s.grupo).map(([nombre, color, f]) => { const items = PAGINAS.filter(n => f(n) && ok(n)).map(n => ({ nombre: n.replace(/\.dc\.html$|\.html$/, ""), href: encodeURI("./" + n) })); return { nombre, color, items, n: items.length }; }).filter(g => g.n);
+    const tot = grupos.reduce((a, g) => a + g.n, 0);
+    return {
+      q: s.q, hayQ: !!s.q, sinRes: tot === 0, cuenta: tot + " de " + PAGINAS.length + " páginas", inputRef: this.inputRef,
+      onQ: (e) => this.setQ(e.target.value), limpiar: () => { this.setQ(""); this.inputRef.current && this.inputRef.current.focus(); },
+      onKey: (e) => { if (e.key === "Escape") this.setQ(""); if (e.key === "Enter" && grupos[0]) location.href = grupos[0].items[0].href; },
+      chips: [["", "Todas"]].concat(GRUPOS.map(g => [g[0], g[0]])).map(([v, label]) => ({ label, bg: s.grupo === v ? "#1b1a18" : "#ffffff", fg: s.grupo === v ? "#ffffff" : "#33312e", on: () => this.setState({ grupo: v }) })),
+      grupos
+    };
+  }
+}
+</script>
+</body>
+</html>

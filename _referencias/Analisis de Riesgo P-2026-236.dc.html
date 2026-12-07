@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #ecebe8; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1b1a18; }
+  a { color: #1b1a18; } a:hover { color: #6f6b64; }
+  input, textarea, select { font-family: inherit; }
+  @page { size: A4 landscape; margin: 8mm 9mm; }
+  @media print {
+    html, body { background: #fff; }
+    [data-noprint] { display: none !important; }
+    html, body, x-dc, #root { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+    [data-hoja] { box-shadow: none !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: 100% !important; font-size: 8.5pt !important; }
+    [data-hoja] textarea { height: auto !important; white-space: pre-wrap !important; overflow-wrap: anywhere; }
+    [data-hoja] input, [data-hoja] textarea { font-size: 8.3pt !important; padding-top: 1px !important; padding-bottom: 1px !important; }
+    input, textarea, select { border-color: transparent !important; background: transparent !important; }
+    select { appearance: none; -webkit-appearance: none; }
+    [data-fila] { break-inside: avoid; }
+    [data-entero] { break-inside: avoid !important; page-break-inside: avoid !important; }
+    [data-salto] { break-before: page; }
+    ::placeholder { color: transparent !important; }
+  }
+</style>
+</helmet>
+
+<div data-noprint="1" style="position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 18px; background: #1b1a18; color: #f4f3f0;">
+  <span style="font-weight: 700; font-size: 14px; white-space: nowrap;">Análisis de riesgo · trabajo seguro</span>
+  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #b8b3ab;">P-2026-236 · Shell Villeta</span>
+  <div style="flex: 1;"></div>
+  <span style="font-size: 11.5px; color: #b8b3ab; white-space: nowrap;">{{ guardadoTxt }}</span>
+  <button onClick="{{ onReset }}" style="white-space: nowrap; padding: 7px 12px; font-size: 12.5px; font-weight: 600; color: #f4f3f0; background: transparent; border: 1px solid #8f8a83; border-radius: 6px; cursor: pointer;">Restablecer</button>
+  <button onClick="{{ onImprimir }}" style="white-space: nowrap; padding: 7px 16px; font-size: 12.5px; font-weight: 700; color: #1b1a18; background: oklch(0.88 0.08 85); border: 0; border-radius: 6px; cursor: pointer;">Imprimir</button>
+</div>
+
+<div data-hoja="1" style="max-width: 1180px; margin: 24px auto 60px; padding: 30px 34px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.08); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; font-size: 12px;">
+
+  <div style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 230px; gap: 14px; align-items: center; padding-bottom: 10px; border-bottom: 2px solid #1b1a18;">
+    <img src="logo-full-service.png" alt="Full Service and Clean" style="width: 160px; height: auto; display: block;" />
+    <div style="text-align: center; display: flex; flex-direction: column; gap: 2px;">
+      <span style="font-size: 19px; font-weight: 700; letter-spacing: 0.04em;">ANÁLISIS DE RIESGO PARA TRABAJO SEGURO (ATS)</span>
+      <span style="font-size: 11.5px; color: #55524d;">Identificación de peligros, evaluación y medidas de control por tarea</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 2px 6px; align-items: center; font-size: 12px;">
+      <span style="font-weight: 600;">ATS N°</span><input value="{{ A.nro }}" onChange="{{ on.nro }}" style="width: 100%; min-width: 0; box-sizing: border-box; padding: 2px 5px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;" style-hover="border-color: #dedbd5;" />
+      <span style="font-weight: 600;">Fecha</span><input value="{{ A.fecha }}" onChange="{{ on.fecha }}" style="width: 100%; min-width: 0; box-sizing: border-box; padding: 2px 5px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-size: 12px;" style-hover="border-color: #dedbd5;" />
+      <span style="font-weight: 600;">Propuesta</span><input value="{{ A.prop }}" onChange="{{ on.prop }}" style="width: 100%; min-width: 0; box-sizing: border-box; padding: 2px 5px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-family: 'IBM Plex Mono', monospace; font-size: 12px;" style-hover="border-color: #dedbd5;" />
+    </div>
+  </div>
+
+  <div data-entero="1" style="border: 1px solid #1b1a18;">
+    <div style="padding: 5px 10px; font-weight: 700; background: #f1efeb; border-bottom: 1px solid #1b1a18;">1 · DATOS DEL TRABAJO</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+      <sc-for list="{{ datos }}" as="d" hint-placeholder-count="8">
+        <div style="display: flex; flex-direction: column; padding: 4px 10px; border-bottom: 1px solid #ece9e3; border-right: 1px solid #ece9e3;">
+          <input value="{{ d.l }}" onChange="{{ d.onL }}" style="width: 100%; min-width: 0; box-sizing: border-box; padding: 0; border: 0; background: transparent; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b; outline: none;" style-focus="color: #1b1a18;" />
+          <textarea rows="1" value="{{ d.v }}" onChange="{{ d.on }}" style="width: 100%; min-width: 0; box-sizing: border-box; field-sizing: content; resize: none; padding: 2px 0; border: 0; background: transparent; font-size: 12px; color: #1b1a18; outline: none;"></textarea>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div data-entero="1" style="border: 1px solid #1b1a18;">
+    <div style="padding: 5px 10px; font-weight: 700; background: #f1efeb; border-bottom: 1px solid #1b1a18;">2 · CONDICIONES DEL SITIO OBSERVADAS EN LA VISITA</div>
+    <textarea value="{{ A.sitio }}" onChange="{{ on.sitio }}" style="width: 100%; box-sizing: border-box; field-sizing: content; min-height: 80px; resize: vertical; padding: 8px 10px; border: 0; background: transparent; font-size: 12px; line-height: 1.5; color: #1b1a18; outline: none;"></textarea>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 11px; color: #4f4b45;">
+    <b style="color: #1b1a18;">Evaluación:</b>
+    <span>Probabilidad (P) 1 Baja · 2 Media · 3 Alta</span>
+    <span>Severidad (S) 1 Leve · 2 Grave · 3 Muy grave</span>
+    <span style="display: flex; gap: 6px; align-items: center;">Nivel P×S
+      <span style="padding: 1px 7px; border-radius: 4px; font-weight: 700; background: oklch(0.92 0.07 150); color: oklch(0.35 0.1 150);">1–2 Bajo</span>
+      <span style="padding: 1px 7px; border-radius: 4px; font-weight: 700; background: oklch(0.92 0.09 85); color: oklch(0.40 0.1 70);">3–4 Medio</span>
+      <span style="padding: 1px 7px; border-radius: 4px; font-weight: 700; background: oklch(0.90 0.07 25); color: oklch(0.42 0.15 25);">6–9 Alto</span>
+    </span>
+  </div>
+
+  <div style="border: 1px solid #1b1a18;">
+    <div style="padding: 5px 10px; font-weight: 700; background: #f1efeb; border-bottom: 1px solid #1b1a18;">3 · MATRIZ DE RIESGOS POR TAREA</div>
+    <div style="display: grid; grid-template-columns: 26px minmax(0, 1.05fr) minmax(0, 1.25fr) 74px minmax(0, 2.3fr) 74px minmax(0, 0.6fr) 20px; gap: 6px; padding: 5px 8px; border-bottom: 1px solid #1b1a18; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; color: #55524d;">
+      <span>N°</span><span>Tarea / paso</span><span>Peligros y riesgos</span><span>Inicial P·S</span><span>Medidas de control</span><span>Residual P·S</span><span>Responsable</span><span></span>
+    </div>
+    <sc-for list="{{ filas }}" as="r" hint-placeholder-count="11">
+      <div data-fila="1" style="display: grid; grid-template-columns: 26px minmax(0, 1.05fr) minmax(0, 1.25fr) 74px minmax(0, 2.3fr) 74px minmax(0, 0.6fr) 20px; gap: 6px; align-items: start; padding: 5px 8px; border-bottom: 1px solid #e6e2da;">
+        <span style="padding-top: 3px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #55524d;">{{ r.n }}</span>
+        <textarea rows="1" value="{{ r.t }}" onChange="{{ r.onT }}" style="width: 100%; min-width: 0; box-sizing: border-box; field-sizing: content; resize: none; padding: 2px 4px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-size: 11.5px; font-weight: 600; line-height: 1.35; color: #1b1a18;" style-hover="border-color: #dedbd5;"></textarea>
+        <textarea rows="1" value="{{ r.p }}" onChange="{{ r.onP }}" style="width: 100%; min-width: 0; box-sizing: border-box; field-sizing: content; resize: none; padding: 2px 4px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-size: 11px; line-height: 1.35; color: #33312e;" style-hover="border-color: #dedbd5;"></textarea>
+        <div style="display: flex; flex-direction: column; gap: 3px; align-items: stretch;">
+          <div style="display: flex; gap: 2px;">
+            <select value="{{ r.p0 }}" onChange="{{ r.onP0 }}" style="flex: 1; min-width: 0; padding: 1px; font-size: 11px; border: 1px solid #dedbd5; border-radius: 3px; background: #fff;"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+            <select value="{{ r.s0 }}" onChange="{{ r.onS0 }}" style="flex: 1; min-width: 0; padding: 1px; font-size: 11px; border: 1px solid #dedbd5; border-radius: 3px; background: #fff;"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </div>
+          <span style="text-align: center; padding: 1px 0; border-radius: 4px; font-size: 10.5px; font-weight: 700; background: {{ r.bg0 }}; color: {{ r.c0 }};">{{ r.lv0 }}</span>
+        </div>
+        <textarea rows="1" value="{{ r.m }}" onChange="{{ r.onM }}" style="width: 100%; min-width: 0; box-sizing: border-box; field-sizing: content; resize: none; padding: 2px 4px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-size: 11px; line-height: 1.4; color: #1b1a18;" style-hover="border-color: #dedbd5;"></textarea>
+        <div style="display: flex; flex-direction: column; gap: 3px; align-items: stretch;">
+          <div style="display: flex; gap: 2px;">
+            <select value="{{ r.p1 }}" onChange="{{ r.onP1 }}" style="flex: 1; min-width: 0; padding: 1px; font-size: 11px; border: 1px solid #dedbd5; border-radius: 3px; background: #fff;"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+            <select value="{{ r.s1 }}" onChange="{{ r.onS1 }}" style="flex: 1; min-width: 0; padding: 1px; font-size: 11px; border: 1px solid #dedbd5; border-radius: 3px; background: #fff;"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </div>
+          <span style="text-align: center; padding: 1px 0; border-radius: 4px; font-size: 10.5px; font-weight: 700; background: {{ r.bg1 }}; color: {{ r.c1 }};">{{ r.lv1 }}</span>
+        </div>
+        <textarea rows="1" value="{{ r.r }}" onChange="{{ r.onR }}" style="width: 100%; min-width: 0; box-sizing: border-box; field-sizing: content; resize: none; padding: 2px 4px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-size: 11px; line-height: 1.35; color: #33312e;" style-hover="border-color: #dedbd5;"></textarea>
+        <button data-noprint="1" onClick="{{ r.onDel }}" title="Quitar fila" style="padding: 0; width: 20px; height: 20px; font-size: 13px; line-height: 1; color: #a39e96; background: transparent; border: 0; cursor: pointer;" style-hover="color: #b3261e;">×</button>
+      </div>
+    </sc-for>
+    <div data-noprint="1" style="padding: 6px 8px;"><button onClick="{{ onAdd }}" style="padding: 4px 10px; font-size: 11.5px; font-weight: 600; background: #fff; border: 1px solid #c9c5bd; border-radius: 5px; cursor: pointer;">+ Tarea</button></div>
+  </div>
+
+  <div data-entero="1" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+    <div style="border: 1px solid #1b1a18;">
+      <div style="padding: 5px 10px; font-weight: 700; background: #f1efeb; border-bottom: 1px solid #1b1a18;">4 · EPP OBLIGATORIO</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px; padding: 8px 10px;">
+        <sc-for list="{{ epp }}" as="e" hint-placeholder-count="10">
+          <label style="display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; line-height: 1.35; cursor: pointer;"><input type="checkbox" checked="{{ e.on }}" onChange="{{ e.onTg }}" style="margin: 2px 0 0; width: 13px; height: 13px; accent-color: #1b1a18;" /><span>{{ e.t }}</span></label>
+        </sc-for>
+      </div>
+    </div>
+    <div style="border: 1px solid #1b1a18;">
+      <div style="padding: 5px 10px; font-weight: 700; background: #f1efeb; border-bottom: 1px solid #1b1a18;">5 · PERMISOS Y VERIFICACIONES ANTES DE INICIAR</div>
+      <div style="display: flex; flex-direction: column; gap: 3px; padding: 8px 10px;">
+        <sc-for list="{{ perm }}" as="e" hint-placeholder-count="8">
+          <label style="display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; line-height: 1.35; cursor: pointer;"><input type="checkbox" checked="{{ e.on }}" onChange="{{ e.onTg }}" style="margin: 2px 0 0; width: 13px; height: 13px; accent-color: #1b1a18;" /><span>{{ e.t }}</span></label>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div data-entero="1" style="border: 1px solid #1b1a18;">
+    <div style="padding: 5px 10px; font-weight: 700; background: #f1efeb; border-bottom: 1px solid #1b1a18;">6 · RESPUESTA ANTE EMERGENCIAS</div>
+    <textarea value="{{ A.emerg }}" onChange="{{ on.emerg }}" style="width: 100%; box-sizing: border-box; field-sizing: content; min-height: 70px; resize: vertical; padding: 8px 10px; border: 0; background: transparent; font-size: 12px; line-height: 1.5; color: #1b1a18; outline: none;"></textarea>
+  </div>
+
+  <div data-entero="1" data-salto="1" style="border: 1px solid #1b1a18;">
+    <div style="padding: 5px 10px; font-weight: 700; background: #f1efeb; border-bottom: 1px solid #1b1a18;">7 · REGISTRO FOTOGRÁFICO DEL SITIO</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; padding: 10px;">
+      <sc-for list="{{ fotos }}" as="f" hint-placeholder-count="5">
+        <figure data-fila="1" style="margin: 0; display: flex; flex-direction: column; gap: 4px;">
+          <div style="position: relative;">
+            <img src="{{ f.src }}" alt="Foto del sitio" style="width: 100%; height: 230px; object-fit: cover; border: 1px solid #dedbd5; display: block; background: #f1efeb;" />
+            <div data-noprint="1" style="position: absolute; top: 6px; right: 6px; display: flex; gap: 4px;">
+              <label title="Cambiar foto" style="padding: 3px 8px; font-size: 11px; font-weight: 600; color: #1b1a18; background: rgba(255,255,255,0.92); border: 1px solid #c9c5bd; border-radius: 5px; cursor: pointer;">Cambiar<input type="file" accept="image/*" onChange="{{ f.onCambiar }}" style="display: none;" /></label>
+              <button onClick="{{ f.onDel }}" title="Borrar foto" style="padding: 3px 8px; font-size: 11px; font-weight: 600; color: #ffffff; background: oklch(0.52 0.17 25); border: 0; border-radius: 5px; cursor: pointer;">Borrar</button>
+            </div>
+          </div>
+          <textarea rows="1" value="{{ f.cap }}" onChange="{{ f.onCap }}" placeholder="Descripción de la foto" style="width: 100%; box-sizing: border-box; field-sizing: content; resize: none; padding: 2px 4px; border: 1px solid transparent; border-radius: 3px; background: transparent; font-size: 10.5px; line-height: 1.35; color: #55524d;" style-hover="border-color: #dedbd5;"></textarea>
+        </figure>
+      </sc-for>
+      <label data-noprint="1" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 230px; font-size: 12.5px; font-weight: 600; color: #55524d; background: #f6f5f2; border: 1.5px dashed #c9c5bd; border-radius: 6px; cursor: pointer;" style-hover="border-color: #8f8a83; color: #1b1a18;"><span style="font-size: 22px; line-height: 1;">+</span>Cargar fotos<span style="font-size: 10.5px; font-weight: 400;">{{ fotoEst }}</span><input type="file" accept="image/*" multiple="{{ true }}" onChange="{{ onAddFotos }}" style="display: none;" /></label>
+    </div>
+  </div>
+
+  <div data-entero="1" style="border: 1px solid #1b1a18;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 5px 10px; font-weight: 700; background: #f1efeb; border-bottom: 1px solid #1b1a18;">
+      <span>8 · CHARLA DE SEGURIDAD · PERSONAL QUE TOMÓ CONOCIMIENTO DEL ATS</span>
+      <div data-noprint="1" style="display: flex; align-items: center; gap: 6px; font-weight: 400; font-size: 11.5px;">
+        <span style="color: #55524d;">Traer personal de</span>
+        <select value="{{ provSel }}" onChange="{{ onProvSel }}" style="padding: 3px 6px; font-size: 11.5px; border: 1px solid #c9c5bd; border-radius: 5px; background: #fff; max-width: 220px;">
+          <option value="">Elegir proveedor…</option>
+          <sc-for list="{{ provs }}" as="pv" hint-placeholder-count="0"><option value="{{ pv.id }}">{{ pv.l }}</option></sc-for>
+        </select>
+        <button onClick="{{ onTraer }}" style="padding: 3px 10px; font-size: 11.5px; font-weight: 600; color: #fff; background: #1b1a18; border: 0; border-radius: 5px; cursor: pointer;">Cargar</button>
+      </div>
+    </div>
+    <datalist id="ats-personal"><sc-for list="{{ personalTodos }}" as="pp" hint-placeholder-count="0"><option value="{{ pp.nom }}">{{ pp.info }}</option></sc-for></datalist>
+    <div style="display: grid; grid-template-columns: 28px minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1fr); padding: 4px 10px; border-bottom: 1px solid #1b1a18; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; color: #55524d;"><span>N°</span><span>Nombre y apellido</span><span>C.I.</span><span>Función</span><span>Firma</span></div>
+    <sc-for list="{{ pers }}" as="p" hint-placeholder-count="6">
+      <div style="display: grid; grid-template-columns: 28px minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1fr); align-items: center; padding: 0 10px; height: 30px; border-bottom: 1px solid #e6e2da;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #55524d;">{{ p.n }}</span>
+        <input list="ats-personal" value="{{ p.nom }}" onChange="{{ p.onNom }}" placeholder="Escribí o elegí de la base" style="min-width: 0; padding: 2px 4px; border: 0; background: transparent; font-size: 12px; outline: none;" />
+        <input value="{{ p.ci }}" onChange="{{ p.onCi }}" style="min-width: 0; padding: 2px 4px; border: 0; background: transparent; font-size: 12px; outline: none;" />
+        <input value="{{ p.fun }}" onChange="{{ p.onFun }}" style="min-width: 0; padding: 2px 4px; border: 0; background: transparent; font-size: 12px; outline: none;" />
+        <span style="border-left: 1px solid #e6e2da; height: 100%;"></span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div data-entero="1" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;">
+    <sc-for list="{{ firmas }}" as="f" hint-placeholder-count="3">
+      <div style="border: 1px solid #1b1a18; display: flex; flex-direction: column;">
+        <input value="{{ f.t }}" onChange="{{ f.onT }}" style="width: 100%; box-sizing: border-box; padding: 5px 10px; font-family: inherit; font-weight: 700; font-size: 11.5px; color: #1b1a18; background: #f1efeb; border: 0; border-bottom: 1px solid #1b1a18; outline: none;" style-focus="background: #e8e5de;" />
+        <div style="height: 70px; position: relative;">
+          <sc-if value="{{ f.mia }}" hint-placeholder-val="{{ false }}">
+            <img src="sello-full-service.png" alt="Sello Full Service" style="position: absolute; right: 10px; bottom: 2px; height: 66px; width: auto; opacity: 0.9;" />
+            <img src="firma-edgar-mendez.png" alt="Firma Ing. Edgar Mendez" style="position: absolute; left: 50%; bottom: -4px; transform: translateX(-62%); height: 64px; width: auto;" />
+          </sc-if>
+        </div>
+        <input value="{{ f.v }}" onChange="{{ f.on }}" placeholder="Nombre y cargo" style="margin: 0 10px 8px; padding: 3px 0; border: 0; border-top: 1px solid #1b1a18; background: transparent; font-size: 11.5px; text-align: center; outline: none;" />
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KEY = "twg-ats-p2026236-v1";
+const DEF = {
+  nro: "ATS-2026-236", fecha: "23/11/2026", prop: "P-2026-236",
+  d: {
+    cliente: "Shell Villeta", lugar: "Estación de servicio Shell · Villeta, Central", obra: "Instalación de sistema de tratamiento de aguas residuales",
+    contratista: "Full Service and Clean · subcontratista José Luis Vázquez (AC-2026-236)", supervisor: "Ing. Edgar Mendez",
+    plazo: "23/11/2026 al 03/12/2026 · 12 días", horario: "Según autorización del jefe de playa", personal: "1 albañil oficial, 2–3 ayudantes, electricista para sopladores"
+  },
+  sitio: "• Estación de servicio en operación: circulación de autos, motos y clientes por la playa y la vereda del market.\n• Jaula de garrafas de GLP (10 y 13 kg) y exhibidor a menos de 5 m de las excavaciones: zona con riesgo de incendio y explosión.\n• Recorrido de cañería por la vereda de cerámica: tramos de 6,00 m, 7,00 m y 4,30 m hasta la playa, con vehículos estacionados al costado. Requiere corte y rotura de piso.\n• Zanja de 11,00 m y fosa de 1,00 × 0,60 m en el área verde, al borde de la zona de estacionamiento de motos.\n• Excavaciones abiertas sin vallado, tapas de registros retiradas en el césped y cañería existente expuesta.\n• Suelo arcilloso saturado por lluvia, barro y superficies resbaladizas.\n• Posibles interferencias enterradas: cañerías de combustible, venteos, cables eléctricos y agua potable.",
+  filas: [
+    { t: "Señalización y aislamiento del área de trabajo", p: "Atropello por vehículos o motos en maniobra; caída de clientes o peatones en zanjas abiertas.", p0: 3, s0: 3, m: "Coordinar con el jefe de playa antes de iniciar. Vallado rígido continuo y cinta perimetral en toda excavación; conos y carteles «Hombres trabajando». Desviar estacionamiento de motos y autos fuera del frente. Chaleco reflectivo obligatorio. Banderillero cuando se trabaje en la playa. Cubrir zanjas con tablones o chapas al terminar cada jornada.", p1: 1, s1: 3, r: "Supervisor" },
+    { t: "Detección de interferencias antes de cortar y excavar", p: "Rotura de cañerías de combustible o venteos (derrame, incendio); contacto con cables eléctricos enterrados; rotura de agua.", p0: 2, s0: 3, m: "Solicitar al cliente los planos de tanques, líneas de combustible y eléctricas. Sondeos manuales cada 1 m en el primer tramo. Prohibido usar pico o barreta a ciegas cerca de la playa: excavar a pala con cuidado. Si aparece cualquier cañería no prevista, detener y avisar al supervisor.", p1: 1, s1: 3, r: "Supervisor / capataz" },
+    { t: "Corte y rotura de piso de hormigón y cerámica en vereda", p: "Chispas del disco en zona de combustible y GLP; polvo de sílice; ruido; proyección de partículas; corte con disco; vibración.", p0: 3, s0: 3, m: "Permiso de trabajo en caliente del cliente. Medición de explosividad con explosímetro antes y durante el corte (0 % LEL). Retirar o resguardar garrafas GLP a más de 15 m o pantalla ignífuga. Corte húmedo. Extintor PQS de 10 kg al lado del operario y observador de fuego. Amoladora con guarda y mango lateral, disco adecuado. Protector facial, lentes, auditivo y respirador N95. Prohibido fumar.", p1: 1, s1: 3, r: "Operario / supervisor" },
+    { t: "Excavación manual de zanjas (0,60 × 1,00 m, aprox. 50 ml) y fosas de biodigestores", p: "Derrumbe de paredes en suelo saturado; caída a distinto nivel en zanja; golpes con herramientas; sobreesfuerzo; suelo resbaladizo.", p0: 3, s0: 3, m: "Taludes o entibado con tablones en fosas de más de 1,20 m de profundidad. Material excavado a más de 0,60 m del borde. No excavar con lluvia; achicar agua antes de reingresar. Escalera de acceso en fosas profundas. Distancia mínima de 3 m entre trabajadores con pala. Inspección de paredes al inicio de cada jornada y después de lluvia. Botas de goma con puntera y guantes.", p1: 1, s1: 3, r: "Capataz" },
+    { t: "Empalme a red cloacal existente y apertura de registros", p: "Contacto con aguas residuales (riesgo biológico: hepatitis, tétanos, leptospirosis); gases H₂S y metano en registros; atmósfera deficiente de oxígeno.", p0: 2, s0: 3, m: "Prohibido ingresar a registros o cámaras: trabajar desde afuera. Ventilar al menos 15 min antes de trabajar. Medir O₂, H₂S y LEL con detector multigas. Guantes de nitrilo largos, botas, lentes y protector facial. Vacuna antitetánica vigente. Lavado de manos antes de comer. Sin fuentes de ignición cerca de registros abiertos.", p1: 1, s1: 2, r: "Operario / supervisor" },
+    { t: "Descarga e izaje de biodigestores y tanque de 2.000 L con hidrogrúa", p: "Caída de la carga; atrapamiento entre módulo y fosa; vuelco de la hidrogrúa en suelo blando; contacto con líneas eléctricas aéreas.", p0: 2, s0: 3, m: "Operador habilitado y plan de izaje. Revisar eslingas y grilletes antes de usar. Estabilizadores sobre tacos en terreno firme, lejos del borde de excavación. Área despejada y vallada, nadie bajo la carga. Guiar con sogas. Distancia mínima de 5 m a cables aéreos. Un solo señalero.", p1: 1, s1: 3, r: "Operador de grúa" },
+    { t: "Tendido y pegado de cañería PVC Ø 100 mm", p: "Vapores inflamables del limpiador y pegamento; irritación de piel y ojos; corte con sierra.", p0: 2, s0: 2, m: "Usar pegamento en lugar ventilado y lejos de chispas, cerrar envases después de cada uso. Guantes de nitrilo y lentes. Sierra en buen estado y pieza sujeta.", p1: 1, s1: 1, r: "Operario" },
+    { t: "Hormigonado de bases, mampostería y revoque impermeable", p: "Dermatitis por cemento; salpicaduras en ojos; sobreesfuerzo al cargar bolsas de 50 kg; cortes con ladrillos.", p0: 2, s0: 2, m: "Guantes de nitrilo y lentes al preparar mezcla. Cargar bolsas entre dos personas o con carretilla. Técnica de levantamiento con rodillas flexionadas. Hidratación y pausas con calor.", p1: 1, s1: 1, r: "Operario" },
+    { t: "Instalación eléctrica de sopladores y tablero", p: "Contacto eléctrico directo o indirecto; arco eléctrico; trabajo con equipo energizado.", p0: 2, s0: 3, m: "Solo electricista calificado. Bloqueo y etiquetado del circuito de alimentación (candado y tarjeta). Verificar ausencia de tensión con tester. Disyuntor diferencial en el tablero. Herramientas aisladas y guantes dieléctricos. Prolongaciones sin empalmes y sin pasar por charcos.", p1: 1, s1: 2, r: "Electricista" },
+    { t: "Relleno, compactación y reposición de piso", p: "Vibración y ruido de compactadora; gases del motor; atrapamiento de pies; polvo.", p0: 2, s0: 2, m: "Operador capacitado, calzado con puntera y protector auditivo. Recargar combustible con el motor apagado y frío, lejos de las garrafas GLP. Compactar en capas. Rotar operadores cada hora.", p1: 1, s1: 1, r: "Operario" },
+    { t: "Orden, limpieza y retiro de escombros", p: "Tropiezos con material suelto; cortes; obstrucción de circulación del público; contaminación por lodos.", p0: 2, s0: 2, m: "Acopio ordenado dentro del área vallada. Retiro diario de escombros. Barrido y lavado de la vereda al cierre de la jornada. Lodos cloacales en bolsas cerradas.", p1: 1, s1: 1, r: "Todo el personal" }
+  ],
+  epp: [
+    ["Casco de seguridad", 1], ["Chaleco reflectivo", 1], ["Botas de goma o calzado con puntera de acero", 1], ["Lentes de seguridad", 1],
+    ["Guantes de vaqueta (excavación)", 1], ["Guantes de nitrilo largos (aguas residuales, cemento, PVC)", 1], ["Protector auditivo", 1], ["Respirador N95 / P2 (corte de hormigón)", 1],
+    ["Protector facial (amoladora)", 1], ["Guantes dieléctricos (electricista)", 1], ["Ropa de trabajo manga larga", 1], ["Capa de lluvia", 0]
+  ],
+  perm: [
+    ["Inducción de seguridad del cliente y autorización del jefe de playa", 1], ["Permiso de trabajo en caliente para corte con disco", 1], ["Permiso de excavación con planos de interferencias", 1],
+    ["Medición con explosímetro / detector multigas: registrada y en 0 % LEL", 1], ["Extintor PQS 10 kg cargado en el frente de trabajo", 1], ["Botiquín de primeros auxilios y agua potable para lavado", 1],
+    ["Personal con IPS vigente y vacuna antitetánica", 1], ["Herramientas eléctricas inspeccionadas, con guarda y cable sano", 1], ["Hidrogrúa con documentación y operador habilitado", 1], ["Charla de 5 minutos al inicio de cada jornada", 1]
+  ],
+  emerg: "• Incendio o derrame de combustible: cortar la energía de los equipos, dar aviso al jefe de playa, activar el corte de emergencia de surtidores, usar extintor PQS solo si el fuego es incipiente y evacuar al punto de reunión indicado por la estación.\n• Derrumbe o persona atrapada: no ingresar sin asegurar la excavación; llamar al 911 / Bomberos 132 y retirar tierra a mano.\n• Contacto con aguas residuales: lavar con abundante agua y jabón; ojos 15 min con agua limpia; consulta médica.\n• Accidente: primeros auxilios, aviso al supervisor y traslado al centro de salud más cercano (Hospital Distrital de Villeta). Emergencias 911 · Bomberos 132 · SEME 141.\n• Supervisor de obra: Ing. Edgar Mendez · +595 ______",
+  fotos: [
+    { src: "ats236-1.jpeg", cap: "Recorrido de cañería por vereda: 6,00 + 7,00 + 4,30 m, junto a vehículos estacionados." },
+    { src: "ats236-2.jpeg", cap: "Excavación abierta y registro existente; jaula de garrafas GLP a pocos metros." },
+    { src: "ats236-3.jpeg", cap: "Fosa con cañería expuesta, suelo saturado y tapas retiradas." },
+    { src: "ats236-4.jpeg", cap: "Zanja proyectada 11,00 m y fosa 1,00 × 0,60 m, área de motos." },
+    { src: "ats236-5.jpeg", cap: "Ubicación de fosa 0,60 × 1,00 m sobre césped, junto a playa de circulación." }
+  ],
+  pers: [{}, {}, {}, {}, {}, {}],
+  firmas: { elab: "Ing. Edgar Mendez · Full Service", sub: "José Luis Vázquez · Subcontratista", cli: "" }
+};
+class Component extends DCLogic {
+  state = { A: this.cargar(), t: "" };
+  cargar() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { if (!s.fotos) s.fotos = JSON.parse(JSON.stringify(DEF.fotos)); return s; } } catch (e) {} return JSON.parse(JSON.stringify(DEF)); }
+  upd(fn) { this.setState(st => { const A = JSON.parse(JSON.stringify(st.A)); fn(A); let t = "Guardado " + new Date().toLocaleTimeString().slice(0, 5); try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) { t = "⚠ Sin espacio para guardar: borrá alguna foto"; } return { A, t }; }); }
+  achicar(file) { return new Promise((ok, mal) => { const r = new FileReader(); r.onerror = mal; r.onload = () => { const im = new Image(); im.onerror = mal; im.onload = () => { const k = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.72)); }; im.src = r.result; }; r.readAsDataURL(file); }); }
+  nivel(p, s) { const v = (+p || 1) * (+s || 1); if (v >= 6) return { lv: "Alto · " + v, bg: "oklch(0.90 0.07 25)", c: "oklch(0.42 0.15 25)" }; if (v >= 3) return { lv: "Medio · " + v, bg: "oklch(0.92 0.09 85)", c: "oklch(0.40 0.1 70)" }; return { lv: "Bajo · " + v, bg: "oklch(0.92 0.07 150)", c: "oklch(0.35 0.1 150)" }; }
+  base() { try { const v = JSON.parse(localStorage.getItem("twg-base-datos-v1") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  renderVals() {
+    const A = this.state.A, tv = (e) => e.target.value;
+    const B = this.base(), provL = B.filter(x => x.tipo === "proveedor" && (x.personal || []).length);
+    const todos = []; B.filter(x => x.tipo === "proveedor").forEach(x => (x.personal || []).forEach(p => { if (p.nom && !todos.some(q => q.nom.trim().toLowerCase() === p.nom.trim().toLowerCase())) todos.push({ nom: p.nom.trim(), ci: p.ci || "", fun: p.fun || "", prov: (x.nombre || "").trim() }); }));
+    const quien = (nom) => todos.find(q => q.nom.toLowerCase() === String(nom || "").trim().toLowerCase());
+    const LBL = { cliente: "Cliente", lugar: "Lugar", obra: "Trabajo", contratista: "Contratista", supervisor: "Supervisor responsable", plazo: "Plazo", horario: "Horario", personal: "Personal previsto" };
+    const on = {}; ["nro", "fecha", "prop", "sitio", "emerg"].forEach(k => { on[k] = (e) => { const v = tv(e); this.upd(a => { a[k] = v; }); }; });
+    const fset = (i, k, num) => (e) => { const v = num ? +tv(e) : tv(e); this.upd(a => { a.filas[i][k] = v; }); };
+    const lista = (key) => A[key].map((x, i) => ({ t: x[0], on: !!x[1], onTg: (e) => { const v = e.target.checked; this.upd(a => { a[key][i][1] = v ? 1 : 0; }); } }));
+    return {
+      A, on, guardadoTxt: this.state.t,
+      datos: Object.keys(LBL).map(k => ({ l: (A.dL || {})[k] ?? LBL[k], onL: (e) => { const v = tv(e); this.upd(a => { a.dL = Object.assign({}, a.dL || {}, { [k]: v }); }); }, v: A.d[k] || "", on: (e) => { const v = tv(e); this.upd(a => { a.d[k] = v; }); } })),
+      filas: A.filas.map((r, i) => { const a = this.nivel(r.p0, r.s0), b = this.nivel(r.p1, r.s1);
+        return { n: String(i + 1).padStart(2, "0"), t: r.t, p: r.p, m: r.m, r: r.r, p0: String(r.p0), s0: String(r.s0), p1: String(r.p1), s1: String(r.s1),
+          lv0: a.lv, bg0: a.bg, c0: a.c, lv1: b.lv, bg1: b.bg, c1: b.c,
+          onT: fset(i, "t"), onP: fset(i, "p"), onM: fset(i, "m"), onR: fset(i, "r"), onP0: fset(i, "p0", 1), onS0: fset(i, "s0", 1), onP1: fset(i, "p1", 1), onS1: fset(i, "s1", 1),
+          onDel: () => this.upd(a => { a.filas.splice(i, 1); }) }; }),
+      onAdd: () => this.upd(a => { a.filas.push({ t: "", p: "", p0: 2, s0: 2, m: "", p1: 1, s1: 1, r: "" }); }),
+      epp: lista("epp"), perm: lista("perm"),
+      fotos: (A.fotos || []).map((f, i) => ({ src: f.src, cap: f.cap || "",
+        onCap: (e) => { const v = tv(e); this.upd(a => { a.fotos[i].cap = v; }); },
+        onDel: () => { if (confirm("¿Borrar esta foto?")) this.upd(a => { a.fotos.splice(i, 1); }); },
+        onCambiar: async (e) => { const fl = e.target.files && e.target.files[0]; e.target.value = ""; if (!fl) return; const src = await this.achicar(fl); this.upd(a => { a.fotos[i].src = src; }); } })),
+      fotoEst: this.state.fe || "desde la PC o el celular",
+      onAddFotos: async (e) => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (!fs.length) return; this.setState({ fe: "Cargando…" });
+        const srcs = []; for (const fl of fs) { try { srcs.push(await this.achicar(fl)); } catch (er) {} }
+        this.upd(a => { a.fotos = a.fotos || []; srcs.forEach(src => a.fotos.push({ src, cap: "" })); }); this.setState({ fe: "" }); },
+      pers: A.pers.map((p, i) => ({ n: String(i + 1), nom: p.nom || "", ci: p.ci || "", fun: p.fun || "",
+        onNom: (e) => { const v = tv(e), q = quien(v); this.upd(a => { a.pers[i].nom = v; if (q) { if (!a.pers[i].ci) a.pers[i].ci = q.ci; if (!a.pers[i].fun) a.pers[i].fun = q.fun; } }); }, onCi: (e) => { const v = tv(e); this.upd(a => { a.pers[i].ci = v; }); }, onFun: (e) => { const v = tv(e); this.upd(a => { a.pers[i].fun = v; }); } })),
+      firmas: [["elab", "ELABORÓ · FULL SERVICE"], ["sub", "SUBCONTRATISTA"], ["cli", "APROBÓ · CLIENTE / JEFE DE ESTACIÓN"]].map(([k, t0]) => { const t = (A.firmasT || {})[k] ?? t0; return { t, onT: (e) => { const v = tv(e); this.upd(a => { a.firmasT = Object.assign({}, a.firmasT || {}, { [k]: v }); }); }, v: A.firmas[k] || "", mia: /edgar\s*mend/i.test(A.firmas[k] || ""), on: (e) => { const v = tv(e); this.upd(a => { a.firmas[k] = v; }); } }; }),
+      provs: provL.map(x => ({ id: x.id, l: (x.nombre || "").trim() + " · " + x.personal.length + " pers." })), provSel: this.state.ps || "",
+      onProvSel: (e) => this.setState({ ps: e.target.value }),
+      personalTodos: todos.map(q => ({ nom: q.nom, info: [q.ci && "C.I. " + q.ci, q.fun, q.prov].filter(Boolean).join(" · ") })),
+      onTraer: () => { const pv = provL.find(x => x.id === this.state.ps); if (!pv) return;
+        this.upd(a => { const ya = (n) => a.pers.some(p => String(p.nom || "").trim().toLowerCase() === String(n || "").trim().toLowerCase());
+          pv.personal.forEach(p => { if (!p.nom || ya(p.nom)) return; let k = a.pers.findIndex(x => !String(x.nom || "").trim()); if (k < 0) { a.pers.push({}); k = a.pers.length - 1; } a.pers[k] = { nom: p.nom.trim(), ci: p.ci || "", fun: p.fun || "" }; }); }); },
+      onImprimir: () => window.print(),
+      onReset: () => { if (!confirm("¿Volver al contenido original del análisis? Se pierden los cambios.")) return; try { localStorage.removeItem(KEY); } catch (e) {} this.setState({ A: JSON.parse(JSON.stringify(DEF)), t: "" }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

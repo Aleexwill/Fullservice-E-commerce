@@ -16,27 +16,48 @@
   html, body { margin: 0; padding: 0; background: #f4f3f0; }
   [data-inf], [data-inf] * { box-sizing: border-box; }
   [data-inf] textarea, [data-inf] input { font-family: inherit; color: inherit; background: transparent; border: 0; outline: 0; padding: 0; width: 100%; }
-  [data-inf] textarea { resize: none; overflow: hidden; }
+  /* El alto lo maneja el navegador: sigue al contenido sin ventana de medición. */
+  [data-inf] textarea { resize: none; overflow: hidden; field-sizing: content; min-height: 1.6em; height: auto; }
   [data-inf] textarea::placeholder, [data-inf] input::placeholder { color: #b4aea5; }
   @media print {
     [data-noprint] { display: none !important; }
     [data-inf] [data-onlyprint] { display: block !important; }
     html, body { background: #fff !important; }
     [data-inf] { padding: 0 !important; background: #fff !important; }
-    [data-pg] { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 0 !important; height: 249mm !important; overflow: hidden; break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always; }
+    [data-pg] { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 0 !important; height: auto !important; overflow: visible; break-inside: avoid; page-break-inside: avoid; break-after: auto; page-break-after: auto; }
+    [data-pg]:not([data-cover]) { padding-top: 5mm !important; margin-top: 4mm !important; border-top: 1px solid #dedbd5 !important; }
+    [data-cab], [data-pie], [data-num] { display: none !important; }
+    [data-pg] [data-foto] { height: 72mm !important; }
+    [data-pg] textarea { font-size: 10.5pt !important; line-height: 1.45 !important; }
     [data-pg]:last-of-type { break-after: auto; page-break-after: auto; }
-    [data-foto] { height: 118mm !important; border-color: #dedbd5 !important; }
-    [data-cover] { height: auto !important; min-height: 249mm !important; overflow: visible !important; break-inside: auto; page-break-inside: auto; }
+    [data-foto] { height: 72mm !important; border-color: #dedbd5 !important; }
+    [data-cover] { height: auto !important; min-height: 0 !important; overflow: visible !important; break-inside: auto; page-break-inside: auto; }
     [data-inf] textarea { overflow: visible !important; height: auto !important; }
     @page { size: letter portrait; margin: 14mm; }
   }
 </style>
+<script>
+  // Escape vuelve a la página anterior, salvo mientras se escribe en un campo.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented || window.__escBack === false || document.querySelector("image-slot[data-reframe]")) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) { t.blur(); return; }
+    if (typeof window.__escInterno === "function" && window.__escInterno()) { e.preventDefault(); return; }
+    if (history.length > 1) history.back();
+  });
+</script>
 </helmet>
 <div data-inf="1" style="font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif; background: #f4f3f0; min-height: 100vh; padding: 22px 26px 60px; color: #1b1a18;">
 
   <div data-noprint="1" style="width: 900px; max-width: 100%; margin: 0 auto 20px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 12px; overflow: hidden;">
     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 13px 18px; border-bottom: 1px solid #efedea;">
       <span style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase; color: #86817b;">Informes</span>
+      <div style="display: flex; align-items: center; gap: 4px; padding: 0 4px 0 10px; background: #ffffff; border: 1.5px solid oklch(0.70 0.12 240); border-radius: 7px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase; color: #86817b;">Obra</span>
+        <input value="{{ infQ }}" onChange="{{ onInfQ }}" placeholder="Filtrar por obra, cliente o N°" style="width: 200px; padding: 7px 4px; font-size: 12.5px; background: transparent; border: 0; outline: none;">
+        <span style="font-size: 11px; color: #86817b; white-space: nowrap;">{{ infQCuenta }}</span>
+        <sc-if value="{{ hayInfQ }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onInfQLimpiar }}" title="Quitar filtro" style="width: 22px; height: 22px; font-size: 14px; line-height: 1; color: #6f6b64; background: #f0eee9; border: 0; border-radius: 5px; cursor: pointer;">×</button></sc-if>
+      </div>
       <select value="{{ informeSel }}" onChange="{{ onElegirInforme }}" style="padding: 7px 9px; font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; color: #1b1a18; background: #ffffff; border: 1px solid #dedbd5; border-radius: 7px; min-width: 230px;">
         <sc-for list="{{ listaInformes }}" as="o" hint-placeholder-count="1">
           <option value="{{ o.id }}">{{ o.label }}</option>
@@ -99,7 +120,7 @@
     </div>
   </div>
 
-  <div data-pg="1" data-cover="1" style="width: 900px; max-width: 100%; min-height: 1130px; margin: 0 auto 22px; padding: 46px 52px 30px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: flex; flex-direction: column;">
+  <div data-pg="1" data-cover="1" style="width: 900px; max-width: 100%; margin: 0 auto 22px; padding: 46px 52px 30px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: flex; flex-direction: column;">
     <div style="flex: 1;">
       <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 20px; margin-bottom: 22px; border-bottom: 2px solid #1b1a18;">
         <div style="width: 218px; height: 74px; flex: none;">
@@ -111,7 +132,7 @@
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #1b1a18; margin-top: 4px;">{{ f.nro }}</div>
         </div>
       </div>
-      <div style="font-size: 27px; font-weight: 700; letter-spacing: -0.01em; margin: 8px 0 26px;">{{ f.titulo }}</div>
+      <textarea ref="{{ areaRef }}" value="{{ f.titulo }}" onChange="{{ onTituloGrande }}" rows="1" placeholder="Título del informe" style="display: block; width: 100%; margin: 4px 0 14px; padding: 0; font-family: 'IBM Plex Sans', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em; color: #1b1a18; background: transparent; border: 0; resize: none; overflow: hidden;"></textarea>
       <div data-noprint="1" style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
         <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; letter-spacing: 0.09em; text-transform: uppercase; color: #86817b;">Trabajo a realizar</span>
         <button onClick="{{ iaResumen }}" style="padding: 5px 11px; font-size: 11.5px; font-weight: 600; color: #ffffff; background: oklch(0.50 0.11 240); border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;">{{ labelIaResumen }}</button>
@@ -119,7 +140,7 @@
       </div>
       <textarea ref="{{ areaRef }}" value="{{ f.resumen }}" onChange="{{ onResumen }}" rows="18" placeholder="Descripción general de la situación relevada y de la solución propuesta." style="font-size: 13.6px; line-height: 1.72; text-align: justify; text-wrap: pretty;"></textarea>
     </div>
-    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 26px; padding-top: 16px; border-top: 1px solid #dedbd5; font-size: 10.5px; line-height: 1.62; color: #4f4b45;">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 26px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #dedbd5; font-size: 10.5px; line-height: 1.62; color: #4f4b45;">
       <div>Contacto: {{ f.contacto }}</div>
       <div>Título: {{ f.titulo }}</div>
       <div>Empresa: {{ f.empresa }}</div>
@@ -127,7 +148,6 @@
       <div>Teléfono: {{ f.telefono }}</div>
       <div style="font-family: 'IBM Plex Mono', monospace;">{{ f.codigo }}</div>
       <div>Correo electrónico: {{ f.correo }}</div>
-      <div style="text-align: right;">página 1 de {{ f.paginas }}</div>
       <div>Creado: {{ f.creado }}</div>
     </div>
   </div>
@@ -135,7 +155,7 @@
   <sc-for list="{{ elementos }}" as="e" hint-placeholder-count="2">
     <div data-pg="1" style="width: 900px; max-width: 100%; min-height: 1130px; margin: 0 auto 22px; padding: 46px 52px 30px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: flex; flex-direction: column;">
       <div style="flex: 1; min-height: 0;">
-        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid #dedbd5;">
+        <div data-cab="1" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid #dedbd5;">
           <img ref="{{ logoRef }}" src="./logo-full-service.png" alt="Logo" style="width: 168px; height: 56px; object-fit: contain; object-position: left center;" />
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #86817b; padding-top: 6px;">{{ f.nro }}</div>
         </div>
@@ -160,8 +180,11 @@
           <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; letter-spacing: 0.09em; text-transform: uppercase; color: #86817b;">Descripción</span>
           <button onClick="{{ e.onIa }}" style="padding: 4px 10px; font-size: 11px; font-weight: 600; color: #ffffff; background: oklch(0.50 0.11 240); border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;">{{ e.labelIa }}</button>
         </div>
+        <sc-if value="{{ e.hayGantt }}" hint-placeholder-val="{{ false }}">
+          <div data-gantt="1" style="margin-top: 10px; border: 1px solid #dedbd5; overflow: hidden;">{{ e.ganttImg }}</div>
+        </sc-if>
         <textarea ref="{{ areaRef }}" value="{{ e.texto }}" onChange="{{ e.onTexto }}" rows="3" placeholder="Describí lo que muestran las fotos de esta página." style="margin-top: 6px; font-size: 12.4px; line-height: 1.68; text-align: justify; text-wrap: pretty;"></textarea>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px;">
+        <div style="{{ e.gridFotos }}">
           <div>
             <div style="display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px;">
               <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; letter-spacing: 0.09em; text-transform: uppercase; color: #86817b;">Relevamiento</span>
@@ -184,9 +207,9 @@
               </div>
             </div>
           </div>
-          <div>
+          <div style="{{ e.cajaB }}">
             <div style="display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px;">
-              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; letter-spacing: 0.09em; text-transform: uppercase; color: #86817b;">Resultado</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; letter-spacing: 0.09em; text-transform: uppercase; color: #86817b;">{{ e.tituloB }}</span>
               <input value="{{ e.rotuloB }}" onChange="{{ e.onRotuloB }}" placeholder="después del trabajo" style="font-size: 10.5px; color: #4f4b45;" />
             </div>
             <div data-noprint="1" style="display: flex; align-items: center; gap: 5px; margin-bottom: 5px;">
@@ -208,8 +231,8 @@
           </div>
         </div>
       </div>
-      <div style="font-size: 12px; color: #4f4b45; padding: 10px 0 12px;">({{ e.numero }})</div>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 26px; padding-top: 14px; border-top: 1px solid #dedbd5; font-size: 10.5px; line-height: 1.62; color: #4f4b45;">
+      <div data-num="1" style="font-size: 12px; color: #4f4b45; padding: 10px 0 12px;">({{ e.numero }})</div>
+      <div data-pie="1" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 26px; padding-top: 14px; border-top: 1px solid #dedbd5; font-size: 10.5px; line-height: 1.62; color: #4f4b45;">
         <div>Contacto: {{ f.contacto }}</div>
         <div>Título: {{ f.titulo }}</div>
         <div>Empresa: {{ f.empresa }}</div>
@@ -217,7 +240,6 @@
         <div>Teléfono: {{ f.telefono }}</div>
         <div style="font-family: 'IBM Plex Mono', monospace;">{{ f.codigo }}</div>
         <div>Correo electrónico: {{ f.correo }}</div>
-        <div style="text-align: right;">página {{ e.pagina }} de {{ f.paginas }}</div>
         <div>Creado: {{ f.creado }}</div>
       </div>
     </div>
@@ -262,7 +284,10 @@ const informeVacio = (nro) => ({
   elementos: [nuevoEl()]
 });
 
-const SEMILLA = [{"id":"it-p018-ssr","nro":"IT-2026-018","archivado":"7/9/2026","titulo":"Relé de estado sólido SSR 60 A — verificación técnica de las dos opciones cotizadas","contacto":"Ing. Edgar Mendez","empresa":"fullcleandyservice","telefono":"0971 235799","correo":"fullcleanyservice@gmail.com","creado":"7/9/2026","codigo":"Presupuesto P-2026-018 · Cliente: TIGRE","resumen":"Se relevaron las dos opciones de relé de estado sólido de 60 A cotizadas en el presupuesto P-2026-018, con el objeto de verificar su compatibilidad con la instalación existente y dejar asentada la diferencia técnica entre ambas antes de la compra.\n\nLas dos son módulos SSR monofásicos de 60 A de corriente nominal y cumplen con la capacidad requerida. La diferencia está en el circuito de control: la opción 1 se comanda con tensión alterna y la opción 2 con tensión continua. No son intercambiables entre sí. La elección depende de con qué señal se comanda el módulo desde el tablero, dato que debe confirmarse en sitio antes de emitir la orden de compra.","elementos":[{"id":"it018e1","titulo":"Opción 1 — FOTEK SSR-60AA, control en corriente alterna","creado":"7/9/2026","texto":"Módulo de estado sólido monofásico, marca FOTEK, modelo SSR-60AA.\n\nCaracterísticas de placa:\n· Corriente nominal de salida: 60 A\n· Tensión de salida: 24 a 380 V CA\n· Tensión de entrada (control): 80 a 250 V CA\n· Certificaciones indicadas en el cuerpo: UL y CE\n· Cuerpo con tapa de protección de bornes y dos agujeros de fijación al disipador\n\nObservaciones: la denominación AA identifica el control en corriente alterna. Es la opción indicada cuando la señal de comando proviene de un contacto, un presostato, un termostato o cualquier mando alimentado en 220 V CA, sin necesidad de fuente auxiliar.\n\nRequiere disipador de calor dimensionado para la corriente de trabajo. Trabajando cerca de los 60 A la disipación es considerable y sin disipador adecuado el módulo se degrada de forma prematura."},{"id":"it018e2","titulo":"Opción 2 — METALTEX TZC-60A, control en corriente continua","creado":"7/9/2026","texto":"Módulo de estado sólido monofásico, marca METALTEX, modelo TZC-60A.\n\nCaracterísticas de placa:\n· Corriente nominal de salida: 60 A\n· Tensión de salida: 48 a 440 V CA\n· Tensión de entrada (control): 4 a 32 V CC\n· Certificación indicada en el cuerpo: CE\n· Led indicador de estado de la entrada en el frente\n· Cuerpo metálico con base plana para montaje sobre disipador\n\nObservaciones: se comanda con tensión continua de bajo nivel, por lo que es la opción indicada cuando la señal proviene de la salida de un PLC, un controlador de temperatura o una placa electrónica. Admite mayor tensión de salida que la opción 1 —hasta 440 V CA— y el led de estado facilita el diagnóstico en el tablero.\n\nNo funciona con señal de comando en 220 V CA: aplicar tensión alterna en la entrada de control daña el módulo."},{"id":"it018e3","titulo":"Comparación y punto a definir antes de la compra","creado":"7/9/2026","texto":"Coincidencias: las dos opciones son SSR monofásicos de 60 A, aptos para la carga prevista, de montaje sobre disipador y con bornes a tornillo.\n\nDiferencias:\n· Señal de control — opción 1: 80 a 250 V CA · opción 2: 4 a 32 V CC. Es la diferencia determinante y no admite adaptación directa.\n· Tensión de salida — opción 1: hasta 380 V CA · opción 2: hasta 440 V CA.\n· Diagnóstico — la opción 2 tiene led indicador de entrada; la opción 1 no.\n· Certificaciones — la opción 1 declara UL y CE; la opción 2, CE.\n\nPunto a definir: con qué señal se comanda el módulo en el tablero existente. Si el mando es un contacto en 220 V CA, corresponde la opción 1. Si la orden sale de un PLC o de un controlador con salida de 12 o 24 V CC, corresponde la opción 2.\n\nSi se necesita conservar el mando en 220 V CA pero usar la opción 2, hay que agregar una fuente de 24 V CC en el tablero, con su protección y espacio en riel. Ese trabajo no está incluido en el presupuesto P-2026-018."},{"id":"it018e4","titulo":"Recomendaciones de montaje","creado":"7/9/2026","texto":"1. Disipador. Ambos módulos exigen disipador dimensionado para la corriente real de trabajo, con pasta térmica en toda la superficie de contacto y tornillos ajustados de manera uniforme. Un contacto parcial es la causa más común de falla temprana en los SSR.\n\n2. Ventilación del tablero. Verificar que el gabinete tenga ventilación o ventilación forzada. Un SSR de 60 A en tablero cerrado y sin circulación de aire alcanza temperaturas que reducen su vida útil.\n\n3. Protección. Instalar protección aguas arriba coordinada con la corriente nominal del módulo. Los SSR no soportan cortocircuitos: quedan en conducción permanente cuando fallan, con la carga alimentada.\n\n4. Ajuste de bornes. Reajustar los bornes de potencia después de las primeras horas de trabajo en carga.\n\n5. Repuesto. Conviene dejar una unidad de repuesto en stock, del mismo modelo elegido, para no interrumpir la operación ante una falla."},{"id":"it018e5","titulo":"Conclusión","creado":"7/9/2026","texto":"Las dos opciones cotizadas son técnicamente aptas en cuanto a corriente y tensión de trabajo. La decisión no es de calidad sino de compatibilidad con la señal de comando existente, y se resuelve verificando el tablero en sitio.\n\nSe recomienda confirmar ese dato antes de emitir la orden de compra, y verificar en la misma visita el estado del disipador y la ventilación del gabinete. Si el módulo a reemplazar trabajaba sin disipador adecuado, corresponde preverlo: de lo contrario la falla se repite con el módulo nuevo.\n\nQueda a disposición para la verificación en sitio y para el montaje una vez definida la opción."}]}];
+const SEMILLA = [{"id":"it-p018-ssr","nro":"IT-2026-018","archivado":"7/9/2026","titulo":"Relé de estado sólido SSR 60 A — verificación técnica de las dos opciones cotizadas","contacto":"Ing. Edgar Mendez","empresa":"fullcleandyservice","telefono":"0971 235799","correo":"fullcleanyservice@gmail.com","creado":"7/9/2026","codigo":"Presupuesto P-2026-018 · Cliente: TIGRE","resumen":"Se relevaron las dos opciones de relé de estado sólido de 60 A cotizadas en el presupuesto P-2026-018, con el objeto de verificar su compatibilidad con la instalación existente y dejar asentada la diferencia técnica entre ambas antes de la compra.\n\nLas dos son módulos SSR monofásicos de 60 A de corriente nominal y cumplen con la capacidad requerida. La diferencia está en el circuito de control: la opción 1 se comanda con tensión alterna y la opción 2 con tensión continua. No son intercambiables entre sí. La elección depende de con qué señal se comanda el módulo desde el tablero, dato que debe confirmarse en sitio antes de emitir la orden de compra.","elementos":[{"id":"it018e1","titulo":"Opción 1 — FOTEK SSR-60AA, control en corriente alterna","creado":"7/9/2026","texto":"Módulo de estado sólido monofásico, marca FOTEK, modelo SSR-60AA.\n\nCaracterísticas de placa:\n· Corriente nominal de salida: 60 A\n· Tensión de salida: 24 a 380 V CA\n· Tensión de entrada (control): 80 a 250 V CA\n· Certificaciones indicadas en el cuerpo: UL y CE\n· Cuerpo con tapa de protección de bornes y dos agujeros de fijación al disipador\n\nObservaciones: la denominación AA identifica el control en corriente alterna. Es la opción indicada cuando la señal de comando proviene de un contacto, un presostato, un termostato o cualquier mando alimentado en 220 V CA, sin necesidad de fuente auxiliar.\n\nRequiere disipador de calor dimensionado para la corriente de trabajo. Trabajando cerca de los 60 A la disipación es considerable y sin disipador adecuado el módulo se degrada de forma prematura."},{"id":"it018e2","titulo":"Opción 2 — METALTEX TZC-60A, control en corriente continua","creado":"7/9/2026","texto":"Módulo de estado sólido monofásico, marca METALTEX, modelo TZC-60A.\n\nCaracterísticas de placa:\n· Corriente nominal de salida: 60 A\n· Tensión de salida: 48 a 440 V CA\n· Tensión de entrada (control): 4 a 32 V CC\n· Certificación indicada en el cuerpo: CE\n· Led indicador de estado de la entrada en el frente\n· Cuerpo metálico con base plana para montaje sobre disipador\n\nObservaciones: se comanda con tensión continua de bajo nivel, por lo que es la opción indicada cuando la señal proviene de la salida de un PLC, un controlador de temperatura o una placa electrónica. Admite mayor tensión de salida que la opción 1 —hasta 440 V CA— y el led de estado facilita el diagnóstico en el tablero.\n\nNo funciona con señal de comando en 220 V CA: aplicar tensión alterna en la entrada de control daña el módulo."},{"id":"it018e3","titulo":"Comparación y punto a definir antes de la compra","creado":"7/9/2026","texto":"Coincidencias: las dos opciones son SSR monofásicos de 60 A, aptos para la carga prevista, de montaje sobre disipador y con bornes a tornillo.\n\nDiferencias:\n· Señal de control — opción 1: 80 a 250 V CA · opción 2: 4 a 32 V CC. Es la diferencia determinante y no admite adaptación directa.\n· Tensión de salida — opción 1: hasta 380 V CA · opción 2: hasta 440 V CA.\n· Diagnóstico — la opción 2 tiene led indicador de entrada; la opción 1 no.\n· Certificaciones — la opción 1 declara UL y CE; la opción 2, CE.\n\nPunto a definir: con qué señal se comanda el módulo en el tablero existente. Si el mando es un contacto en 220 V CA, corresponde la opción 1. Si la orden sale de un PLC o de un controlador con salida de 12 o 24 V CC, corresponde la opción 2.\n\nSi se necesita conservar el mando en 220 V CA pero usar la opción 2, hay que agregar una fuente de 24 V CC en el tablero, con su protección y espacio en riel. Ese trabajo no está incluido en el presupuesto P-2026-018."},{"id":"it018e4","titulo":"Recomendaciones de montaje","creado":"7/9/2026","texto":"1. Disipador. Ambos módulos exigen disipador dimensionado para la corriente real de trabajo, con pasta térmica en toda la superficie de contacto y tornillos ajustados de manera uniforme. Un contacto parcial es la causa más común de falla temprana en los SSR.\n\n2. Ventilación del tablero. Verificar que el gabinete tenga ventilación o ventilación forzada. Un SSR de 60 A en tablero cerrado y sin circulación de aire alcanza temperaturas que reducen su vida útil.\n\n3. Protección. Instalar protección aguas arriba coordinada con la corriente nominal del módulo. Los SSR no soportan cortocircuitos: quedan en conducción permanente cuando fallan, con la carga alimentada.\n\n4. Ajuste de bornes. Reajustar los bornes de potencia después de las primeras horas de trabajo en carga.\n\n5. Repuesto. Conviene dejar una unidad de repuesto en stock, del mismo modelo elegido, para no interrumpir la operación ante una falla."},{"id":"it018e5","titulo":"Conclusión","creado":"7/9/2026","texto":"Las dos opciones cotizadas son técnicamente aptas en cuanto a corriente y tensión de trabajo. La decisión no es de calidad sino de compatibilidad con la señal de comando existente, y se resuelve verificando el tablero en sitio.\n\nSe recomienda confirmar ese dato antes de emitir la orden de compra, y verificar en la misma visita el estado del disipador y la ventilación del gabinete. Si el módulo a reemplazar trabajaba sin disipador adecuado, corresponde preverlo: de lo contrario la falla se repite con el módulo nuevo.\n\nQueda a disposición para la verificación en sitio y para el montaje una vez definida la opción."}]},
+{"id":"it-p050-ypacarai","version":"3","nro":"IT-2026-022","archivado":"21/9/2026","titulo":"Shell Ypacaraí — secuelas eléctricas del cortocircuito en tableros y red de islas","contacto":"Ing. Edgar Mendez","empresa":"fullcleandyservice","telefono":"0971 235799","correo":"fullcleanyservice@gmail.com","creado":"21/9/2026","codigo":"Presupuesto P-2026-050 · Cliente: Shell Ypacaraí","resumen":"Según lo informado por el personal de la estación, un accidente vehicular resintió la parte eléctrica. La reparación posterior la ejecutó personal externo y quedó con secuelas: un cortocircuito dañó la red de tensión trifásica en las islas de expendio.\n\nSe inspeccionó el tablero de distribución de energía de luces y se encontraron defectos en la alimentación. El contactor no conmuta correctamente y hay llaves termomagnéticas en protección o desarmadas, con una fase fuera de servicio. En un segundo tablero se observó la misma situación, por lo que la verificación no puede limitarse a un punto: es necesario ensayar la red de distribución completa.\n\nComo medida provisoria se energizaron las luces de playa con una alimentación derivada, y no se modificó nada más por precaución con los equipos de expendio de combustible.","elementos":[{"id":"yp-e1","titulo":"Tablero de luces — contactor que no conmuta","creado":"21/9/2026","texto":"Verificación con buscapolo sobre el contactor de comando de luces.\n\nSe constató el contactor desligado sin carga en una fase, y desligado con una fase en carga. El elemento no conmuta de forma consistente, que es la causa directa de que las luces de playa no puedan apagarse desde el comando.\n\nSe reemplaza el contactor tripolar completo. No se repara: un contactor que ya trabajó bajo cortocircuito tiene los contactos marcados y vuelve a fallar.","rotuloA":"contactor desligado sin carga en una fase","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/ypacarai-contactor.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"yp-e2","titulo":"Llaves termomagnéticas en protección y desarmadas","creado":"21/9/2026","texto":"Se relevaron llaves termomagnéticas en protección o directamente desarmadas y no conectadas. Una de las fases quedó fuera de servicio.\n\nNo se rearmó la llave en el momento, para no provocar un nuevo cortocircuito sobre una red cuyo estado todavía no estaba ensayado.\n\nEn un segundo tablero se observó la misma situación: llaves en protección o desarmadas. Eso confirma que el daño está repartido y obliga a verificar la red de distribución completa antes de reponer cualquier protección.","rotuloA":"llaves desarmadas en el tablero de luces","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/ypacarai-llaves.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"yp-e3","titulo":"Luces de playa alimentadas con derivación provisoria","creado":"21/9/2026","texto":"Con la alimentación derivada se encendieron las luces de playa y quedaron funcionando.\n\nEs una solución de emergencia para no dejar la estación a oscuras, no una reparación: la derivación no pasa por el comando ni por la protección que le corresponde, de modo que las luces no se pueden apagar desde el tablero y el circuito queda sin selectividad.\n\nSe retira al normalizar el ramal y se reconecta el comando definitivo.","rotuloA":"luces de playa encendidas con la derivación","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/ypacarai-playa.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"yp-e4","titulo":"Red trifásica de las islas de expendio","creado":"21/9/2026","texto":"El cortocircuito dañó la red de tensión trifásica en las islas de expendio de combustible.\n\nNo se modificó nada en ese sector por precaución con los equipos de expendio. La intervención se ejecuta después del ensayo de aislación y continuidad, y en ningún caso alcanza a los surtidores, sus placas ni sus equipos de control, que corresponden al servicio oficial del fabricante.\n\nSi el ensayo detecta un tramo enterrado dañado entre el tablero y las islas, su reemplazo requiere rotura de pavimento y se informa antes de continuar.","rotuloA":"tablero general de la estación","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/ypacarai-tablero.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0}]},
+{"id":"it-p054-paipuku","version":"2","nro":"IT-2026-024","archivado":"22/9/2026","titulo":"SHELL PAI PUKU","contacto":"Ing. Edgar Mendez","empresa":"fullcleandyservice","telefono":"0971 235799","correo":"fullcleanyservice@gmail.com","creado":"20/8/2026","codigo":"Presupuesto P-2026-054 · Cliente: MAO SHELL PA I PUKU","resumen":"El sistema de desagüe actual mediante pozos ciegos resulta deficiente debido a la baja capacidad de absorción del terreno, condicionada por el alto nivel de la napa freática y la dureza del suelo. Esta condición provoca la saturación prematura de los pozos, requiriendo vaciados mecánicos frecuentes e incrementando significativamente los costos operativos de mantenimiento. Para solucionar de manera definitiva esta problemática, se propone la readecuación integral del sistema efluente mediante la incorporación de un esquema de tratamiento terciario: Tratamiento Biológico Principal: Instalación de 2 módulos de tratamiento biológico UNIFAM, garantizando hasta un 95% de eficiencia en la degradación de materia orgánica y eliminación de carga bacteriana. Sistema de Desinfección y Almacenamiento Final: Implementación de un tanque regulador de 2.000 litros equipado con una cámara de cloración profunda, responsable de neutralizar el 5% restante de patógenos y coliformes residuales. Esta modificación asegura que el efluente final cumpla con los estándares de calidad ambiental, permitiendo su vertido seguro y controlado hacia el estero ubicado en el sector posterior de la propiedad. Con esta infraestructura se eliminan los desbordes por saturación del terreno y se reducen de forma permanente los costos asociados al servicio de desagote por camiones cisterna.","elementos":[{"id":"pk-e1","titulo":"Pozo con tapa rotas","creado":"20/8/2026","texto":"Pozo ciego con la tapa partida y la abertura expuesta.\n\nSe atiende en el rubro 7 del presupuesto: cegado de los pozos existentes con tapa de hormigón armado.","rotuloA":"pozo con tapa rota","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-03.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"pk-e2","titulo":"pozos sin tapas 5 unidades en total","creado":"20/8/2026","texto":"Se relevaron 5 pozos sin tapa en total.\n\nSon las 5 tapas de hormigón armado de 1,20 x 1,20 x 0,10 m cotizadas en el rubro 7.","rotuloA":"pozos sin tapa","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-06.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"pk-e3","titulo":"Camaras septicas con tapas rotas","creado":"20/8/2026","texto":"Cámaras sépticas con las tapas rotas.\n\nSe reponen con las tapas metálicas de inspección y de registro incluidas en el rubro 2, adecuación integral del sistema.","rotuloA":"cámara séptica con tapa rota","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-09.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"pk-e4","titulo":"Pozos ciegos con sedimentos","creado":"20/8/2026","texto":"Pozos ciegos con acumulación de sedimentos, consecuencia de la saturación del terreno.\n\nLa limpieza y el desazolve se cotizan en el rubro 1, con desagote por camión con hidrojet y disposición final de los lodos.","rotuloA":"pozo ciego con sedimentos","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-12.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"pk-e5","titulo":"Registros sucios con falta de mantenimientos","creado":"20/8/2026","texto":"Registros con suciedad acumulada por falta de mantenimiento.\n\nIncluidos en el rubro 1: limpieza a detalle de canaletas, bajadas, registros y fosas.","rotuloA":"registro sin mantenimiento","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-15.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"pk-e6","titulo":"UNIFAM","creado":"20/8/2026","texto":"La función de la unidad es tratar las aguas residuales sanitarias de manera descentralizada para aplicaciones donde no existe red de recolección y tratamiento de aguas residuales. La estación de tratamiento se aplica en áreas rurales o urbanas donde no existe un sistema de recolección y tratamiento de aguas residuales debido a la inviabilidad técnica o económica de instalar redes colectoras y grandes estaciones de tratamiento. El tratamiento es biológico aerobio, con biomasa inmovilizada, utilizando una tecnología exclusiva e innovadora que garantiza la calidad de las aguas residuales tratadas, con una alta eficiencia en la eliminación de materia orgánica (DBO > 95%) y nutrientes, sin generación de lodo excedente.","rotuloA":"módulo UNIFAM","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-18.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"pk-e7","titulo":"Reservorio de 2000 litros con camara de clorififcacion","creado":"20/8/2026","texto":"Tanque regulador de 2.000 L con cámara de cloración profunda, que neutraliza los patógenos y coliformes residuales antes del vertido al estero.\n\nIncluido en el rubro 2 del presupuesto.","rotuloA":"reservorio con cámara de cloración","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-21.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"pk-e8","titulo":"Vista de sistema de desague cloacal actualmente","creado":"20/8/2026","texto":"Esquema del sistema actual con pozos ciegos, que se saturan por el alto nivel de la napa freática y la dureza del suelo.","rotuloA":"sistema actual","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-24.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"pk-e9","titulo":"Vista de proyecto de modificacion con sistema de tratamiento","creado":"20/8/2026","texto":"Esquema del sistema propuesto: dos módulos UNIFAM, tanque regulador de 2.000 L con cloración y descarga final al estero.\n\nEl montaje se cotiza en el rubro 3, mano de obra y montaje integral del sistema efluente.","rotuloA":"sistema propuesto","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/paipuku-27.png","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0}]},
+{"id":"it-p045-bahia","version":"1","nro":"IT-2026-030","archivado":"3/11/2026","titulo":"Bahía Roga — fisuras en el piso de ladrillo del sector piscina","contacto":"Ing. Edgar Mendez","empresa":"fullcleandyservice","telefono":"0971 235799","correo":"fullcleanyservice@gmail.com","creado":"3/11/2026","codigo":"Presupuesto P-2026-045 · Cliente: Bahía","resumen":"Se relevó el piso de ladrillo que rodea la piscina de 13,00 x 7,00 m. Se observa una fisura continua que acompaña el contorno del borde, a lo largo de unos 38 ml, con desplazamiento de piezas, juntas abiertas y ladrillos partidos. La fisura se extiende a los escalones y muretes revocados del sector.\n\nEl patrón corresponde a un asentamiento del terreno de apoyo en la franja contigua al vaso de la piscina: la base perdió soporte y el solado acompañó el movimiento. Por las juntas abiertas ingresa agua de lluvia y de riego, que sigue lavando la base y agrava el asentamiento.\n\nSe propone retirar el piso en la franja fisurada (45 m²), recuperar el ladrillo sano, recomponer y compactar la base, recolocar el ladrillo con reposición de las piezas rotas y sellar con material elástico la junta perimetral con el borde de la piscina, para que el piso y el vaso puedan moverse sin volver a fisurarse. Se completa con la recolocación de la escalera con anclajes nuevos, pintura de la vereda y demarcación de 4 plazas de estacionamiento.","elementos":[{"id":"bh-e1","titulo":"Vista general del sector piscina","creado":"3/11/2026","texto":"Piscina de 13,00 x 7,00 m con solado perimetral de ladrillo. La fisura sigue el contorno del borde en todo el perímetro, a una distancia constante del vaso, lo que indica un asentamiento de la franja de relleno contigua.\n\nSe atiende en los rubros 1 y 2: retiro del piso fisurado, recomposición de la base y recolocación del ladrillo en 45 m².","rotuloA":"fisura perimetral alrededor de la piscina","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/bahia-01.jpeg","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"bh-e2","titulo":"Fisura longitudinal junto al borde","creado":"3/11/2026","texto":"Fisura continua paralela al borde de la piscina, con juntas abiertas y ladrillos partidos en el cambio de dirección. El borde y el piso se separaron: no hay junta de dilatación entre ambos.\n\nSe atiende en el rubro 2: reposición de piezas y sellado elástico de 40 ml de junta perimetral con el borde de la piscina.","rotuloA":"fisura paralela al borde","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/bahia-02.jpeg","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"bh-e3","titulo":"Murete con revoque fisurado y ladrillo desprendido","creado":"3/11/2026","texto":"El murete revocado del cantero presenta fisuras y desprendimiento del revoque y del ladrillo de remate. El movimiento del terreno se trasladó a los elementos rígidos del sector.\n\nSe repara junto con el solado al recomponer la base; el revoque y la pintura del sector quedan incluidos en la terminación.","rotuloA":"murete con revoque fisurado","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/bahia-03.jpeg","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0},{"id":"bh-e4","titulo":"Escalón fisurado con piezas desplazadas","creado":"3/11/2026","texto":"Fisura que atraviesa el escalón y el revoque de la contrahuella, con piezas de ladrillo separadas. Confirma que el asentamiento abarca toda la franja y no un punto aislado.\n\nSe atiende en los rubros 1 y 2 dentro de la franja de 45 m².","rotuloA":"escalón fisurado","rotuloB":"","tituloB":"Resultado","imgA":"./fotos/bahia-04.jpeg","imgB":"","fitA":"contain","fitB":"contain","rotA":0,"rotB":0}]}];
 
 class Component extends DCLogic {
   state = { informes: [], sel: "" };
@@ -291,10 +316,34 @@ class Component extends DCLogic {
     }));
     // Informes de fábrica: se agregan una sola vez y quedan seleccionados.
     let sembrado = "";
+    // El número de un informe de fábrica se toma libre al sembrarlo: si el que
+    // trae ya lo usa otro informe (por ejemplo uno armado desde el planner),
+    // pasa al siguiente disponible. Así no hay dos IT con el mismo número.
+    const numeroLibre = (b, lista) => {
+      const usado = (n) => lista.some(x => String(x.id) !== String(b.id) && String(x.nro || "").trim() === n);
+      if (!usado(String(b.nro || "").trim())) return b.nro;
+      const anio = new Date().getFullYear();
+      let max = 0;
+      lista.forEach(x => {
+        const m = /^IT-(\d{4})-(\d+)$/.exec(String(x.nro || "").trim());
+        if (m && +m[1] === anio) max = Math.max(max, parseInt(m[2], 10));
+      });
+      return "IT-" + anio + "-" + String(max + 1).padStart(3, "0");
+    };
     SEMILLA.forEach(b => {
-      if (informes.some(x => String(x.id) === String(b.id))) return;
-      informes = informes.concat([b]);
-      sembrado = b.id;
+      const i = informes.findIndex(x => String(x.id) === String(b.id));
+      if (i < 0) {
+        informes = informes.concat([Object.assign({}, b, { nro: numeroLibre(b, informes) })]);
+        sembrado = b.id;
+        return;
+      }
+      // Ya sembrado: se repone una sola vez por versión, para que las
+      // correcciones de fábrica lleguen a quien ya abrió la página.
+      if (b.version && String(informes[i].version || "") !== String(b.version)) {
+        informes = informes.slice();
+        informes[i] = Object.assign({}, b, { nro: numeroLibre(b, informes) });
+        sembrado = b.id;
+      }
     });
     if (sembrado) sel = sembrado;
     if (!informes.length) {
@@ -364,13 +413,24 @@ class Component extends DCLogic {
 
   medir(el) {
     if (!el) return;
+    // rows fija un piso en scrollHeight: se mide con una sola fila para obtener
+    // el alto real del texto, sin espacio en blanco de más ni recortes.
+    if (el.rows !== 1) el.rows = 1;
     el.style.height = "auto";
-    el.style.height = (el.scrollHeight + 2) + "px";
+    // Respaldo para navegadores sin field-sizing: nunca por debajo del contenido.
+    if (!CSS.supports("field-sizing", "content")) {
+      const h = Math.max(el.scrollHeight, el.clientHeight);
+      if (h > 0) el.style.height = (h + 2) + "px";
+    }
   }
 
   medirTodo() {
-    setTimeout(() => (this._areas || []).forEach(a => this.medir(a)), 0);
+    const pase = () => (this._areas || []).forEach(a => this.medir(a));
+    pase();
+    requestAnimationFrame(() => { pase(); requestAnimationFrame(pase); });
   }
+
+  componentDidUpdate() { this.medirTodo(); }
 
   // Corrección de redacción con IA: mantiene los datos técnicos, mejora la escritura.
   async corregir(clave, texto, aplicar) {
@@ -467,7 +527,16 @@ class Component extends DCLogic {
       areaRef: this.areaRef,
       logoRef: this.logoRef,
       informeSel: inf.id,
-      listaInformes: this.state.informes.map((i, k) => ({ id: i.id, label: (i.nro ? i.nro + " · " : "") + etiqueta(i, k) })),
+      ...(() => {
+        const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const q = norm(this.state.infQ).trim(), todos = this.state.informes.map((i, k) => ({ id: i.id, label: (i.nro ? i.nro + " · " : "") + etiqueta(i, k) }));
+        const ok = (o) => !q || q.split(/\s+/).every(w => norm(o.label + " " + JSON.stringify(this.state.informes.find(x => x.id === o.id) || {}).slice(0, 600)).includes(w));
+        const L = todos.filter(o => ok(o) || o.id === inf.id);
+        return { listaInformes: L, infQ: this.state.infQ || "", hayInfQ: !!q, infQCuenta: q ? todos.filter(ok).length + " de " + todos.length : "",
+          onInfQ: (e) => { const v = e.target.value, qq = norm(v).trim(); const m = todos.filter(o => !qq || qq.split(/\s+/).every(w => norm(o.label + " " + JSON.stringify(this.state.informes.find(x => x.id === o.id) || {}).slice(0, 600)).includes(w)));
+            const st = { infQ: v }; if (qq && m.length && !m.some(o => o.id === inf.id)) st.sel = m[0].id; this.setState(st, () => { if (st.sel) { this.guardar(); this.medirTodo(); } }); },
+          onInfQLimpiar: () => this.setState({ infQ: "" }) };
+      })(),
       onElegirInforme: (e) => this.setState({ sel: e.target.value }, () => { this.guardar(); this.medirTodo(); }),
 
       verArchivo: this.state.verArchivo === true,
@@ -484,6 +553,9 @@ class Component extends DCLogic {
       })),
 
       onTitulo: this.campo("titulo"),
+      // El título de la portada se edita en su propio lugar, con el mismo alto
+      // automático que el resto de los cuadros de texto.
+      onTituloGrande: (e) => { this.medir(e.target); this.patch("titulo", e.target.value); },
       onContacto: this.campo("contacto"),
       onEmpresa: this.campo("empresa"),
       onTelefono: this.campo("telefono"),
@@ -536,9 +608,21 @@ class Component extends DCLogic {
         slotTextoB: "Arrastrá acá la foto del resultado " + (k + 1),
         // Foto traída del presupuesto: se pinta directo, sin arrastrarla otra vez.
         hayImgA: !!e.imgA,
+        hayGantt: !!e.ganttSrc,
+        ganttImg: e.ganttSrc ? React.createElement("img", { src: e.ganttSrc, alt: "Diagrama de Gantt", style: { display: "block", width: "100%", height: "auto" } }) : null,
         sinImgA: !e.imgA,
         imgA: e.imgA ? React.createElement("img", { src: e.imgA, alt: "Foto del trabajo", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: e.fitA === "cover" ? "cover" : "contain" } }) : null,
         fitA: e.fitA || "contain",
+        // La segunda caja es "Resultado" salvo que traiga otra foto de relevamiento.
+        tituloB: e.tituloB || "Resultado",
+        // Página de solo texto (trabajos para el planner): sin la fila de fotos,
+        // que en impresión ocupa 118 mm fijos y recortaría la descripción.
+        gridFotos: (e.soloTexto && !e.imgA && !e.imgB)
+          ? "display: none;"
+          // Sin foto de resultado la fila va a una sola columna: la imagen de
+          // relevamiento ocupa el ancho completo y sobra lugar para el texto.
+          : "display: grid; grid-template-columns: " + (e.imgB ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)") + "; gap: 14px; margin-top: 16px;",
+        cajaB: e.imgB ? "display: block;" : "display: none;",
         hayImgB: !!e.imgB,
         sinImgB: !e.imgB,
         imgB: e.imgB ? React.createElement("img", { src: e.imgB, alt: "Foto del trabajo", style: { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: e.fitB === "cover" ? "cover" : "contain" } }) : null,

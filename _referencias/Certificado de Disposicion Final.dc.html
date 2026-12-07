@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #ecebe8; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1b1a18; }
+  a { color: #1b1a18; } a:hover { color: #6f6b64; }
+  input, textarea, select, button { font-family: inherit; }
+  @page { size: A4 portrait; margin: 12mm 14mm; }
+  @media print {
+    html, body { background: #fff; }
+    [data-noprint] { display: none !important; }
+    html, body, x-dc, #root { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+    [data-hoja] { box-shadow: none !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: 100% !important; min-height: 0 !important; }
+    [data-hoja] + [data-hoja] { break-before: page; }
+    input, textarea { border-color: transparent !important; background: transparent !important; }
+    textarea { overflow: hidden !important; resize: none !important; }
+    ::placeholder { color: transparent !important; }
+    [data-entero] { break-inside: avoid; }
+    [data-foto] { height: 140px !important; }
+    [data-hoja] { gap: 10px !important; }
+    [data-firma] { break-before: avoid; margin-top: -8px; }
+    [data-firma] [data-zona] { height: 84px !important; }
+  }
+</style>
+</helmet>
+
+<div data-noprint="1" style="position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 18px; background: #1b1a18; color: #f4f3f0;">
+  <span style="font-weight: 700; font-size: 14px; white-space: nowrap;">Certificado de disposición final · Full Service</span>
+  <div style="flex: 1;"></div>
+  <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; white-space: nowrap;"><input type="checkbox" checked="{{ A.firma }}" onChange="{{ onFirma }}" style="margin: 0; accent-color: #f4f3f0;" />Firma y sello</label>
+  <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; white-space: nowrap;"><input type="checkbox" checked="{{ A.verInforme }}" onChange="{{ onVerInforme }}" style="margin: 0; accent-color: #f4f3f0;" />Informe de trabajo</label>
+  <span style="font-size: 11.5px; color: #b8b3ab; white-space: nowrap;">{{ guardadoTxt }}</span>
+  <button onClick="{{ onAddCert }}" style="white-space: nowrap; padding: 7px 12px; font-size: 12.5px; font-weight: 600; color: #f4f3f0; background: transparent; border: 1px solid #8f8a83; border-radius: 6px; cursor: pointer;">+ Certificado</button>
+  <button onClick="{{ onReset }}" style="white-space: nowrap; padding: 7px 12px; font-size: 12.5px; font-weight: 600; color: #f4f3f0; background: transparent; border: 1px solid #8f8a83; border-radius: 6px; cursor: pointer;">Restablecer</button>
+  <button onClick="{{ onImprimir }}" style="white-space: nowrap; padding: 7px 16px; font-size: 12.5px; font-weight: 700; color: #1b1a18; background: oklch(0.88 0.08 85); border: 0; border-radius: 6px; cursor: pointer;">Imprimir</button>
+</div>
+
+<div data-noprint="1" style="max-width: 820px; margin: 18px auto 0; padding: 14px 18px; background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 14px;">
+  <span style="grid-column: 1 / -1; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #86817b;">Datos comunes a todos los certificados · al cambiarlos se reescribe el texto</span>
+  <sc-for list="{{ comunes }}" as="c" hint-placeholder-count="10">
+    <label style="display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #6f6b64;">{{ c.l }}<textarea rows="1" value="{{ c.v }}" onChange="{{ c.on }}" style="width: 100%; box-sizing: border-box; field-sizing: content; padding: 5px 7px; font-size: 12.5px; line-height: 1.4; color: #1b1a18; border: 1px solid #dedbd5; border-radius: 5px; background: #faf9f7; resize: none; overflow: hidden;"></textarea></label>
+  </sc-for>
+</div>
+
+<sc-for list="{{ certs }}" as="k" hint-placeholder-count="2">
+  <div data-hoja="1" style="max-width: 820px; min-height: 1060px; margin: 22px auto; padding: 46px 54px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.08); box-sizing: border-box; display: flex; flex-direction: column; gap: 18px;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 12px; border-bottom: 2px solid #1b1a18;">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; color: #33312e;">
+        <input value="{{ A.emp }}" onChange="{{ on.emp }}" style="padding: 0; border: 0; background: transparent; font-size: 12px; font-weight: 700; color: #1b1a18; width: 100%; min-width: 0;" />
+        <input value="{{ A.empRuc }}" onChange="{{ on.empRuc }}" style="padding: 0; border: 0; background: transparent; font-size: 11.5px; color: #33312e; width: 100%; min-width: 0;" />
+        <input value="{{ A.empDir }}" onChange="{{ on.empDir }}" placeholder="Dirección" style="padding: 0; border: 0; background: transparent; font-size: 11.5px; color: #33312e; width: 100%; min-width: 0;" />
+        <input value="{{ A.empTel }}" onChange="{{ on.empTel }}" placeholder="Teléfono" style="padding: 0; border: 0; background: transparent; font-size: 11.5px; color: #33312e; width: 100%; min-width: 0;" />
+      </div>
+      <img src="logo-full-service.png" alt="Full Service and Clean" style="width: 170px; height: auto; display: block;" />
+    </div>
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 18px;">
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <input value="{{ A.tit1 }}" onChange="{{ on.tit1 }}" style="padding: 0; border: 0; background: transparent; font-size: 34px; font-weight: 700; letter-spacing: 0.04em; line-height: 1; color: #1b1a18; width: 100%; min-width: 0;" />
+        <input value="{{ A.tit2 }}" onChange="{{ on.tit2 }}" style="padding: 0; border: 0; background: transparent; font-size: 15px; font-weight: 600; letter-spacing: 0.12em; color: #55524d; width: 100%; min-width: 0;" />
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #55524d;">N°<input value="{{ k.nro }}" onChange="{{ k.onNro }}" style="width: 110px; padding: 2px 4px; border: 1px solid #dedbd5; border-radius: 4px; background: transparent; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #1b1a18;" /></div>
+    </div>
+    <div data-noprint="1" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 10px 12px; background: #f6f5f2; border: 1px dashed #c9c5bd; border-radius: 6px;">
+      <label style="display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: #6f6b64;">Volumen m³<input value="{{ k.m3 }}" onChange="{{ k.onM3 }}" style="width: 70px; padding: 4px 6px; font-size: 12.5px; border: 1px solid #dedbd5; border-radius: 4px; background: #fff;" /></label>
+      <label style="display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: #6f6b64;">Tipo de residuo<input value="{{ k.tipo }}" onChange="{{ k.onTipo }}" style="width: 220px; padding: 4px 6px; font-size: 12.5px; border: 1px solid #dedbd5; border-radius: 4px; background: #fff;" /></label>
+      <button onClick="{{ k.onRegen }}" title="Volver a escribir el texto con los datos" style="padding: 5px 10px; font-size: 11.5px; font-weight: 600; background: #fff; border: 1px solid #c9c5bd; border-radius: 5px; cursor: pointer;">Regenerar texto</button>
+      <div style="flex: 1;"></div>
+      <button onClick="{{ k.onDel }}" style="padding: 5px 10px; font-size: 11.5px; font-weight: 600; color: #ffffff; background: oklch(0.52 0.17 25); border: 0; border-radius: 5px; cursor: pointer;">Quitar certificado</button>
+    </div>
+    <textarea value="{{ k.txt }}" onChange="{{ k.onTxt }}" style="width: 100%; box-sizing: border-box; field-sizing: content; min-height: 160px; padding: 6px 8px; margin: 0 -8px; border: 1px solid transparent; border-radius: 4px; background: transparent; font-size: 15px; line-height: 1.75; text-align: justify; color: #1b1a18; resize: none;" style-hover="border-color: #dedbd5;" style-focus="border-color: #1b1a18; outline: none;"></textarea>
+    <div data-noprint="1" style="display: flex; gap: 8px; margin-bottom: -10px;"><button onClick="{{ k.onAddFila }}" style="padding: 3px 9px; font-size: 11px; font-weight: 600; background: #fff; border: 1px solid #c9c5bd; border-radius: 5px; cursor: pointer;">+ Fila</button><button onClick="{{ k.onResetTabla }}" title="Volver a llenar la tabla con los datos comunes" style="padding: 3px 9px; font-size: 11px; font-weight: 600; background: #fff; border: 1px solid #c9c5bd; border-radius: 5px; cursor: pointer;">Restablecer tabla</button></div>
+    <div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); border: 1px solid #1b1a18; font-size: 12.5px;">
+      <sc-for list="{{ k.tabla }}" as="t" hint-placeholder-count="6">
+        <input value="{{ t.l }}" onChange="{{ t.onL }}" style="min-width: 0; padding: 6px 10px; font-size: 12.5px; font-weight: 600; color: #1b1a18; background: #f1efeb; border: 0; border-bottom: 1px solid #dedbd5; border-right: 1px solid #1b1a18; outline: none;" style-focus="background: #e8e5de;" />
+        <textarea rows="1" value="{{ t.v }}" onChange="{{ t.onV }}" style="min-width: 0; width: 100%; box-sizing: border-box; field-sizing: content; padding: 6px 10px; font-size: 12.5px; line-height: 1.4; color: #1b1a18; background: transparent; border: 0; border-bottom: 1px solid #dedbd5; resize: none; outline: none;" style-focus="background: #faf9f7;"></textarea>
+      </sc-for>
+    </div>
+    <textarea value="{{ A.expide }}" onChange="{{ on.expide }}" rows="1" style="width: 100%; box-sizing: border-box; field-sizing: content; margin: 10px -8px 0; padding: 4px 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; font-size: 14.5px; color: #1b1a18; resize: none;" style-hover="border-color: #dedbd5;"></textarea>
+    <div style="flex: 1;"></div>
+    <div data-entero="1" style="display: flex; justify-content: flex-end;">
+      <div style="width: 300px; display: flex; flex-direction: column; align-items: center;">
+        <div style="position: relative; width: 100%; height: 110px;">
+          <sc-if value="{{ A.firma }}" hint-placeholder-val="{{ true }}">
+            <img src="sello-full-service.png" alt="Sello Full Service" style="position: absolute; right: 0; bottom: 4px; height: 96px; width: auto; opacity: 0.92;" />
+            <img src="firma-edgar-mendez.png" alt="Firma" style="position: absolute; left: 22px; bottom: -6px; height: 92px; width: auto;" />
+          </sc-if>
+        </div>
+        <div style="width: 100%; border-top: 1px solid #1b1a18;"></div>
+        <input value="{{ A.firmante }}" onChange="{{ on.firmante }}" style="width: 100%; padding: 4px 0 0; border: 0; background: transparent; font-size: 12.5px; font-weight: 700; text-align: center;" />
+        <input value="{{ A.cargo }}" onChange="{{ on.cargo }}" style="width: 100%; padding: 0; border: 0; background: transparent; font-size: 11.5px; color: #55524d; text-align: center;" />
+      </div>
+    </div>
+  </div>
+</sc-for>
+
+<sc-if value="{{ A.verInforme }}" hint-placeholder-val="{{ true }}">
+  <div data-hoja="1" style="max-width: 820px; min-height: 1060px; margin: 22px auto 60px; padding: 46px 54px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.08); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 12px; border-bottom: 2px solid #1b1a18;">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+        <input value="{{ A.titInf }}" onChange="{{ on.titInf }}" style="padding: 0; border: 0; background: transparent; font-size: 22px; font-weight: 700; letter-spacing: 0.03em; color: #1b1a18; width: 100%; min-width: 0;" />
+        <input value="{{ A.cliente }}" onChange="{{ on.cliente }}" style="padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: #33312e; width: 100%; min-width: 0;" />
+      </div>
+      <img src="logo-full-service.png" alt="Full Service and Clean" style="width: 150px; height: auto; display: block;" />
+    </div>
+    <div style="display: grid; grid-template-columns: 190px minmax(0, 1fr); border: 1px solid #1b1a18; font-size: 12.5px;">
+      <sc-for list="{{ inf }}" as="f" hint-placeholder-count="9">
+        <input value="{{ f.l }}" onChange="{{ f.onL }}" style="min-width: 0; padding: 6px 10px; font-size: 12.5px; font-weight: 600; color: #1b1a18; background: #f1efeb; border: 0; border-bottom: 1px solid #dedbd5; border-right: 1px solid #1b1a18; outline: none;" style-focus="background: #e8e5de;" />
+        <textarea rows="1" value="{{ f.v }}" onChange="{{ f.on }}" style="width: 100%; box-sizing: border-box; field-sizing: content; padding: 6px 10px; border: 0; border-bottom: 1px solid #dedbd5; background: transparent; font-size: 12.5px; line-height: 1.45; color: #1b1a18; resize: none; outline: none;"></textarea>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <input value="{{ A.titFotos }}" onChange="{{ on.titFotos }}" style="padding: 0; border: 0; background: transparent; font-weight: 700; font-size: 12.5px; color: #1b1a18; width: 100%;" />
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+        <sc-for list="{{ fotos }}" as="p" hint-placeholder-count="0">
+          <figure data-entero="1" style="margin: 0; display: flex; flex-direction: column; gap: 3px;">
+            <div style="position: relative;">
+              <sc-if value="{{ p.src }}" hint-placeholder-val="{{ false }}"><img src="{{ p.src }}" alt="Foto del servicio" data-foto="1" onClick="{{ p.onAbrir }}" title="Abrir foto" style="width: 100%; height: 210px; object-fit: cover; display: block; border: 1px solid #dedbd5; background: #f1efeb; cursor: zoom-in;" /></sc-if>
+              <sc-if value="{{ p.sinSrc }}" hint-placeholder-val="{{ true }}"><div data-foto="1" style="width: 100%; height: 210px; background: #f1efeb; border: 1px solid #dedbd5;"></div></sc-if>
+              <div data-noprint="1" style="position: absolute; top: 6px; right: 6px; display: flex; gap: 4px;">
+                <button onClick="{{ p.onAbrir }}" style="padding: 3px 8px; font-size: 11px; font-weight: 600; color: #1b1a18; background: #ffffff; border: 0; border-radius: 5px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.25);">Abrir</button>
+                <label style="padding: 3px 8px; font-size: 11px; font-weight: 600; color: #1b1a18; background: #ffffff; border-radius: 5px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.25);">Cambiar<input type="file" accept="image/*" onChange="{{ p.onCambiar }}" style="display: none;" /></label>
+                <button onClick="{{ p.onDel }}" style="padding: 3px 8px; font-size: 11px; font-weight: 600; color: #fff; background: oklch(0.52 0.17 25); border: 0; border-radius: 5px; cursor: pointer;">Borrar</button>
+              </div>
+            </div>
+            <input value="{{ p.cap }}" onChange="{{ p.onCap }}" placeholder="Descripción" style="padding: 2px 0; border: 0; background: transparent; font-size: 11px; color: #55524d;" />
+          </figure>
+        </sc-for>
+        <label data-noprint="1" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 210px; font-size: 12.5px; font-weight: 600; color: #55524d; background: #f6f5f2; border: 1.5px dashed #c9c5bd; border-radius: 6px; cursor: pointer;" style-hover="border-color: #8f8a83; color: #1b1a18;"><span style="font-size: 22px; line-height: 1;">+</span>Cargar fotos<span style="font-size: 10.5px; font-weight: 400;">{{ fotoEst }}</span><input type="file" accept="image/*" multiple="{{ true }}" onChange="{{ onAddFotos }}" style="display: none;" /></label>
+      </div>
+    </div>
+    <div style="flex: 1;"></div>
+    <div data-entero="1" data-firma="1" style="display: flex; justify-content: flex-end;">
+      <div style="width: 300px; display: flex; flex-direction: column; align-items: center;">
+        <div data-zona="1" style="position: relative; width: 100%; height: 100px;">
+          <sc-if value="{{ A.firma }}" hint-placeholder-val="{{ true }}">
+            <img src="sello-full-service.png" alt="Sello Full Service" style="position: absolute; right: 0; bottom: 4px; height: 88px; width: auto; opacity: 0.92;" />
+            <img src="firma-edgar-mendez.png" alt="Firma" style="position: absolute; left: 22px; bottom: -6px; height: 84px; width: auto;" />
+          </sc-if>
+        </div>
+        <div style="width: 100%; border-top: 1px solid #1b1a18;"></div>
+        <input value="{{ A.firmante }}" onChange="{{ on.firmante }}" style="width: 100%; padding: 4px 0 0; border: 0; background: transparent; font-size: 12.5px; font-weight: 700; text-align: center; color: #1b1a18;" />
+        <input value="{{ A.cargo }}" onChange="{{ on.cargo }}" style="width: 100%; padding: 0; border: 0; background: transparent; font-size: 11.5px; color: #55524d; text-align: center;" />
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ visor }}" hint-placeholder-val="{{ false }}">
+  <div data-noprint="1" onClick="{{ onCerrarVisor }}" style="position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: rgba(20,19,17,0.88); cursor: zoom-out;">
+    <img src="{{ visor }}" alt="Foto ampliada" style="max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; display: block; box-shadow: 0 6px 30px rgba(0,0,0,0.5);" />
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <span style="font-size: 13px; color: #f4f3f0;">{{ visorCap }}</span>
+      <button onClick="{{ onCerrarVisor }}" style="padding: 7px 16px; font-size: 12.5px; font-weight: 700; color: #1b1a18; background: #f4f3f0; border: 0; border-radius: 6px; cursor: pointer;">Cerrar</button>
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KEY = "twg-cert-disposicion-v1";
+const DEF = {
+  emp: "THE WEALTH GROUP IMPORT & EXPORT S.A. · Full Service & Clean", empRuc: "RUC 80084600-1", empDir: "", empTel: "",
+  estacion: "SHELL SACRAMENTO", cliente: "THE WEALTH GROUP IMPORT & EXPORT S.A.", ciudad: "Lambaré", fecha: "24/11/2026",
+  transp: "LTC S.A.", transpRuc: "80093249-8", planta: "EL FAROL", plantaCiudad: "Villeta", licencia: "Licencia Ambiental de la MADES por DGCCARN N° 2712/2025",
+  expide: "Se expide el presente certificado a los 25 días del mes de noviembre del año 2026.",
+  tit1: "CERTIFICADO", tit2: "DISPOSICIÓN FINAL", titInf: "INFORME DE TRABAJO", titFotos: "REGISTRO FOTOGRÁFICO",
+  infL: {},
+  firmante: "Ing. Edgar Mendez", cargo: "Full Service & Clean", firma: true, verInforme: true,
+  certs: [{ nro: "DF-2026-001", m3: "4,5", tipo: "desechos cloacales", txt: "" }, { nro: "DF-2026-002", m3: "3", tipo: "hidrocarburos", txt: "" }],
+  inf: {
+    trabajo: "Desagote de fosas de la estación de servicios Shell Sacramento", solicito: "Ing. Edgar Mendez", acomp: "Pedro Toledo",
+    operarios: "Carlos Benítez, Gustavo Orrego, Leonardo Florentín",
+    detalle: "Desagote total de fosas externas de hidrocarburos y limpieza integral de las mismas, quedando totalmente rehabilitadas. Se retiraron 3 m³ de hidrocarburos y 4,5 m³ de residuos cloacales para su posterior traslado y disposición final en planta de tratamiento.",
+    horario: "10:30 a 12:00 · 1,5 horas de trabajo", equipos: "Camión vactor Isuzu y cisterna Scania · 1 camión para traslado a planta de tratamiento",
+    volumen: "3 m³ de hidrocarburos y 4,5 m³ de cloacales, con certificado de disposición final", recom: "Realizar la limpieza integral cada 3 meses.",
+    conf: "El encargado de la estación quedó conforme con el servicio y firmó la orden de trabajo."
+  },
+  fotos: []
+};
+class Component extends DCLogic {
+  state = { A: this.cargar(), t: "", imgs: {} };
+  cargar() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) return Object.assign(JSON.parse(JSON.stringify(DEF)), s); } catch (e) {} return JSON.parse(JSON.stringify(DEF)); }
+  componentDidMount() { (this.state.A.fotos || []).forEach(f => this.cargarImg(f.id)); this.ajustar(); setTimeout(() => this.ajustar(), 300); this._fit = () => this.ajustar(); window.addEventListener("resize", this._fit); window.addEventListener("beforeprint", this._fit); document.addEventListener("input", this._fit); }
+  componentDidUpdate() { this.ajustar(); }
+  componentWillUnmount() { window.removeEventListener("resize", this._fit); window.removeEventListener("beforeprint", this._fit); document.removeEventListener("input", this._fit); }
+  ajustar() { requestAnimationFrame(() => document.querySelectorAll("textarea").forEach(t => { t.style.overflow = "hidden"; t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; })); }
+  db() { if (!this._db) this._db = new Promise((ok, mal) => { const r = indexedDB.open("twg-cert-fotos", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); }); return this._db; }
+  async cargarImg(id) { try { const db = await this.db(); const q = db.transaction("img").objectStore("img").get(id); q.onsuccess = () => this.setState(s => ({ imgs: Object.assign({}, s.imgs, { [id]: q.result || "" }) })); } catch (e) {} }
+  async ponerImg(id, v) { const db = await this.db(); await new Promise((ok, mal) => { const tx = db.transaction("img", "readwrite"); tx.objectStore("img").put(v, id); tx.oncomplete = ok; tx.onerror = () => mal(tx.error); }); }
+  achicar(file) { return new Promise((ok, mal) => { const r = new FileReader(); r.onerror = mal; r.onload = () => { const im = new Image(); im.onerror = mal; im.onload = () => { const q = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * q); c.height = Math.round(im.height * q); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.75)); }; im.src = r.result; }; r.readAsDataURL(file); }); }
+  upd(fn) { this.setState(st => { const A = JSON.parse(JSON.stringify(st.A)); fn(A); let t = "Guardado " + new Date().toLocaleTimeString().slice(0, 5); try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) { t = "⚠ No se pudo guardar"; } return { A, t }; }); }
+  texto(A, c) { return A.emp.split(" · ")[0] + ", " + A.empRuc + ", certifica haber realizado la limpieza y retiro de " + c.m3 + " m³ de " + c.tipo + " provenientes de la estación de servicios " + A.estacion + ", en obras de " + A.cliente + ", ubicada en la ciudad de " + A.ciudad + ", el día " + A.fecha + ". Los mismos fueron trasladados por la empresa " + A.transp + " (RUC " + A.transpRuc + ") para su tratamiento y disposición final en la planta de tratamiento de efluentes " + A.planta + ", ubicada en la ciudad de " + A.plantaCiudad + ", con " + A.licencia + ".\n\nEl servicio de retiro, transporte y disposición final fue ejecutado por medio de la empresa " + A.transp + ", bajo la dirección y responsabilidad de obra de Full Service & Clean, encargada de la coordinación, supervisión y control de los trabajos en la estación."; }
+  renderVals() {
+    const A = this.state.A, tv = (e) => e.target.value;
+    const on = {}; ["emp", "empRuc", "empDir", "empTel", "expide", "firmante", "cargo", "cliente", "tit1", "tit2", "titInf", "titFotos"].forEach(k => { on[k] = (e) => { const v = tv(e); this.upd(a => { a[k] = v; }); }; });
+    const COM = [["Estación de servicios", "estacion"], ["Cliente / obra de", "cliente"], ["Ciudad", "ciudad"], ["Fecha del servicio", "fecha"], ["Transportista", "transp"], ["RUC transportista", "transpRuc"], ["Planta de tratamiento", "planta"], ["Ciudad de la planta", "plantaCiudad"], ["Licencia ambiental", "licencia"], ["Firmante", "firmante"]];
+    const INF = [["Trabajos realizados", "trabajo"], ["Solicitud del servicio", "solicito"], ["Acompañamiento", "acomp"], ["Operarios", "operarios"], ["Detalle", "detalle"], ["Horario", "horario"], ["Equipos", "equipos"], ["Volumen retirado", "volumen"], ["Recomendación", "recom"], ["Conformidad", "conf"]];
+    return {
+      A, on, guardadoTxt: this.state.t,
+      comunes: COM.map(([l, k]) => ({ l, v: A[k] || "", on: (e) => { const v = tv(e); this.upd(a => { a[k] = v; a.certs.forEach(c => { c.txt = ""; }); }); } })),
+      certs: A.certs.map((c, i) => {
+        const set = (k, regen) => (e) => { const v = tv(e); this.upd(a => { a.certs[i][k] = v; if (regen) a.certs[i].txt = ""; }); };
+        return { nro: c.nro, m3: c.m3, tipo: c.tipo, txt: c.txt || this.texto(A, c),
+          tabla: (c.tabla || [{ l: "Residuo", v: c.tipo.charAt(0).toUpperCase() + c.tipo.slice(1) }, { l: "Volumen", v: c.m3 + " m³" }, { l: "Generador", v: A.estacion + " · " + A.ciudad }, { l: "Fecha de retiro", v: A.fecha }, { l: "Ejecutado por", v: A.transp + " · RUC " + A.transpRuc }, { l: "Encargado de obra", v: "Full Service & Clean" }, { l: "Disposición final", v: "Planta " + A.planta + " · " + A.plantaCiudad }]).map((t, j, arr) => ({ l: t.l, v: t.v,
+            onL: (e) => { const v = tv(e); this.upd(a => { a.certs[i].tabla = arr.map(x => ({ l: x.l, v: x.v })); a.certs[i].tabla[j].l = v; }); },
+            onV: (e) => { const v = tv(e); this.upd(a => { a.certs[i].tabla = arr.map(x => ({ l: x.l, v: x.v })); a.certs[i].tabla[j].v = v; }); } })),
+          onAddFila: () => this.upd(a => { const base = a.certs[i].tabla || [{ l: "Residuo", v: c.tipo.charAt(0).toUpperCase() + c.tipo.slice(1) }, { l: "Volumen", v: c.m3 + " m³" }, { l: "Generador", v: A.estacion + " · " + A.ciudad }, { l: "Fecha de retiro", v: A.fecha }, { l: "Ejecutado por", v: A.transp + " · RUC " + A.transpRuc }, { l: "Encargado de obra", v: "Full Service & Clean" }, { l: "Disposición final", v: "Planta " + A.planta + " · " + A.plantaCiudad }]; a.certs[i].tabla = base.concat([{ l: "", v: "" }]); }),
+          onResetTabla: () => this.upd(a => { delete a.certs[i].tabla; }),
+          onNro: set("nro"), onM3: set("m3", 1), onTipo: set("tipo", 1), onTxt: set("txt"),
+          onRegen: () => this.upd(a => { a.certs[i].txt = ""; }),
+          onDel: () => { if (A.certs.length > 1 && confirm("¿Quitar este certificado?")) this.upd(a => { a.certs.splice(i, 1); }); } };
+      }),
+      inf: INF.map(([l, k]) => ({ l: (A.infL || {})[k] ?? l, v: (A.inf || {})[k] || "",
+        onL: (e) => { const v = tv(e); this.upd(a => { a.infL = a.infL || {}; a.infL[k] = v; }); }, on: (e) => { const v = tv(e); this.upd(a => { a.inf = a.inf || {}; a.inf[k] = v; }); } })),
+      fotos: (A.fotos || []).map((f, i) => ({ src: this.state.imgs[f.id] || "", sinSrc: !this.state.imgs[f.id], cap: f.cap || "",
+        onCap: (e) => { const v = tv(e); this.upd(a => { a.fotos[i].cap = v; }); },
+        onAbrir: (e) => { e.stopPropagation(); if (this.state.imgs[f.id]) this.setState({ visor: this.state.imgs[f.id], visorCap: f.cap || "" }); },
+        onCambiar: async (e) => { const fl = (e.target.files || [])[0]; e.target.value = ""; if (!fl) return; try { const src = await this.achicar(fl); await this.ponerImg(f.id, src); this.setState(s => ({ imgs: Object.assign({}, s.imgs, { [f.id]: src }) })); } catch (er) { alert("No se pudo cargar la imagen."); } },
+        onDel: () => { if (confirm("¿Borrar esta foto?")) this.upd(a => { a.fotos.splice(i, 1); }); } })),
+      visor: this.state.visor || "", visorCap: this.state.visorCap || "",
+      onCerrarVisor: () => this.setState({ visor: "" }),
+      fotoEst: this.state.fe || "desde la PC o el celular",
+      onAddFotos: async (e) => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (!fs.length) return; this.setState({ fe: "Cargando…" });
+        const nuevas = []; for (const fl of fs) { try { const src = await this.achicar(fl), id = "f" + Date.now() + Math.random().toString(36).slice(2, 6); await this.ponerImg(id, src); nuevas.push({ id, cap: "" }); this.setState(s => ({ imgs: Object.assign({}, s.imgs, { [id]: src }) })); } catch (er) {} }
+        this.upd(a => { a.fotos = (a.fotos || []).concat(nuevas); }); this.setState({ fe: "" }); },
+      onAddCert: () => this.upd(a => { const n = a.certs.length + 1; a.certs.push({ nro: "DF-2026-" + String(n).padStart(3, "0"), m3: "", tipo: "lodos", txt: "" }); }),
+      onFirma: (e) => { const v = e.target.checked; this.upd(a => { a.firma = v; }); },
+      onVerInforme: (e) => { const v = e.target.checked; this.upd(a => { a.verInforme = v; }); },
+      onImprimir: () => window.print(),
+      onReset: () => { if (!confirm("¿Volver al contenido original? Se pierden los cambios.")) return; try { localStorage.removeItem(KEY); } catch (e) {} this.setState({ A: JSON.parse(JSON.stringify(DEF)), t: "" }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

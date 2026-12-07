@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="omelette-owns-print" content="1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<script src="./doc-page.js"></script>
+<style>
+  body { margin: 0; }
+  a { color: oklch(0.45 0.09 220); text-decoration: none; }
+  a:hover { color: oklch(0.35 0.09 220); }
+  doc-page:not(:defined) { visibility: hidden; }
+  @media print { [data-noprint] { display: none !important; } }
+</style>
+</helmet>
+<div data-noprint="1" style="position: fixed; top: 14px; right: 18px; z-index: 50; display: flex; gap: 8px;"><a href="Porteria Kromberg 3D.html" target="_blank" style="white-space: nowrap; padding: 10px 16px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; color: #1f4e79; background: #ffffff; border: 1px solid #1f4e79; border-radius: 8px;">Ver 3D</a><a href="Plano Estructura Techo Kromberg.dc.html" target="_blank" style="white-space: nowrap; padding: 10px 16px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; color: #1f4e79; background: #ffffff; border: 1px solid #1f4e79; border-radius: 8px;">Plano constructivo</a><button onClick="{{ onImprimir }}" style="white-space: nowrap; padding: 10px 18px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 8px; cursor: pointer;">Imprimir / Guardar PDF</button></div>
+<doc-page size="a4" margin="0.7in">
+<div slot="footer" style="display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 8pt; color: #86817b; border-top: 1px solid #dedbd5; padding-top: 6px;"><span>Full Service &amp; Clean · Análisis estructural</span><span>P-2026-217 · rubro 3 · 07/11/2026</span></div>
+<div style="font-family: 'IBM Plex Sans', sans-serif; color: #1b1a18; font-size: 10pt; line-height: 1.55;">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 12px; border-bottom: 2px solid #1b1a18;">
+  <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0;">
+    <img src="logo-fullservice-clean.png" alt="Full Service &amp; Clean" style="height: 44px; width: auto; align-self: flex-start;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 8.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: #6f6b64;">Análisis estructural · predimensionado</div>
+  </div>
+  <div style="flex: none; white-space: nowrap; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 9pt; color: #55524d;"><div style="font-size: 12pt; font-weight: 600; color: #1b1a18;">P-2026-217 · rubro 3</div><div>07/11/2026</div></div>
+</div>
+
+<h1 style="font-size: 17pt; line-height: 1.25; margin: 16px 0 4px; text-wrap: pretty;">Techo con soporte en tijera y platabanda · 27,00 × 3,00 × 1,40 m</h1>
+<div style="color: #55524d; margin-bottom: 14px;">Kromberg &amp; Schubert Paraguay S.R.L. · segunda entrada · C. Prof. Guillermo Leoz 6510, Luque</div>
+
+<h2 style="font-size: 11.5pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dedbd5;">1. Objeto</h2>
+<p style="margin: 0 0 6px; text-wrap: pretty;">Justificar la estructura del techo en voladizo adosado a la fachada y la separación de 2,70 m entre cabriadas. Es un predimensionado por estados límite; antes de fabricar, la memoria definitiva debe ser revisada y firmada por un ingeniero civil matriculado, con la verificación de la estructura existente del edificio.</p>
+
+<h2 style="font-size: 11.5pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dedbd5;">2. Descripción de la estructura</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); border: 1px solid #dedbd5; font-size: 9.5pt;">
+  <div style="padding: 4px 8px; background: #f4f3f0;">Voladizo</div><div style="padding: 4px 8px;">3,00 m desde la fachada, sin columnas</div>
+  <div style="padding: 4px 8px; background: #f4f3f0; border-top: 1px solid #eeece8;">Cabriadas en tijera</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">11 pórticos cada 2,70 m · altura 1,26 m en el apoyo y 0,84 m en la punta</div>
+  <div style="padding: 4px 8px; background: #f4f3f0; border-top: 1px solid #eeece8;">Cordones</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Caño 100 × 50 × 2 mm</div>
+  <div style="padding: 4px 8px; background: #f4f3f0; border-top: 1px solid #eeece8;">Diagonales y montantes</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Caño 50 × 50 × 1,6 mm, paneles de 0,65 m</div>
+  <div style="padding: 4px 8px; background: #f4f3f0; border-top: 1px solid #eeece8;">Correas de cubierta</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">3 líneas · caño 100 × 50 × 2 mm · luz 2,70 m</div>
+  <div style="padding: 4px 8px; background: #f4f3f0; border-top: 1px solid #eeece8;">Correas de cielorraso y largueros de platabanda</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Caño 50 × 50 × 1,6 mm · luz 2,70 m</div>
+  <div style="padding: 4px 8px; background: #f4f3f0; border-top: 1px solid #eeece8;">Fijación a fachada</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Placa en cada cordón con 2 varillas roscadas 5/8" atravesadas, más tensor de varilla 5/8" por pórtico</div>
+  <div style="padding: 4px 8px; background: #f4f3f0; border-top: 1px solid #eeece8;">Cerramientos</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Cubierta de chapa trapezoidal n° 26 · platabanda trapezoidal 1,40 m · cielorraso ACM 4 mm</div>
+</div>
+
+<h2 style="font-size: 11.5pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dedbd5;">3. Base de cálculo</h2>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px;">
+  <li>Acero: NBR 8800:2008, estados límite últimos y de servicio.</li>
+  <li>Cargas: NBR 6120:2019 · viento: NBR 6123:1988.</li>
+  <li>Tubos estructurales fy = 250 MPa, E = 200.000 MPa · varilla roscada fub = 415 MPa.</li>
+  <li>Cada cabriada se calcula como viga reticulada en voladizo empotrada en la fachada. El tensor no se considera en la resistencia porque no trabaja con succión de viento; queda del lado de la seguridad.</li>
+  <li>Combinaciones: 1,4 D + 1,5 Q (gravitatoria) · 1,0 D + 1,4 W (succión).</li>
+</ul>
+
+<h2 style="font-size: 11.5pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dedbd5;">4. Cargas</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; border: 1px solid #dedbd5; font-size: 9.5pt;">
+  <div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600;">Permanentes (D)</div><div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600; text-align: right;">kN/m²</div>
+  <div style="padding: 4px 8px;">Chapa trapezoidal n° 26</div><div style="padding: 4px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,045</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Cielorraso ACM 4 mm con perfilería</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,075</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Correas</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,030</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Peso propio de cabriadas</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,060</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Paneles LED e instalación eléctrica</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,030</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #dedbd5; font-weight: 600;">Total D</div><div style="padding: 4px 8px; border-top: 1px solid #dedbd5; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">0,240</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Platabanda y canaleta, en la punta</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,46 kN</div>
+  <div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600;">Variables (Q, W)</div><div style="padding: 4px 8px; background: #1b1a18; color: #ffffff;"></div>
+  <div style="padding: 4px 8px;">Sobrecarga de mantenimiento en cubierta</div><div style="padding: 4px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,25 + 1 kN</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Agua en canaleta obstruida, 30 × 20 cm llena</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,60 kN/m</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Viento: V₀ 45 m/s · S₁ 1,00 · S₂ 0,877 (cat. III, clase A, z = 5 m) · S₃ 1,00 → Vk 39,5 m/s</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">q = 0,96</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Succión neta sobre el techo: Cp 1,0 arriba + 0,5 abajo</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">1,44 ↑</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Viento sobre la platabanda, Cp 1,5</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">1,44 →</div>
+</div>
+
+<h2 style="font-size: 11.5pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dedbd5; break-after: avoid;">5. Por qué las cabriadas van cada 2,70 m</h2>
+<p style="margin: 0 0 8px; text-wrap: pretty;">La separación entre cabriadas es la luz de las correas y de los largueros de la platabanda. El elemento que la define es el larguero intermedio de la platabanda, en caño 50 × 50 × 1,6 mm, que recibe el viento de una franja de 0,67 m de alto.</p>
+<div style="display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); border: 1px solid #dedbd5; font-size: 9.5pt; break-inside: avoid;">
+  <div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600;">Criterio</div><div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600; text-align: center;">Cada 2,70 m</div><div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600; text-align: center;">Cada 3,00 m</div>
+  <div style="padding: 4px 8px;">Tramos en 27,00 m</div><div style="padding: 4px 8px; text-align: center;">10 iguales · 11 cabriadas</div><div style="padding: 4px 8px; text-align: center;">9 iguales · 10 cabriadas</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Cabriada en el centro, bajo el cartel</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center;">Sí</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center;">No, el cartel queda en medio tramo</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Larguero de platabanda 50 × 50 · viento · Msd / Mrd</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">1,23 / 1,28 = 0,96 ✓</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center; font-family: 'IBM Plex Mono', monospace; color: #b42318; font-weight: 600;">1,52 / 1,28 = 1,19 ✗</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Correa de cielorraso 50 × 50 · presión inferior</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center; font-family: 'IBM Plex Mono', monospace;">0,55 ✓</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center; font-family: 'IBM Plex Mono', monospace;">0,68 ✓</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Flecha de correa de cielorraso (D)</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center; font-family: 'IBM Plex Mono', monospace;">4,9 mm · L/551</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center; font-family: 'IBM Plex Mono', monospace;">7,4 mm · L/404</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Esfuerzo en cordones de la cabriada</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center; font-family: 'IBM Plex Mono', monospace;">16,9 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: center; font-family: 'IBM Plex Mono', monospace;">18,8 kN</div>
+</div>
+<p style="margin: 8px 0 0; text-wrap: pretty;">Con 3,00 m el larguero de la platabanda supera su resistencia en un 19 % y habría que pasar a un caño mayor en 81 m de largueros. Con 2,70 m verifica con el caño previsto, los 27 m se dividen en 10 tramos iguales y queda una cabriada justo bajo el cartel. Msd = 1,4 × 1,44 kN/m² × 0,67 m × L² / 8.</p>
+
+<h2 style="font-size: 11.5pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dedbd5; break-after: avoid;">6. Verificación con cabriadas cada 2,70 m</h2>
+<p style="margin: 0 0 8px; text-wrap: pretty;">Por cabriada (ancho de influencia 2,70 m, voladizo 3,00 m, brazo entre cordones 1,20 m en el apoyo): Msd gravitatorio 14,9 kN·m (1,4 D + 1,5 agua en canaleta + 0,75 mantenimiento) · Msd por succión −20,3 kN·m (1,0 D + 1,4 W) · Vsd 13,9 kN. Gobierna la succión de viento.</p>
+<div style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto auto auto; border: 1px solid #dedbd5; font-size: 9pt; break-inside: avoid;">
+  <div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600;">Elemento</div><div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600;">Sección</div><div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600; text-align: right;">Solicitación</div><div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600; text-align: right;">Resistencia</div><div style="padding: 4px 8px; background: #1b1a18; color: #ffffff; font-weight: 600; text-align: right;">Uso</div>
+  <div style="padding: 4px 8px;">Cordón comprimido, Lb 1,30 m</div><div style="padding: 4px 8px;">100 × 50 × 2</div><div style="padding: 4px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">16,9 kN</div><div style="padding: 4px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">91,6 kN</div><div style="padding: 4px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">0,18</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Cordón traccionado</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">100 × 50 × 2</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">16,9 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">132,7 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">0,13</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Diagonal más cargada, L 1,28 m</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">50 × 50 × 1,6</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">16,2 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">56,4 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">0,29</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Correa de cubierta · succión</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">100 × 50 × 2</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">1,48 kN·m</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">4,32 kN·m</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">0,34</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Correa de cielorraso</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">50 × 50 × 1,6</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">0,70 kN·m</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">1,28 kN·m</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">0,55</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Larguero de platabanda</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">50 × 50 × 1,6</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">1,23 kN·m</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">1,28 kN·m</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">0,96</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Anclaje a fachada · tracción</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">2 varillas 5/8"</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">20,7 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">91,2 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">0,23</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Anclaje a fachada · corte</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">2 varillas 5/8"</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">13,9 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">48,6 kN</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">0,29</div>
+  <div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Flecha en la punta, servicio</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8;">Cabriada</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">&lt; 3 mm</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace;">L/250 = 12 mm</div><div style="padding: 4px 8px; border-top: 1px solid #eeece8; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #1d6b3a; font-weight: 600;">✓</div>
+</div>
+<p style="margin: 8px 0 0; text-wrap: pretty;">Las cabriadas trabajan con amplio margen: la sección 100 × 50 × 2 se adopta por rigidez, por la soldadura de diagonales y por uniformidad con las correas de cubierta. Correas de cubierta en 50 × 50 × 1,6 no verifican la succión de viento (1,48 / 1,28 = 1,16), por eso se adoptan en 100 × 50 × 2.</p>
+
+<h2 style="font-size: 11.5pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dedbd5; break-after: avoid;">7. Condiciones para la ejecución</h2>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; break-inside: avoid;">
+  <li>Las placas de anclaje deben tomar columnas o vigas de la estructura del edificio, no el panel de fachada. Si las columnas existentes no coinciden con la modulación de 2,70 m, se coloca una viga receptora horizontal anclada a esas columnas y las cabriadas se fijan a ella.</li>
+  <li>El tensor de varilla 5/8" de cada cabriada rigidiza el voladizo y reduce la flecha; no se cuenta en la resistencia.</li>
+  <li>Soldadura de filete continuo de 3 mm con electrodo E7018 o E6013, en todo el perímetro de cada unión.</li>
+  <li>Protección con 2 manos de antióxido y terminación en sintético.</li>
+  <li>La canaleta lleva 2 salidas con bajadas de PVC 100 mm y debe mantenerse limpia: el cálculo incluye el peso del agua con la canaleta obstruida.</li>
+  <li>Antes de fabricar: relevar la estructura existente de la fachada y validar esta memoria con un ingeniero civil matriculado.</li>
+</ul>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding-top: 80px; break-inside: avoid; page-break-inside: avoid;">
+  <div style="position: relative; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #1b1a18; padding-top: 6px; font-size: 10pt;">
+    <sc-if value="{{ selloVer }}" hint-placeholder-val="{{ true }}"><img src="sello-full-service.png" alt="Sello" style="position: absolute; left: 120px; bottom: calc(100% - 34px); height: 86px; width: auto; opacity: 0.85; pointer-events: none;"></sc-if>
+    <sc-if value="{{ firmaVer }}" hint-placeholder-val="{{ true }}"><img src="firma-edgar-mendez.png" alt="Firma" style="position: absolute; left: 24px; bottom: calc(100% - 14px); height: 78px; width: auto; pointer-events: none;"></sc-if>
+    <div data-noprint="1" style="position: absolute; right: 0; top: calc(100% + 4px); display: flex; gap: 10px; font-size: 11px; color: #86817b;"><label style="display: flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" checked="{{ firmaVer }}" onChange="{{ onFirma }}" style="margin: 0; accent-color: #1b1a18;">Firma</label><label style="display: flex; align-items: center; gap: 4px; cursor: pointer;"><input type="checkbox" checked="{{ selloVer }}" onChange="{{ onSello }}" style="margin: 0; accent-color: #1b1a18;">Sello</label></div>
+    <div style="font-weight: 700;">Ing. Edgar Mendez</div>
+    <div style="color: #4a4741;">Full Service and Clean · The Wealth Group Import &amp; Export S.A.</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #1b1a18; padding-top: 6px; font-size: 10pt;">
+    <div style="font-weight: 700;">Kromberg &amp; Schubert Paraguay S.R.L.</div>
+    <div style="color: #4a4741;">Recibido · conformidad</div>
+  </div>
+</div>
+<div data-noprint="1" style="display: flex; justify-content: center; margin-top: 40px;"><button onClick="{{ onImprimir }}" style="white-space: nowrap; padding: 11px 22px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 8px; cursor: pointer;">Imprimir / Guardar PDF</button></div>
+</div>
+</doc-page>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = (() => { try { return JSON.parse(localStorage.getItem('twg-memoria-kromberg-firma') || '{}'); } catch (e) { return {}; } })();
+  guardar() { localStorage.setItem('twg-memoria-kromberg-firma', JSON.stringify(this.state)); }
+  renderVals() { const s = this.state; return { onImprimir: () => window.print(), firmaVer: s.firma !== false, selloVer: s.sello !== false,
+    onFirma: (e) => { const c = e.target.checked; this.setState({ firma: c }, () => this.guardar()); }, onSello: (e) => { const c = e.target.checked; this.setState({ sello: c }, () => this.guardar()); } }; }
+}
+</script>
+</body>
+</html>

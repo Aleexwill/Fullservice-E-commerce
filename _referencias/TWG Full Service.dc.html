@@ -23,6 +23,16 @@
   a:hover { color: oklch(0.40 0.09 220); }
   @media print { [data-appnav] { display: none !important; } html, body { background: #fff !important; } [data-mod][data-activo="0"] { display: none !important; } }
 </style>
+<script>
+  // Escape vuelve a la página anterior, salvo mientras se escribe en un campo.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented || window.__escBack === false || document.querySelector("image-slot[data-reframe]")) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) { t.blur(); return; }
+    if (typeof window.__escInterno === "function" && window.__escInterno()) { e.preventDefault(); return; }
+    if (history.length > 1) history.back();
+  });
+</script>
 </helmet>
 <div style="font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif; min-height: 100vh; background: #f4f3f0;">
   <div data-appnav="1" style="{{ barraStyle }}">

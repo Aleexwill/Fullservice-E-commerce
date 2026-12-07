@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Kromberg &amp; Schubert · Techo en tijera con platabanda · P-2026-217</title>
+<style>html,body{margin:0;height:100%;background:#e9e7e3;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans-serif}#v{position:absolute;inset:0}
+#hd{position:absolute;left:12px;top:10px;background:rgba(255,255,255,.95);border:1px solid #dedbd5;border-radius:8px;padding:10px 12px;font-size:11.5px;display:flex;flex-direction:column;gap:5px;max-width:310px;color:#1b1a18}
+#hd b.t{font-size:13px}#hd span.s{color:#6f6b64;line-height:1.45}#hd label{display:flex;align-items:center;gap:6px;cursor:pointer}#hd i{width:12px;height:12px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.2);display:inline-block}
+#bt{position:absolute;right:12px;top:10px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}#bt button{font:600 11.5px system-ui;padding:6px 10px;border:1px solid #c9c5bd;background:#fff;border-radius:5px;cursor:pointer;color:#1b1a18}
+#bt a{white-space:nowrap}#bt button{white-space:nowrap}#bt button.p{background:#1f4e79;color:#fff;border-color:#1f4e79}
+#tip{position:absolute;pointer-events:none;background:#1b1a18;color:#fff;font-size:11.5px;line-height:1.45;padding:6px 9px;border-radius:5px;display:none;max-width:320px}
+#ayu{position:absolute;left:12px;bottom:10px;font-size:11px;color:#6f6b64;background:rgba(255,255,255,.88);padding:3px 8px;border-radius:5px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body><div id="v"></div>
+<div id="hd"><b class="t">Techo con soporte en tijera y platabanda</b><span class="s">Kromberg &amp; Schubert Paraguay · segunda entrada · P-2026-217 rubro 3<br>27,00 × 3,00 m · platabanda 1,40 m en chapa trapezoidal Amarillo industrial #F5C400</span><div id="capas" style="display:flex;flex-direction:column;gap:4px;margin-top:3px"></div></div>
+<div id="bt"><button data-v="iso" class="p">Isométrica</button><button data-v="frente">Frente</button><button data-v="lado">Lateral</button><button data-v="abajo">Desde abajo</button><button data-v="adentro">Desde adentro</button><button id="bEst">Ver estructura</button><button id="bPu">Abrir puerta</button><button id="bNo">Vista nocturna</button><a href="Memoria Estructural Techo Kromberg.dc.html" target="_blank" style="font:600 11.5px system-ui;padding:6px 10px;border:1px solid #1f4e79;background:#fff;border-radius:5px;color:#1f4e79;text-decoration:none">Análisis estructural</a><a href="Plano Estructura Techo Kromberg.dc.html" target="_blank" style="font:600 11.5px system-ui;padding:6px 10px;border:1px solid #1b1a18;background:#1b1a18;border-radius:5px;color:#fff;text-decoration:none">🖨 Plano constructivo</a></div>
+<div id="tip"></div><div id="ayu">Girar: clic izq. · Acercar: rueda · Mover: clic der. · Pasá el mouse sobre una pieza para ver qué es</div>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = (i) => document.getElementById(i);
+const ren = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; $('v').appendChild(ren.domElement);
+const sc = new T.Scene(); const BG = new T.Color('#e9e7e3'), BGN = new T.Color('#1c2230'); sc.background = BG;
+const cam = new T.PerspectiveCamera(45, 1, 0.2, 500), ctl = new OrbitControls(cam, ren.domElement);
+ctl.enableDamping = true; ctl.screenSpacePanning = true; ctl.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.PAN };
+ren.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+let ENV; { const pm = new T.PMREMGenerator(ren); ENV = sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; ren.toneMapping = T.ACESFilmicToneMapping; }
+const hemi = new T.HemisphereLight('#ffffff', '#8f8a83', 0.85); sc.add(hemi);
+const dl = new T.DirectionalLight('#ffffff', 1.5); dl.position.set(-14, 22, 26); dl.castShadow = true; dl.shadow.bias = -0.0005; dl.shadow.normalBias = 0.03; dl.shadow.mapSize.set(2048, 2048); Object.assign(dl.shadow.camera, { left: -26, right: 26, top: 16, bottom: -6, near: 1, far: 80 }); sc.add(dl);
+const fit = () => { ren.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit();
+
+const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {}));
+const pick = [], capas = {};
+const capa = (k) => (capas[k] = capas[k] || (() => { const g = new T.Group(); sc.add(g); return g; })());
+const reg = (m, n, d, k) => { m.userData.n = n; m.userData.d = d || ''; m.castShadow = m.receiveShadow = true; if (n) pick.push(m); (k ? capa(k) : sc).add(m); return m; };
+const box = (w, h, d, x, y, z, mat, n, ds, k) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return reg(m, n, ds, k); };
+const barra = (p, q, w, h, mat, n, ds, k) => { const A = new T.Vector3(...p), B = new T.Vector3(...q), L = A.distanceTo(B); const m = new T.Mesh(new T.BoxGeometry(w, h, L), mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.lookAt(B); return reg(m, n, ds, k); };
+const varilla = (p, q, r, mat, n, ds, k) => { const A = new T.Vector3(...p), B = new T.Vector3(...q), dd = B.clone().sub(A); const m = new T.Mesh(new T.CylinderGeometry(r, r, dd.length(), 10), mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dd.normalize()); return reg(m, n, ds, k); };
+const tex = (w, h, draw, rx, ry) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); } return t; };
+
+// Medidas
+const LG = 27, AN = 3, HP = 1.4, Y0 = 3.9, Y1 = Y0 + HP, XA = -LG / 2, XB = LG / 2;
+const AM = '#F5C400';
+
+// Fachada existente y terreno
+const tFach = tex(256, 256, (g, w, h) => { g.fillStyle = '#8fa2b5'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(40,55,70,.22)'; g.fillRect(0, 0, 3, h); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(3, 0, 2, h); }, 44, 1);
+const HUECOS = [{ x0: -8.3, x1: -4.5, y0: 0.6 }, { x0: 4.5, x1: 8.3, y0: 7 * Math.tan(6 * Math.PI / 180) + 2 * Math.tan(5 * Math.PI / 180) }].map(q => Object.assign(q, { y1: 3.9 }));
+const muro = (zc, d, H, mF, mB, n, ds) => { const xs = [-22]; HUECOS.forEach(q => xs.push(q.x0, q.x1)); xs.push(22);
+  for (let i = 0; i < xs.length - 1; i++) { const a = xs[i], b = xs[i + 1], w = b - a, hu = HUECOS.find(q => q.x0 === a);
+    (hu ? [[0, hu.y0], [hu.y1, H]] : [[0, H]]).forEach(([y0, y1]) => { if (y1 - y0 < 0.01) return;
+      const mk = (m) => { const r = m.userData.rep; if (!m.map || !r) return m; const c = m.clone(); c.map = m.map.clone(); c.map.repeat.set(w * r[0], (y1 - y0) * r[1]); c.map.needsUpdate = true; return c; };
+      const f = mk(mF), bk = mk(mB); box(w, y1 - y0, d, (a + b) / 2, (y0 + y1) / 2, zc, [f, f, f, f, f, bk], n, ds); }); } };
+const tLad = tex(256, 256, (g, w, hh) => { g.fillStyle = '#f2f1ec'; g.fillRect(0, 0, w, hh); g.strokeStyle = '#d6d3cb'; g.lineWidth = 3; for (let r = 0; r < 8; r++) { const y = r * 32; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); for (let x = (r % 2) * 64; x <= w; x += 128) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); } } });
+tLad.wrapS = tLad.wrapT = T.RepeatWrapping; tFach.repeat.set(1, 1);
+const mFach = M('#ffffff', { map: tFach, roughness: 0.55, metalness: 0.3 }); mFach.userData.rep = [1, 1 / 9.5];
+const mLad = M('#ffffff', { map: tLad, roughness: 0.85, metalness: 0 }); mLad.userData.rep = [0.5, 2];
+muro(-0.15, 0.3, 9.5, mFach, mLad, 'Fachada existente', 'Exterior: panel metálico gris azulado · interior: mampostería pintada de blanco');
+box(44, 0.05, 12, 0, 0.575, -6.3, M('#bdbab3', { roughness: 0.6, metalness: 0 }), 'Piso interior', '');
+const dl2 = new T.DirectionalLight('#ffffff', 0.7); dl2.position.set(4, 12, -22); sc.add(dl2);
+const _r = 0; const tRip = tex(256, 256, (g, w, h) => { g.fillStyle = '#9b5b3e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${60 + Math.random() * 90},${30 + Math.random() * 40},${20 + Math.random() * 30},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, 30, 15);
+const suelo = new T.Mesh(new T.PlaneGeometry(90, 50), M('#ffffff', { map: tRip, roughness: 1, metalness: 0 })); suelo.rotation.x = -Math.PI / 2; suelo.position.set(0, -0.01, 15); suelo.receiveShadow = true; sc.add(suelo);
+
+// Entorno según foto: dos accesos (01 y 02), jaula de condensadores al centro, plataformas con barandas y escalera
+const HPL = 0.6, mAlu = M('#2f3336', { metalness: 0.7, roughness: 0.35 }), mVid = M('#26343d', { transparent: true, opacity: 0.6, metalness: 0.9, roughness: 0.05 }), mACM = M('#9fb2c4', { metalness: 0.45, roughness: 0.35 });
+const mHor = M('#c9c6bf', { roughness: 0.9, metalness: 0 }), mBar = M('#3b3f43', { metalness: 0.6, roughness: 0.4 }), mAmA = M(AM, { metalness: 0.3, roughness: 0.4 });
+{ const m = M('#6f87a0', { roughness: 0.6, metalness: 0.25 }); muro(0.01, 0.02, Y0, m, m, 'Fachada bajo el techo', 'Panel azul existente'); }
+const plaqueta = (txt) => tex(160, 100, (g, w, hh) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, hh); g.fillStyle = '#1b1a18'; g.font = 'bold 56px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, hh / 2 + 3); });
+const hojas = [], RF = 7 * Math.tan(6 * Math.PI / 180), RP = RF + 2 * Math.tan(5 * Math.PI / 180);
+const acceso = (xc, num, y0 = HPL) => {
+  const wC = 1.25;
+  [-1, 1].forEach(s => box(wC, Y0 - y0, 0.35, xc + s * (1.9 + wC / 2), y0 + (Y0 - y0) / 2, 0.18, mACM, 'Columna de ACM', 'Revestimiento celeste según padrón existente'));
+  const pl = new T.Mesh(new T.PlaneGeometry(0.32, 0.2), M('#ffffff', { map: plaqueta(num), roughness: 0.5, metalness: 0 })); pl.position.set(xc - 1.9 - wC / 2, y0 + 2.55, 0.36); reg(pl, 'Número de acceso ' + num, '');
+  const hT = Y0 - (y0 + 2.8), mTr = M('#5b4a6b', { transparent: true, opacity: 0.6, metalness: 0.8, roughness: 0.08 });
+  if (hT > 0.05) { box(3.8, hT, 0.02, xc, y0 + 2.8 + hT / 2, 0.06, mTr, 'Paño fijo superior', 'Vidrio templado polarizado'); [-1.9, -0.95, 0.95, 1.9].forEach(dx => box(0.06, hT, 0.07, xc + dx, y0 + 2.8 + hT / 2, 0.06, mAmA, 'Marco Amarillo industrial', '')); box(3.8, 0.06, 0.07, xc, Y0 - 0.03, 0.06, mAmA, 'Marco Amarillo industrial', ''); }
+  box(3.8, 0.17, 0.15, xc, y0 + 2.72, -0.38, M('#c9ced2', { metalness: 0.8, roughness: 0.3 }), 'Cabezal del operador automático', 'Lado interior · aluminio');
+  box(0.32, 0.07, 0.06, xc, y0 + 2.6, -0.44, M('#1b1a18', { roughness: 0.3 }), 'Sensor de movimiento', 'Apertura automática');
+  const tCor = tex(512, 64, (g, w, hh) => { g.fillStyle = '#eef0f1'; g.fillRect(0, 0, w, hh); g.fillStyle = '#6f6455'; g.fillRect(16, 8, w - 32, 40); g.fillStyle = '#c9c2b4'; for (let x = 20; x < w - 20; x += 9) g.fillRect(x, 8, 3, 40); g.fillStyle = '#1f4e9a'; g.fillRect(w / 2 - 36, 51, 72, 10); });
+  const mCw = M('#eef0f1', { roughness: 0.4, metalness: 0.2 }), mCf = M('#ffffff', { map: tCor, roughness: 0.4, metalness: 0.1 });
+  box(2.0, 0.26, 0.22, xc, Y0 + 0.3, -0.42, [mCw, mCw, mCw, mCw, mCw, mCf], 'Cortina de aire 2,00 m', 'Lado interior, sobre la puerta automática');
+  box(3.8, 0.1, 0.1, xc, y0 + 2.8 - 0.05, 0.1, mAmA, 'Acento Amarillo industrial', 'Cabezal de la puerta');
+  box(3.8, 0.06, 0.06, xc, y0 + 2.25, 0.13, mAmA, 'Acento Amarillo industrial', 'Travesaño del vidrio');
+  [-1.45, 1.45].forEach(dx => { box(0.9, 2.7, 0.025, xc + dx, y0 + 1.35, 0.06, mVid, 'Panel lateral fijo · 0,90 m', 'Vidrio Blindex templado polarizado 10 mm'); box(0.05, 2.7, 0.07, xc + dx + Math.sign(dx) * 0.45, y0 + 1.35, 0.06, mAlu, 'Perfil de aluminio', ''); });
+  [-0.5, 0.5].forEach(dx => { const m = box(1.0, 2.7, 0.025, xc + dx, y0 + 1.35, 0.12, mVid, 'Hoja corrediza · 1,00 m · acceso ' + num, 'Puerta automática · vidrio templado polarizado 10 mm'); m.userData.x0 = xc + dx; m.userData.s = Math.sign(dx); hojas.push(m); });
+  box(3.8, 0.04, 0.1, xc, y0 + 0.02, 0.1, mAlu, 'Umbral', '');
+};
+acceso(-6.4, '01'); acceso(6.4, '02', RP);
+box(0.75, 4.6, 0.95, 4.5 - 0.375, 0.6 + 2.3, -0.3 - 0.475, M('#f4f3ef', { roughness: 0.9, metalness: 0 }), 'Columna falsa de durlock · 0,75 × 0,95 m', 'Lado interior junto al acceso 02 · para cableado técnico · masillada y pintada');
+
+// Jaula de condensadores
+const tRej = tex(128, 128, (g, w, hh) => { g.clearRect(0, 0, w, hh); g.strokeStyle = '#4a5560'; g.lineWidth = 7; for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, hh); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 26, 20);
+const mRej = M('#ffffff', { map: tRej, transparent: true, alphaTest: 0.3, side: T.DoubleSide, metalness: 0.6 });
+const XJ = 2.6, HJ = 3.3, ZJ = 1.0;
+box(2 * XJ, HJ, 0.02, 0, HJ / 2, ZJ, mRej, 'Jaula de condensadores', 'Reja metálica existente');
+[-XJ, XJ].forEach(x => box(0.02, HJ, ZJ, x, HJ / 2, ZJ / 2, mRej, 'Jaula de condensadores', ''));
+[-XJ, -XJ / 2, 0, XJ / 2, XJ].forEach(x => box(0.06, HJ, 0.06, x, HJ / 2, ZJ, mBar, 'Marco de la jaula', ''));
+box(2 * XJ, 0.06, 0.06, 0, HJ, ZJ, mBar, 'Marco de la jaula', ''); box(2 * XJ, 0.06, 0.06, 0, 1.65, ZJ, mBar, 'Marco de la jaula', '');
+const tVen = tex(256, 256, (g, w, hh) => { g.fillStyle = '#d9dcde'; g.fillRect(0, 0, w, hh); g.fillStyle = '#2b2f33'; g.beginPath(); g.arc(w / 2, hh / 2, 104, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#8b9196'; g.lineWidth = 5; for (let r = 30; r < 104; r += 18) { g.beginPath(); g.arc(w / 2, hh / 2, r, 0, Math.PI * 2); g.stroke(); } for (let k = 0; k < 4; k++) { g.save(); g.translate(w / 2, hh / 2); g.rotate(k * Math.PI / 2); g.beginPath(); g.moveTo(0, -104); g.lineTo(0, 104); g.stroke(); g.restore(); } });
+const mCond = [M('#d9dcde'), M('#d9dcde'), M('#d9dcde'), M('#d9dcde'), M('#ffffff', { map: tVen, metalness: 0.2 }), M('#d9dcde')];
+for (let f = 0; f < 2; f++) for (let c = 0; c < 4; c++) box(1.05, 0.95, 0.4, -1.95 + c * 1.3, 0.55 + f * 1.55, 0.35, mCond, 'Condensadora de aire acondicionado', 'Existente · no se modifica');
+
+// Plataformas, rampas y escaleras · lado izquierdo según foto, lado derecho en espejo
+const mBan = M('#3a3e42', { metalness: 0.65, roughness: 0.4 }), mPis = M('#a9a7a1', { roughness: 0.85, metalness: 0 });
+const baranda = (p, q) => { const A = new T.Vector3(...p), B = new T.Vector3(...q), L = A.distanceTo(B), n = Math.max(1, Math.round(L)); for (let i = 0; i <= n; i++) { const P = A.clone().lerp(B, i / n); varilla([P.x, P.y, P.z], [P.x, P.y + 1.0, P.z], 0.018, mBan, 'Parante de baranda', 'Cada 1,00 m'); }
+  [1.0, 0.55, 0.15].forEach(dy => varilla([A.x, A.y + dy, A.z], [B.x, B.y + dy, B.z], dy === 1.0 ? 0.025 : 0.014, mBan, 'Baranda metálica', 'Color grafito · baranda principal y travesaños')); };
+const ZP = 1.6, ZR = AN + 0.1, XC = XJ + 0.1, XE = 15.2, XPIE = 12.5, XSUB = 3.5, NE = 4, hE = HPL / NE, pE = 0.32;
+const lado = (s) => { const X = (x) => s * x, cx = (x0, x1) => (X(x0) + X(x1)) / 2;
+  box(XE - XC, HPL, ZP, cx(XC, XE), HPL / 2, ZP / 2, mHor, 'Plataforma de acceso', 'Hormigón · altura 0,60 m');
+  box(XE - XC, 0.03, ZP, cx(XC, XE), HPL + 0.015, ZP / 2, mPis, 'Piso de plataforma', '');
+  const y1 = 0.12, sh = new T.Shape(); [[XPIE, 0], [XPIE - 2, y1], [XSUB, HPL], [XSUB, 0]].forEach(([x, y], i) => i ? sh.lineTo(X(x), y) : sh.moveTo(X(x), y)); sh.closePath();
+  const rm = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: ZR - ZP, bevelEnabled: false }), mHor); rm.position.z = ZP; reg(rm, 'Rampa peatonal', 'Bajada inicial 5° en 2,00 m · bajada final 6° en 7,00 m · piso antideslizante 60 × 60 color hormigón');
+  box(XSUB - XC, HPL, ZR - ZP, cx(XC, XSUB), HPL / 2, (ZP + ZR) / 2, mHor, 'Descanso de rampa', '');
+  box(XSUB - XC, 0.03, ZR - ZP, cx(XC, XSUB), HPL + 0.015, (ZP + ZR) / 2, mPis, 'Piso del descanso', '');
+  const zB = ZR - 0.06;
+  baranda([X(XPIE), 0, zB], [X(XPIE - 2), y1, zB]); baranda([X(XPIE - 2), y1, zB], [X(XSUB), HPL, zB]); baranda([X(XSUB), HPL, zB], [X(XC), HPL, zB]);
+  baranda([X(XC), HPL, zB], [X(XC), HPL, ZJ + 0.1]);
+  baranda([X(XPIE - 0.1), HPL, ZP + 0.04], [X(XSUB), HPL, ZP + 0.04]);
+  for (let i = 0; i < NE; i++) { const d = pE * (NE - i); box(XE - XPIE, hE, d, cx(XPIE, XE), hE * i + hE / 2, ZP + d / 2, mHor, 'Escalera · ' + NE + ' escalones', 'Ancho 2,70 m · alzada 15 cm · huella 32 cm'); box(XE - XPIE, 0.02, 0.04, cx(XPIE, XE), hE * (i + 1) + 0.01, ZP + d - 0.02, mPis, 'Nariz de escalón', ''); }
+  baranda([X(XE - 0.06), HPL, ZP], [X(XE - 0.06), 0, ZP + pE * NE]); baranda([X(XE - 0.06), HPL, 0.2], [X(XE - 0.06), HPL, ZP]);
+};
+lado(-1);
+// Lado derecho (acceso 02) según plano: sin escalera · rampa 6° en 7,00 m (franja frontal 1,50 m) → descanso 1,50 m → rampa 5° en 2,00 m (franja 1,30 m) hasta la plataforma
+{ const ZB = 1.3, ZF2 = 2.8, XL = 12, XR = 13.5, XF0 = XL - 7, XB0 = XL - 2;
+  const rampa = (pts, z0, d, n, ds) => { const s = new T.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), mHor); m.position.z = z0; return reg(m, n, ds); };
+  rampa([[XF0, 0], [XL, RF], [XL, 0]], ZB, ZF2 - ZB, 'Rampa peatonal · tramo 1', 'Inclinación 6° · longitud horizontal 7,00 m · ancho 1,50 m · piso antideslizante 60 × 60');
+  box(XR - XL, RF, ZF2, (XL + XR) / 2, RF / 2, ZF2 / 2, mHor, 'Descanso de rampa · 1,50 m', 'Ancho 1,50 m · profundidad 2,80 m');
+  rampa([[XB0, RP], [XB0, 0], [XL, 0], [XL, RF]], 0, ZB, 'Rampa peatonal · tramo 2', 'Inclinación 5° · longitud horizontal 2,00 m · ancho 1,30 m');
+  box(XB0 - XC, RP, ZB, (XC + XB0) / 2, RP / 2, ZB / 2, mHor, 'Plataforma de acceso 02', 'Hormigón · ancho 1,30 m');
+  box(XB0 - XC, 0.03, ZB, (XC + XB0) / 2, RP + 0.015, ZB / 2, mPis, 'Piso de plataforma', '');
+  box(XR - XL, 0.03, ZF2, (XL + XR) / 2, RF + 0.015, ZF2 / 2, mPis, 'Piso del descanso', '');
+  const zB = ZF2 - 0.06;
+  baranda([XF0, 0, zB], [XL, RF, zB]); baranda([XL, RF, zB], [XR - 0.06, RF, zB]); baranda([XR - 0.06, RF, zB], [XR - 0.06, RF, 0.2]);
+  varilla([XF0 - 0.3, 1.0, zB], [XF0, 1.0, zB], 0.025, mBan, 'Prolongación de pasamanos · 30 cm', '');
+  baranda([XL, RF, ZB], [XB0, RP, ZB]); baranda([XB0, RP, ZB], [XC, RP, ZB]); baranda([XC, RP, ZB], [XC, RP, ZJ + 0.1]); }
+
+// Edificio lateral, ducto y rejilla
+const tCorr = tex(64, 64, (g, w, hh) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#3e5672'); gr.addColorStop(0.5, '#5d7894'); gr.addColorStop(1, '#3e5672'); g.fillStyle = gr; g.fillRect(0, 0, w, hh); }, 40, 1);
+box(6, 6.2, 4, -19.6, 3.1, 1.85, M('#ffffff', { map: tCorr, metalness: 0.45, roughness: 0.45 }), 'Edificio lateral existente', 'Chapa ondulada azul');
+const mDuc = M('#cfd4d8', { metalness: 0.85, roughness: 0.25 });
+varilla([17.4, 0, 0.55], [17.4, 8.2, 0.55], 0.42, mDuc, 'Ducto existente', ''); varilla([17.4, 8.2, 0.55], [17.4, 8.2, -0.1], 0.42, mDuc, 'Ducto existente', '');
+box(1.1, 0.6, 0.04, 7.2, 7.6, 0.02, M('#6c7f92', { metalness: 0.5 }), 'Rejilla de ventilación existente', '');
+
+// Estructura en tijera · pórticos cada 3 m
+const mEst = M('#4c5257', { metalness: 0.6, roughness: 0.45 }), mGal = M('#b7bec4', { metalness: 0.85, roughness: 0.3 });
+const XS = []; for (let x = XA; x <= XB + 1e-6; x += 2.7) XS.push(Math.min(XB - 0.1, Math.max(XA + 0.1, x)));
+const yInf = Y0 + 0.06, ySupW = Y1 - 0.08, ySupF = Y1 - 0.5, zF = AN - 0.06, zC = AN - 0.4;
+const ySup = (z) => ySupW + (ySupF - ySupW) * (z / zC);
+XS.forEach((x, i) => {
+  const ds = 'Caño 100 × 50 × 2 mm · pórtico ' + (i + 1) + ' de ' + XS.length;
+  barra([x, yInf, 0.02], [x, yInf, zF], 0.05, 0.1, mEst, 'Tijera · cordón inferior', ds, 'est');
+  barra([x, ySupW, 0.02], [x, ySupF, zC], 0.05, 0.1, mEst, 'Tijera · cordón superior', ds + ' · pendiente hacia la canaleta', 'est');
+  barra([x, yInf, zF], [x, Y1 - 0.04, zF], 0.05, 0.1, mEst, 'Montante de platabanda', 'Caño 100 × 50 × 2 mm', 'est');
+  barra([x, ySupF, zC], [x, yInf, zC], 0.05, 0.05, mEst, 'Montante', 'Caño 50 × 50 × 1,6 mm', 'est');
+  const zs = [0.02, 0.65, 1.3, 1.95, zC]; for (let k = 0; k < zs.length - 1; k++) { const a = k % 2 ? [x, yInf, zs[k]] : [x, ySup(zs[k]), zs[k]], b = k % 2 ? [x, ySup(zs[k + 1]), zs[k + 1]] : [x, yInf, zs[k + 1]]; barra(a, b, 0.05, 0.05, mEst, 'Diagonal de tijera', 'Caño 50 × 50 × 1,6 mm', 'est'); }
+  varilla([x, ySupF + 0.3, zF - 0.05], [x, 6.9, 0.02], 0.009, mGal, 'Varilla roscada 5/8" atravesada', 'Tensor desde el frente hasta la fachada, pasante con placa y tuerca', 'est');
+  box(0.2, 0.2, 0.02, x, 6.9, 0.01, mGal, 'Placa de anclaje de varilla', 'Varilla atravesada en la pared con tuerca y contratuerca', 'est');
+  box(0.2, 0.25, 0.015, x, yInf, 0.01, mGal, 'Placa de anclaje a fachada', '', 'est');
+  box(0.2, 0.25, 0.015, x, ySupW, 0.01, mGal, 'Placa de anclaje a fachada', '', 'est');
+});
+[[yInf, 0.12, 'Correa de cielorraso'], [yInf, 1.5, 'Correa de cielorraso'], [yInf, zF, 'Correa de cielorraso'], [Y1 - 0.06, zF, 'Larguero superior de platabanda'], [(yInf + Y1) / 2, zF, 'Larguero intermedio de platabanda']].forEach(([y, z, n]) => barra([XA, y, z], [XB, y, z], 0.05, 0.05, mEst, n, 'Caño 50 × 50 × 1,6 mm · luz 2,70 m entre pórticos', 'est'));
+[[ySup(1.3), 1.3], [ySupW - 0.02, 0.12], [ySup(zC - 0.1), zC - 0.1]].forEach(([y, z]) => barra([XA, y, z], [XB, y, z], 0.05, 0.1, mEst, 'Correa de cubierta', 'Caño 100 × 50 × 2 mm · luz 2,70 m · dimensionada por succión de viento', 'est'));
+[XA + 0.1, XB - 0.1].forEach(x => { barra([x, yInf, 0.02], [x, yInf, zF], 0.05, 0.05, mEst, 'Bastidor lateral de platabanda', '', 'est'); barra([x, Y1 - 0.06, 0.02], [x, Y1 - 0.06, zF], 0.05, 0.05, mEst, 'Bastidor lateral de platabanda', '', 'est'); });
+
+// Cubierta de chapa (oculta tras la platabanda)
+const mCub = M('#c4cacf', { metalness: 0.8, roughness: 0.35, side: T.DoubleSide });
+const cubierta = () => { const al = Math.atan2(ySupW - ySupF, zC), Ls = Math.hypot(zC, ySupW - ySupF) + 0.15; const m = new T.Mesh(trap(LG, Ls, -0.035), mCub); m.rotation.x = al + Math.PI / 2; m.position.set(XA, ySupW + 0.06, 0.02); return reg(m, 'Cubierta de chapa trapezoidal n° 26', 'Nervios en el sentido de la pendiente, hacia la canaleta embutida', 'cub'); };
+box(LG, 0.004, 0.3, 0, ySupW + 0.2, 0.15, mGal, 'Babeta metálica · 30 m', 'Fijada con autoperforantes y silicona contra la fachada', 'cub');
+
+// Canaleta embutida 30 × 20 cm y bajadas PVC 100
+const mCan = M('#9aa2a8', { metalness: 0.8, roughness: 0.35 }), mPVC = M('#e8e3d4', { roughness: 0.4, metalness: 0 });
+const yC = ySupF - 0.05;
+box(LG, 0.01, 0.3, 0, yC - 0.1, zC + 0.15, mCan, 'Canaleta embutida 30 × 20 cm', 'Chapa galvanizada n° 24 · 28 m con 2 salidas', 'can');
+box(LG, 0.2, 0.01, 0, yC, zC, mCan, 'Canaleta embutida 30 × 20 cm', '', 'can'); box(LG, 0.2, 0.01, 0, yC, zC + 0.3, mCan, 'Canaleta embutida 30 × 20 cm', '', 'can');
+{ const yS = yC - 0.1, zS = zC + 0.15, zW = 0.14, mEx = M('#8d949a', { metalness: 0.6, roughness: 0.4 }), codo = (p) => { const s = new T.Mesh(new T.SphereGeometry(0.065, 14, 10), mPVC); s.position.set(...p); reg(s, 'Codo PVC 100 mm', '', 'can'); };
+  const ruta = (xi, xe, xd, nom) => { varilla([xi, yS, zS], [xi, yS, zW], 0.05, mPVC, 'PVC 100 mm por dentro del techo', 'Desde la salida de la canaleta hasta la pared, oculto por la platabanda y el cielorraso', 'can'); codo([xi, yS, zS]); codo([xi, yS, zW]);
+    varilla([xi, yS, zW], [xd, yS, zW], 0.05, mPVC, 'PVC 100 mm pegado a la pared', 'Sale por el lateral del techo y sigue fijado a la fachada con abrazaderas hasta ' + nom, 'can'); for (let x = xe; Math.abs(x - xd) > 0.4; x += Math.sign(xd - xe) * 0.8) box(0.04, 0.14, 0.06, x, yS, zW - 0.06, mGal, 'Abrazadera a pared', '', 'can'); };
+  const xR = 17.4 - 0.42; ruta(XB - 0.25, XB, xR, 'el desagüe del ducto de aire'); box(0.17, 0.22, 0.17, xR, yS, zW, mPVC, 'Empalme con el desagüe del ducto de aire', 'PVC 100 mm', 'can');
+  const xL = -16.55; ruta(XA + 0.25, XA, xL, 'la bajada del techo lateral'); varilla([xL, 6.15, zW], [xL, 0.05, zW], 0.06, mEx, 'Bajada pluvial existente del techo lateral', 'Recibe la salida izquierda de la canaleta', 'can'); box(0.17, 0.22, 0.17, xL, yS, zW, mPVC, 'Ramal Y PVC 100 mm', 'Empalme con la bajada del techo', 'can'); }
+
+// Platabanda de chapa trapezoidal Amarillo industrial
+const mAm = M(AM, { metalness: 0.35, roughness: 0.42, side: T.DoubleSide });
+const trap = (L, H = HP, D = 0.035) => { const p = 0.25, P = []; for (let x = 0; x < L - 1e-6; x += p) [[0, 0], [0.12, 0], [0.155, D], [0.215, D], [0.25, 0]].forEach(([a, b], k) => { if ((k || x === 0) && x + a <= L + 1e-6) P.push([x + a, b]); }); if (P[P.length - 1][0] < L - 1e-6) P.push([L, 0]);
+  const pos = [], idx = []; P.forEach(([x, z]) => { pos.push(x, 0, z, x, H, z); }); for (let k = 0; k < P.length - 1; k++) { const a = 2 * k; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+cubierta();
+const pF = reg(new T.Mesh(trap(LG), mAm), 'Platabanda frontal · chapa trapezoidal', 'Pintada en sintético Amarillo industrial intenso #F5C400 · 27,00 × 1,40 m', 'plat'); pF.position.set(XA, Y0, AN);
+const pI = reg(new T.Mesh(trap(AN), mAm), 'Platabanda lateral · chapa trapezoidal', 'Amarillo industrial #F5C400 · 3,00 × 1,40 m', 'plat'); pI.position.set(XA, Y0, 0); pI.rotation.y = -Math.PI / 2;
+const pD = reg(new T.Mesh(trap(AN), mAm), 'Platabanda lateral · chapa trapezoidal', 'Amarillo industrial #F5C400 · 3,00 × 1,40 m', 'plat'); pD.position.set(XB, Y0, AN); pD.rotation.y = Math.PI / 2;
+[pF, pI, pD].forEach(m => { m.receiveShadow = false; });
+const mCap = M(AM, { metalness: 0.35, roughness: 0.4 });
+box(LG + 0.1, 0.03, 0.12, 0, Y1 + 0.015, AN + 0.0, mCap, 'Terminación superior de platabanda', 'Cupertina de chapa plegada', 'plat');
+box(0.12, 0.03, AN, XA - 0.0, Y1 + 0.015, AN / 2, mCap, 'Terminación superior de platabanda', '', 'plat'); box(0.12, 0.03, AN, XB, Y1 + 0.015, AN / 2, mCap, 'Terminación superior de platabanda', '', 'plat');
+box(LG + 0.08, 0.04, 0.08, 0, Y0 - 0.02, AN + 0.0, mCap, 'Gotero inferior', '', 'plat');
+
+// Cartel reubicado, centrado en la platabanda
+const tCar = tex(1600, 320, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#5b2a86'; g.beginPath(); g.arc(165, h / 2, 118, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffffff'; g.font = 'bold 50px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KROSCHU', 165, h / 2 + 2); g.fillStyle = '#1b1a18'; g.font = 'bold 118px system-ui'; g.textAlign = 'left'; g.fillText('KROMBERG', 330, 108); g.fillText('& SCHUBERT', 330, 228); });
+box(5.0, 1.0, 0.04, 0, Y0 + HP / 2, AN + 0.07, [M('#eeeeee'), M('#eeeeee'), M('#eeeeee'), M('#eeeeee'), M('#ffffff', { map: tCar, roughness: 0.5, metalness: 0 }), M('#eeeeee')], 'Cartel de Kromberg & Schubert', 'Existente · se reubica centrado en la platabanda', 'plat');
+
+// Cielorraso ACM gris y paneles LED cada 1 m
+box(LG, 0.006, AN, 0, Y0 + 0.003, AN / 2, M('#bfc3c6', { metalness: 0.6, roughness: 0.28 }), 'Cielorraso de ACM gris', 'Según padrón existente · 85 m²', 'acm');
+const mLed = M('#f4f6f8', { emissive: '#ffffff', emissiveIntensity: 0.25, roughness: 0.3, metalness: 0 }), leds = [];
+const gLed = new T.CylinderGeometry(0.15, 0.15, 0.012, 40), gAro = new T.CylinderGeometry(0.165, 0.165, 0.008, 40), mAro = M('#e6e8ea', { metalness: 0.5, roughness: 0.3 });
+for (let i = 0; i < 27; i++) { const x = XA + 0.5 + i; const ar = new T.Mesh(gAro, mAro); ar.position.set(x, Y0 - 0.004, 1.5); reg(ar, 'Aro del panel LED', '', 'acm'); const m = new T.Mesh(gLed, mLed); m.position.set(x, Y0 - 0.008, 1.5); leds.push(reg(m, 'Panel LED redondo de embutir Ø 30 cm · ' + (i + 1) + ' de 27', 'Cada 1,00 m, centrado · encendido automático por fotocélula', 'acm')); }
+const luces = []; for (let i = 0; i < 9; i++) { const l = new T.PointLight('#fff4e2', 0, 9, 1.6); l.position.set(XA + 1.5 + i * 3, Y0 - 0.3, 1.5); sc.add(l); luces.push(l); }
+
+// Cotas
+const gCot = capa('cot'), mLin = new T.LineBasicMaterial({ color: '#c8102e', depthTest: false });
+const etiq = (txt, p) => { const t = tex(64 + txt.length * 30, 64, (g, w, h) => { g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c8102e'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3); g.fillStyle = '#9b0d23'; g.font = 'bold 38px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, 34); }); const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false })); s.scale.set((64 + txt.length * 30) * 0.008, 0.512, 1); s.position.set(...p); s.renderOrder = 11; gCot.add(s); };
+const cota = (a, b, txt, off, tick) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), P = new T.Vector3(...tick).multiplyScalar(0.12); const l = new T.LineSegments(new T.BufferGeometry().setFromPoints([A, B, A.clone().add(P), A.clone().sub(P), B.clone().add(P), B.clone().sub(P)]), mLin); l.renderOrder = 10; gCot.add(l); etiq(txt, A.clone().add(B).multiplyScalar(0.5).add(new T.Vector3(...off)).toArray()); };
+cota([XA, Y1 + 0.45, AN + 0.1], [XB, Y1 + 0.45, AN + 0.1], '27,00 m', [0, 0.35, 0], [0, 1, 0]);
+cota([XB + 0.4, Y1 + 0.2, 0], [XB + 0.4, Y1 + 0.2, AN], '3,00 m', [0, 0.35, 0], [1, 0, 0]);
+cota([XB + 0.4, Y0, AN + 0.1], [XB + 0.4, Y1, AN + 0.1], '1,40 m', [0.75, 0, 0], [1, 0, 0]);
+cota([XB - 0.2, 0, AN + 0.55], [XB - 0.2, Y0, AN + 0.55], '3,90 m', [0.95, 0, 0], [1, 0, 0]);
+cota([XA, Y0 - 0.25, AN + 0.15], [XA + 2.7, Y0 - 0.25, AN + 0.15], 'pórticos c/ 2,70 m', [0, -0.35, 0], [0, 1, 0]);
+
+// Capas
+const CAP = [['plat', 'Platabanda trapezoidal amarilla', AM], ['acm', 'Cielorraso ACM y paneles LED', '#bfc3c6'], ['est', 'Estructura en tijera y varillas', '#4c5257'], ['cub', 'Cubierta y babeta', '#c4cacf'], ['can', 'Canaleta y bajadas PVC 100', '#e8e3d4'], ['cot', 'Cotas', '#c8102e']];
+const chk = {};
+CAP.forEach(([k, n, c]) => { const l = document.createElement('label'); l.innerHTML = `<input type="checkbox" checked><i style="background:${c}"></i>${n}`; const cb = l.querySelector('input'); chk[k] = cb; cb.onchange = () => { capa(k).visible = cb.checked; }; $('capas').appendChild(l); });
+const setCapa = (k, v) => { capa(k).visible = v; chk[k].checked = v; };
+let est = false; $('bEst').onclick = () => { est = !est; setCapa('plat', !est); setCapa('acm', !est); setCapa('cub', !est); $('bEst').textContent = est ? 'Ver terminado' : 'Ver estructura'; $('bEst').classList.toggle('p', est); };
+
+// Puerta
+let pu = 0, puG = 0; $('bPu').onclick = () => { puG = puG ? 0 : 1; $('bPu').textContent = puG ? 'Cerrar puerta' : 'Abrir puerta'; };
+// Noche
+let noche = false; $('bNo').onclick = () => { noche = !noche; sc.background = noche ? BGN : BG; hemi.intensity = noche ? 0.12 : 0.85; dl.intensity = noche ? 0.05 : 1.5; sc.environment = noche ? null : ENV; mLed.emissiveIntensity = noche ? 2.2 : 0.25; luces.forEach(l => l.intensity = noche ? 5 : 0); $('bNo').textContent = noche ? 'Vista diurna' : 'Vista nocturna'; $('bNo').classList.toggle('p', noche); };
+
+// Vistas
+const VIS = { iso: [[-19, 9.5, 22], [-1, 3, 1.5]], frente: [[0, 4.2, 27], [0, 3.4, 1.5]], lado: [[24, 6, 9], [4, 3.8, 1.5]], abajo: [[4, 1.5, 6.5], [0, 3.8, 1.2]], adentro: [[5.2, 2.3, -7.5], [6.2, 2.9, 0]] };
+const vista = (k) => { const [p, t] = VIS[k]; setCapa('cot', k !== 'adentro'); cam.position.set(...p); ctl.target.set(...t); ctl.update(); document.querySelectorAll('#bt button[data-v]').forEach(b => b.classList.toggle('p', b.dataset.v === k)); };
+document.querySelectorAll('#bt button[data-v]').forEach(b => b.onclick = () => vista(b.dataset.v)); vista('iso');
+
+// Tooltip
+const rc = new T.Raycaster(), mp = new T.Vector2(), tip = $('tip');
+ren.domElement.addEventListener('pointermove', (e) => { mp.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mp, cam);
+  const h = rc.intersectObjects(pick, false).find(x => { let o = x.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
+  if (h) { tip.style.display = 'block'; tip.innerHTML = '<b>' + h.object.userData.n + '</b>' + (h.object.userData.d ? '<br>' + h.object.userData.d : ''); tip.style.left = Math.min(e.clientX + 14, innerWidth - 330) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; } else tip.style.display = 'none'; });
+ren.domElement.addEventListener('pointerleave', () => tip.style.display = 'none');
+
+let last = performance.now();
+(function loop() { requestAnimationFrame(loop); const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (pu !== puG) { pu += Math.sign(puG - pu) * Math.min(Math.abs(puG - pu), dt / 1.2); const u = pu * pu * (3 - 2 * pu); hojas.forEach(m => m.position.x = m.userData.x0 + m.userData.s * u * 0.95); }
+  ctl.update(); ren.render(sc, cam); })();
+</script></body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="omelette-owns-print" content="1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<script src="./doc-page.js"></script>
+<script src="./image-slot.js"></script>
+<style>
+  body { margin: 0; }
+  a { color: oklch(0.45 0.09 220); text-decoration: none; }
+  a:hover { color: oklch(0.35 0.09 220); }
+  doc-page:not(:defined) { visibility: hidden; }
+  @media print { [data-noprint] { display: none !important; } }
+</style>
+</helmet>
+<div data-noprint="1" style="position: fixed; top: 14px; right: 18px; z-index: 50;"><button onClick="{{ onImprimir }}" style="padding: 10px 18px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15);" style-hover="background: #3a3833;">Imprimir / Guardar PDF</button></div>
+<doc-page size="a4" margin="0.7in">
+<div slot="footer" style="display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 8pt; color: #86817b; border-top: 1px solid #dedbd5; padding-top: 6px;"><span>Full Service &amp; Clean · Informe técnico de cubierta</span><span>P-2026-193 · 02/11/2026</span></div>
+<div style="font-family: 'IBM Plex Sans', sans-serif; color: #1b1a18; font-size: 10.5pt; line-height: 1.6;">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 12px; border-bottom: 2px solid #1b1a18;">
+  <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0;">
+    <img src="logo-fullservice-clean.png" alt="Full Service &amp; Clean" style="height: 44px; width: auto; align-self: flex-start;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 8.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: #6f6b64;">Informe técnico de cubierta</div>
+  </div>
+  <div style="flex: none; white-space: nowrap; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 9pt; color: #55524d;"><div style="font-size: 12pt; font-weight: 600; color: #1b1a18;">P-2026-193</div><div>02/11/2026</div></div>
+</div>
+
+<h1 style="margin: 18px 0 4px; font-size: 20pt; line-height: 1.15;">Cambio de tejas de la cubierta · 482,32 m²</h1>
+<p style="margin: 0 0 12px; color: #55524d;">Reemplazo de tejas conservando tejuelón y estructura de madera.</p>
+
+<h2 style="font-size: 12pt; margin: 16px 0 6px; border-bottom: 1px solid #1b1a18; padding-bottom: 3px;">1. Estado actual</h2>
+<p style="margin: 0 0 8px;">Cubierta de teja colonial sobre tejuelón y madera, 8 sectores, 482,32 m². Se observan tejas degradadas con musgo y líquenes, piezas desplazadas y reposiciones parciales en todos los sectores.</p>
+
+<div style="display: flex; flex-direction: column; gap: 4px; margin: 10px 0 14px;">
+  <label data-noprint="1" style="display: flex; align-items: center; gap: 7px; font-size: 9pt; color: #6f6b64; cursor: pointer;"><input type="checkbox" checked="{{ v1 }}" onChange="{{ on1 }}" style="margin: 0; accent-color: #1b1a18;" />Mostrar la vista aérea</label>
+  <sc-if value="{{ v1 }}" hint-placeholder-val="{{ true }}">
+  <figure style="margin: 0; break-inside: avoid;">
+    <img src="fotos/techo-tejas-aereo-sectores.png" alt="Vista aérea de la cubierta con los 8 sectores" style="width: 100%; height: auto; display: block; border: 1px solid #dedbd5;">
+    <figcaption style="font-size: 8.5pt; color: #6f6b64; padding-top: 4px;">Vista aérea con los sectores medidos: 25 + 60 + 60 + 100 + 20 + 120 + 70 + 27,32 = 482,32 m².</figcaption>
+  </figure>
+  </sc-if>
+</div>
+<div data-noprint="1" style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 9pt; color: #6f6b64;">
+  <label style="display: flex; align-items: center; gap: 7px; cursor: pointer;"><input type="checkbox" checked="{{ v2 }}" onChange="{{ on2 }}" style="margin: 0; accent-color: #1b1a18;" />Mostrar foto de detalle de las tejas</label>
+  <label style="display: flex; align-items: center; gap: 7px; cursor: pointer;"><input type="checkbox" checked="{{ v3 }}" onChange="{{ on3 }}" style="margin: 0; accent-color: #1b1a18;" />Mostrar foto de humedad interior</label>
+</div>
+<sc-if value="{{ hayFotos }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin: 6px 0 6px; break-inside: avoid;">
+  <sc-if value="{{ v2 }}" hint-placeholder-val="{{ true }}"><figure style="margin: 0;"><div style="width: 100%; aspect-ratio: 4 / 3;"><image-slot id="tejas-foto-1" shape="rect" placeholder="Foto de detalle: tejas con musgo o rotas" style="display: block; width: 100%; height: 100%;"></image-slot></div><figcaption style="font-size: 8.5pt; color: #6f6b64; padding-top: 4px;">Detalle del estado de las tejas.</figcaption></figure></sc-if>
+  <sc-if value="{{ v3 }}" hint-placeholder-val="{{ true }}"><figure style="margin: 0;"><div style="width: 100%; aspect-ratio: 4 / 3;"><image-slot id="tejas-foto-2" shape="rect" placeholder="Foto interior: mancha de humedad o filtración" style="display: block; width: 100%; height: 100%;"></image-slot></div><figcaption style="font-size: 8.5pt; color: #6f6b64; padding-top: 4px;">Humedad bajo la cubierta.</figcaption></figure></sc-if>
+</div>
+</sc-if>
+
+<h2 style="font-size: 12pt; margin: 16px 0 6px; border-bottom: 1px solid #1b1a18; padding-bottom: 3px;">2. Fundamento del cambio</h2>
+<ul style="margin: 0 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px;">
+<li><b>Pérdida de impermeabilidad.</b> Las tejas presentan porosidad, musgo y líquenes en toda la superficie: retienen agua en lugar de escurrirla. El daño no es reversible con limpieza ni tratamientos.</li>
+<li><b>Deterioro generalizado.</b> Afecta a los 8 sectores. Las reposiciones parciales no resuelven la filtración y solo la trasladan.</li>
+<li><b>Riesgo para la estructura.</b> La humedad que atraviesa la teja compromete el tejuelón y la madera, hoy en condiciones de conservarse.</li>
+<li><b>Momento oportuno.</b> Cambiar ahora solo la capa de tejas evita una intervención mayor y más costosa sobre la estructura.</li>
+</ul>
+<h2 style="font-size: 12pt; margin: 16px 0 6px; border-bottom: 1px solid #1b1a18; padding-bottom: 3px;">3. Trabajo propuesto</h2>
+<p style="margin: 0 0 8px;">Desmonte de las tejas existentes en los 8 sectores (482,32 m²) y colocación de tejas coloniales cerámicas nuevas, con cumbreras y limatesas. Se conservan el tejuelón y la estructura de madera; cualquier pieza dañada que aparezca al desmontar se informa antes de intervenir.</p>
+
+</div>
+</doc-page>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = (() => { try { return Object.assign({ v1: true, v2: true, v3: true }, JSON.parse(localStorage.getItem('twg-informe-tejas-193') || '{}')); } catch (e) { return { v1: true, v2: true, v3: true }; } })();
+  tg(k) { return (e) => { const v = e.target.checked; this.setState({ [k]: v }, () => { try { localStorage.setItem('twg-informe-tejas-193', JSON.stringify({ v1: this.state.v1, v2: this.state.v2, v3: this.state.v3 })); } catch (x) {} }); }; }
+  renderVals() {
+    const s = this.state;
+    return { v1: s.v1, v2: s.v2, v3: s.v3, hayFotos: s.v2 || s.v3, on1: this.tg('v1'), on2: this.tg('v2'), on3: this.tg('v3'), onImprimir: () => window.print() };
+  }
+}
+</script>
+</body>
+</html>

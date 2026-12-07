@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f6f5f2;font-family:'IBM Plex Sans',sans-serif;color:#1b1a18}
+a{color:#1a6fb0}a:hover{color:#0f4f82}
+@page{size:A4 landscape;margin:9mm}
+@media print{body{background:#fff}[data-noprint]{display:none!important}input,select{border:0!important;background:transparent!important;padding:0!important;appearance:none}tr{break-inside:avoid}}
+</style>
+<style>@media print{body:has([data-sel-page]) [data-sel-page]{position:static!important;overflow:visible!important;padding:0!important;height:auto!important}html[data-print-obra] body *:not(:has([data-sel-page])):not([data-sel-page]):not([data-sel-page] *){display:none!important}html[data-print-obra] [data-sel-page] [data-noprint]{display:none!important}html[data-print-obra],html[data-print-obra] body{height:auto!important;overflow:visible!important}}</style>
+</helmet>
+<div style="max-width: 1440px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #86817b;">Full Service &amp; Clean · Control de obras</span>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em;">Centro de costo · presupuestado vs. ejecutado</h1>
+      <span style="font-size: 13px; color: #6f6b64;">{{ subt }}</span>
+    </div>
+    <div data-noprint="1" style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button onClick="{{ onImportarTodo }}" title="Trae los costos ya cargados en la Agenda (compras por rubro) como gastos ejecutados" style="padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 7px; cursor: pointer; white-space: nowrap;">Traer costos de la Agenda</button>
+      <button onClick="{{ onPrint }}" style="padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #ffffff; background: #1b1a18; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap;">🖨 Imprimir</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="6">
+      <div style="display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; background: #ffffff; border: 1px solid #dedbd5; border-top: 3px solid {{ k.c }}; border-radius: 10px;">
+        <span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6f6b64;">{{ k.n }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 19px; font-weight: 600; color: {{ k.vc }};">{{ k.v }}</span>
+        <span style="font-size: 11.5px; color: #86817b;">{{ k.s }}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div data-noprint="1" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: #ffffff; border: 2px solid #f26b21; border-radius: 12px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;"><span style="white-space: nowrap; font-size: 15px; font-weight: 700;">Cargar gasto o costo en una obra</span><span style="font-size: 12px; font-weight: 600; color: {{ qOkC }};">{{ qMsg }}</span></div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end;">
+      <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64; grid-column: span 3; position: relative;">Obra · escribí el nombre, cliente o N°
+        <div style="position: relative; display: flex;">
+          <input value="{{ qv.obraTxt }}" onInput="{{ qv.onBuscar }}" onFocus="{{ qv.onFoco }}" onBlur="{{ qv.onBlur }}" onKeyDown="{{ qv.onKey }}" placeholder="🔍 Ej.: Shell Ypacaraí, techo, Bahía, P-2026-221…" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff; flex: 1; width: 100%; box-sizing: border-box; padding-right: 32px; border-color: {{ qv.bordeObra }}; font-weight: {{ qv.pesoObra }};" />
+          <sc-if value="{{ qv.hayObra }}" hint-placeholder-val="{{ false }}"><button onMouseDown="{{ qv.onLimpiarObra }}" title="Quitar obra" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; padding: 0; font-size: 12px; color: #6f6b64; background: #f0eee9; border: 0; border-radius: 50%; cursor: pointer;">✕</button></sc-if>
+        </div>
+        <sc-if value="{{ qv.abierto }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: 0; right: 0; top: 100%; z-index: 30; margin-top: 3px; max-height: 340px; overflow-y: auto; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.14); text-transform: none; letter-spacing: 0;">
+            <div style="padding: 6px 10px; font-size: 11px; font-weight: 600; color: #86817b; background: #faf9f7; border-bottom: 1px solid #ebe8e2;">{{ qv.sugTit }}</div>
+            <sc-for list="{{ qv.sug }}" as="s" hint-placeholder-count="5">
+              <button onMouseDown="{{ s.onPick }}" style="display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; text-align: left; font-family: inherit; background: {{ s.bg }}; border: 0; border-bottom: 1px solid #f0eee9; cursor: pointer;" style-hover="background: #eef5fc;">
+                <span style="font-size: 13px; font-weight: 600; color: #1b1a18; text-wrap: pretty;">{{ s.obra }}</span>
+                <span style="font-size: 11.5px; font-weight: 400; color: #6f6b64;"><b style="font-family: 'IBM Plex Mono', monospace; color: #1a5fa0;">{{ s.nro }}</b> · {{ s.cli }} · <span style="color: {{ s.ec }}; font-weight: 600;">{{ s.est }}</span></span>
+              </button>
+            </sc-for>
+            <sc-if value="{{ qv.sinSug }}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 10px; font-size: 12.5px; font-weight: 400; color: #86817b;">Sin resultados para «{{ qv.buscar }}»</div></sc-if>
+          </div>
+        </sc-if>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64; grid-column: span 2;">Rubro<select value="{{ qv.rub }}" onChange="{{ qv.onRub }}" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;"><sc-for list="{{ qv.rubros }}" as="o" hint-placeholder-count="1"><option value="{{ o.v }}">{{ o.n }}</option></sc-for></select></label>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;">Tipo<select value="{{ qv.tipo }}" onChange="{{ qv.onTipo }}" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;"><option value="mat">Material</option><option value="mo">Mano de obra</option><option value="flete">Flete / movilidad</option><option value="equipo">Equipos / alquiler</option><option value="sub">Subcontrato</option><option value="viat">Viáticos</option><option value="comb">Combustible</option><option value="otro">Otros</option></select></label>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;">Fecha<input type="date" value="{{ qv.f }}" onChange="{{ qv.onF }}" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;" /></label>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64; grid-column: span 2;">Concepto<input value="{{ qv.conc }}" onInput="{{ qv.onConc }}" placeholder="Ej.: cemento 50 kg, jornal albañil, combustible…" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" /></label>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;">Proveedor / personal<input value="{{ qv.prov }}" onInput="{{ qv.onProv }}" placeholder="—" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" /></label>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;">Factura / recibo<input value="{{ qv.fac }}" onInput="{{ qv.onFac }}" placeholder="—" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;" /></label>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;">Cantidad<input value="{{ qv.cant }}" onInput="{{ qv.onCant }}" placeholder="opcional" inputmode="decimal" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff; font-family: 'IBM Plex Mono', monospace; text-align: right;" /></label>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;">P. unitario Gs.<input value="{{ qv.puTxt }}" onInput="{{ qv.onPu }}" placeholder="opcional" inputmode="numeric" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff; font-family: 'IBM Plex Mono', monospace; text-align: right;" /></label>
+      <label style="display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;">Monto Gs.<input value="{{ qv.mTxt }}" onInput="{{ qv.onM }}" placeholder="0" inputmode="numeric" style="min-width: 0; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #1b1a18; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff; font-family: 'IBM Plex Mono', monospace; text-align: right; font-weight: 700;" /></label>
+      <button onClick="{{ qv.onAdd }}" style="padding: 10px 14px; font-family: inherit; font-size: 13px; font-weight: 700; color: #ffffff; background: #f26b21; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap;">+ Cargar gasto</button>
+    </div>
+  </div>
+
+  <div data-noprint="1" style="display: flex; gap: 4px; border-bottom: 2px solid #dedbd5;">
+    <button onClick="{{ onTabObras }}" style="padding: 10px 18px; margin-bottom: -2px; font-family: inherit; font-size: 13.5px; font-weight: 700; background: transparent; border: 0; cursor: pointer; white-space: nowrap; color: {{ tObC }}; border-bottom: 3px solid {{ tObB }};">Obras · presupuestado vs. ejecutado</button>
+    <button onClick="{{ onTabLibro }}" style="padding: 10px 18px; margin-bottom: -2px; font-family: inherit; font-size: 13.5px; font-weight: 700; background: transparent; border: 0; cursor: pointer; white-space: nowrap; color: {{ tLiC }}; border-bottom: 3px solid {{ tLiB }};">Libro de gastos · {{ nLibro }}</button>
+  </div>
+
+  <sc-if value="{{ tabObras }}" hint-placeholder-val="{{ true }}">
+  <div data-noprint="1" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+    <input value="{{ q }}" onInput="{{ onQ }}" placeholder="Buscar N° de presupuesto, cliente u obra…" style="flex: 1 1 260px; min-width: 0; padding: 9px 12px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff;" />
+    <select value="{{ cli }}" onChange="{{ onCli }}" style="padding: 9px 10px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff; max-width: 230px;">
+      <sc-for list="{{ clientes }}" as="c" hint-placeholder-count="1"><option value="{{ c.v }}">{{ c.n }}</option></sc-for>
+    </select>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <sc-for list="{{ estados }}" as="e" hint-placeholder-count="4">
+        <button onClick="{{ e.on }}" style="padding: 7px 11px; font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; color: {{ e.c }}; background: {{ e.b }}; border: 1px solid {{ e.bd }}; border-radius: 999px; cursor: pointer; white-space: nowrap;">{{ e.n }} · {{ e.cnt }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1180px;">
+      <thead>
+        <tr style="background: #f0eee9; text-align: left; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;">
+          <th style="padding: 9px 10px; font-weight: 600;">N°</th>
+          <th style="padding: 9px 8px; font-weight: 600;">Cliente · obra</th>
+          <th style="padding: 9px 8px; font-weight: 600;">Estado</th>
+          <th style="padding: 9px 8px; font-weight: 600; text-align: right;">Venta c/IVA</th>
+          <th style="padding: 9px 8px; font-weight: 600; text-align: right;">Costo presup.</th>
+          <th style="padding: 9px 8px; font-weight: 600; text-align: right;">Costo ejecutado</th>
+          <th style="padding: 9px 8px; font-weight: 600; width: 150px;">Consumo del costo</th>
+          <th style="padding: 9px 8px; font-weight: 600; text-align: right;">Avance</th>
+          <th style="padding: 9px 8px; font-weight: 600; text-align: right;">Proyección cierre</th>
+          <th style="padding: 9px 8px; font-weight: 600; text-align: right;">Margen previsto</th>
+          <th style="padding: 9px 8px; font-weight: 600; text-align: right;">Margen real proy.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <sc-for list="{{ obras }}" as="o" hint-placeholder-count="8">
+          <tr onClick="{{ o.onSel }}" style="border-top: 1px solid #ebe8e2; background: {{ o.bg }}; cursor: pointer;" style-hover="background: #f4f9fd;">
+            <td style="padding: 8px 10px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; white-space: nowrap;">{{ o.nro }}</td>
+            <td style="padding: 8px 8px; max-width: 340px;"><div style="display: flex; flex-direction: column; gap: 1px;"><span style="font-weight: 700;">{{ o.cliente }}</span><span style="font-size: 11.5px; color: #6f6b64; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ o.obra }}</span></div></td>
+            <td style="padding: 8px 8px; white-space: nowrap;"><span style="padding: 3px 8px; font-size: 10px; font-weight: 700; color: {{ o.ec }}; background: {{ o.eb }}; border-radius: 999px;">{{ o.estado }}</span></td>
+            <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ o.venta }}</td>
+            <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ o.cp }}</td>
+            <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 600; white-space: nowrap;">{{ o.ce }}</td>
+            <td style="padding: 8px 8px;"><div style="display: flex; align-items: center; gap: 6px;"><div style="flex: 1; height: 8px; background: #ece9e3; border-radius: 4px; overflow: hidden;"><div style="width: {{ o.barW }}; height: 100%; background: {{ o.barC }};"></div></div><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: {{ o.barC }}; min-width: 38px; text-align: right;">{{ o.pct }}</span></div></td>
+            <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ o.av }}</td>
+            <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ o.proyC }};">{{ o.proy }}</td>
+            <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ o.mp }}</td>
+            <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: {{ o.mrC }};">{{ o.mr }}</td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+    <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><div style="padding: 26px; text-align: center; font-size: 13px; color: #86817b;">No hay obras con ese filtro.</div></sc-if>
+  </div>
+
+  <sc-if value="{{ haySel }}" hint-placeholder-val="{{ false }}">
+    <div data-sel-page="1" style="position: fixed; inset: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 22px max(20px, calc((100vw - 1240px) / 2)) 40px; background: #ffffff; box-sizing: border-box;">
+      <div data-noprint="1" style="display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #dedbd5;"><button onClick="{{ onCerrar }}" style="padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 700; color: #ffffff; background: #1b1a18; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap;">← Volver a obras</button><span style="font-size: 12px; color: #86817b;">Centro de costo · control de la obra</span><span style="flex: 1;"></span><button onClick="{{ onPrintObra }}" title="Imprime solo el resumen de esta obra" style="padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: #1b1a18; background: #f0eee9; border: 1px solid #dedbd5; border-radius: 7px; cursor: pointer; white-space: nowrap;">Imprimir resumen de la obra</button></div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+        <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #1a9be0;">{{ d.nro }} · {{ d.estado }}</span>
+          <span style="font-size: 19px; font-weight: 700;">{{ d.cliente }}</span>
+          <span style="font-size: 13px; color: #55524d; text-wrap: pretty;">{{ d.obra }}</span>
+        </div>
+        <div data-noprint="1" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button onClick="{{ d.onImportar }}" style="white-space: nowrap; padding: 7px 12px; font-family: inherit; font-size: 12px; font-weight: 600; color: #1b1a18; background: #ffffff; border: 1px solid #c9c5bd; border-radius: 6px; cursor: pointer;">Traer de la Agenda</button>
+          <button onClick="{{ onCerrar }}" style="white-space: nowrap; padding: 7px 12px; font-family: inherit; font-size: 12px; font-weight: 600; color: #6f6b64; background: #f0eee9; border: 1px solid #dedbd5; border-radius: 6px; cursor: pointer;">Cerrar ✕</button>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
+        <sc-for list="{{ d.kpis }}" as="k" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; background: #faf9f7; border: 1px solid #ebe8e2; border-radius: 8px;"><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6f6b64;">{{ k.n }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 15.5px; font-weight: 600; color: {{ k.vc }};">{{ k.v }}</span><span style="font-size: 11px; color: {{ k.sc }}; font-family: 'IBM Plex Mono', monospace;">{{ k.s }}</span></div>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;"><span style="font-size: 14px; font-weight: 700;">Comparación global · presupuestado vs. ejecutado</span><span style="font-size: 11.5px; color: #86817b; text-wrap: pretty;">Toda la obra · todos los montos con IVA incluido</span></div>
+        <div style="overflow-x: auto; border: 1px solid #dedbd5; border-radius: 8px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px;">
+            <thead>
+              <tr style="font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64; background: #f0eee9;">
+                <th style="padding: 9px 12px; text-align: left; font-weight: 600;">Concepto</th>
+                <th style="padding: 9px 12px; text-align: right; font-weight: 700; color: #1a6fb0;">Presupuestado</th>
+                <th style="padding: 9px 12px; text-align: right; font-weight: 700; color: #b4570f;">Ejecutado</th>
+                <th style="padding: 9px 12px; text-align: right; font-weight: 600;">Desvío</th>
+                <th style="padding: 9px 12px; text-align: left; font-weight: 600; width: 200px;">Consumido</th>
+                <th style="padding: 9px 12px; text-align: right; font-weight: 600;">Saldo disponible</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ d.glob }}" as="g" hint-placeholder-count="2">
+                <tr style="border-top: 1px solid #ece9e4;">
+                  <td style="padding: 10px 12px; font-weight: 600;">{{ g.n }}<div style="font-size: 11px; font-weight: 400; color: #86817b;">{{ g.s }}</div></td>
+                  <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ g.p }}</td>
+                  <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; font-weight: 600;">{{ g.e }}</td>
+                  <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; font-weight: 600; color: {{ g.dvC }};">{{ g.dv }}</td>
+                  <td style="padding: 10px 12px;"><div style="display: flex; align-items: center; gap: 8px;"><div style="flex: 1; height: 9px; background: #ece9e3; border-radius: 5px; overflow: hidden;"><div style="height: 100%; width: {{ g.barW }}; background: {{ g.barC }};"></div></div><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; min-width: 48px; text-align: right;">{{ g.pct }}</span></div></td>
+                  <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ g.saldoC }};">{{ g.saldo }}</td>
+                </tr>
+              </sc-for>
+              <tr style="border-top: 2px solid #1b1a18; background: #faf9f7; font-weight: 700;">
+                <td style="padding: 10px 12px;">Total obra</td>
+                <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ d.gT.p }}</td>
+                <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ d.gT.e }}</td>
+                <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ d.gT.dvC }};">{{ d.gT.dv }}</td>
+                <td style="padding: 10px 12px;"><div style="display: flex; align-items: center; gap: 8px;"><div style="flex: 1; height: 9px; background: #ece9e3; border-radius: 5px; overflow: hidden;"><div style="height: 100%; width: {{ d.gT.barW }}; background: {{ d.gT.barC }};"></div></div><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; min-width: 48px; text-align: right;">{{ d.gT.pct }}</span></div></td>
+                <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ d.gT.saldoC }};">{{ d.gT.saldo }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;"><span style="font-size: 14px; font-weight: 700;">Avance físico por rubro · ponderado por valor económico</span><span style="font-size: 11.5px; color: #86817b; text-wrap: pretty;">Cargá el % de avance de cada rubro · el avance de la obra se calcula según el peso de cada rubro</span></div>
+        <div style="overflow-x: auto; border: 1px solid #dedbd5; border-radius: 8px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px;">
+            <thead><tr style="font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64; background: #f0eee9;"><th style="padding: 9px 12px; text-align: left; font-weight: 600;">Rubro</th><th style="padding: 9px 12px; text-align: right; font-weight: 600;">Valor</th><th style="padding: 9px 12px; text-align: right; font-weight: 600;">Peso</th><th style="padding: 9px 12px; text-align: right; font-weight: 600; width: 110px;">Avance %</th><th style="padding: 9px 12px; text-align: left; font-weight: 600; width: 180px;">Progreso</th><th style="padding: 9px 12px; text-align: right; font-weight: 600;">Aporte a la obra</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ d.avRows }}" as="a" hint-placeholder-count="3">
+                <tr style="border-top: 1px solid #ece9e4;">
+                  <td style="padding: 8px 12px; font-weight: 600;">{{ a.nombre }}</td>
+                  <td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ a.valor }}</td>
+                  <td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ a.peso }}</td>
+                  <td style="padding: 6px 12px; text-align: right;"><input value="{{ a.av }}" onChange="{{ a.onAv }}" placeholder="0" inputmode="decimal" style="width: 70px; padding: 5px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-align: right; border: 1px solid #c9c5bd; border-radius: 5px;" /></td>
+                  <td style="padding: 8px 12px;"><div style="height: 9px; background: #ece9e3; border-radius: 5px; overflow: hidden;"><div style="height: 100%; width: {{ a.barW }}; background: #1a9be0;"></div></div></td>
+                  <td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">{{ a.aporte }}</td>
+                </tr>
+              </sc-for>
+              <tr style="border-top: 2px solid #1b1a18; background: #faf9f7; font-weight: 700;"><td style="padding: 9px 12px;">Avance de la obra</td><td style="padding: 9px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.avTot }}</td><td style="padding: 9px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace;">100 %</td><td></td><td style="padding: 9px 12px;"><div style="height: 9px; background: #ece9e3; border-radius: 5px; overflow: hidden;"><div style="height: 100%; width: {{ d.avBar }}; background: #1b1a18;"></div></div></td><td style="padding: 9px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 14px;">{{ d.avPct }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div data-noprint="1" style="display: flex; align-items: center; gap: 8px;"><label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;"><input type="checkbox" checked="{{ verInf }}" onChange="{{ onVerInf }}" style="width: 15px; height: 15px; margin: 0; accent-color: #1b1a18;" />Mostrar informe técnico de resultado</label></div>
+      <sc-if value="{{ verInf }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border: 1px solid #1b1a18; border-radius: 8px; break-inside: avoid;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 2px solid #1b1a18;"><span style="font-size: 15px; font-weight: 800; letter-spacing: 0.02em;">INFORME TÉCNICO · RESULTADO ECONÓMICO DE LA OBRA</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6f6b64;">{{ d.inf.fecha }}</span></div>
+        <p style="margin: 0; font-size: 13px; line-height: 1.55; text-wrap: pretty;">{{ d.inf.intro }}</p>
+        <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
+          <thead><tr style="font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64; border-bottom: 1px solid #1b1a18;"><th style="padding: 7px 12px; text-align: left; font-weight: 600;">Concepto</th><th style="padding: 7px 12px; text-align: right; font-weight: 600;">Proyectado</th><th style="padding: 7px 12px; text-align: right; font-weight: 600;">Ejecutado</th><th style="padding: 7px 12px; text-align: right; font-weight: 600;">Ahorro</th><th style="padding: 7px 12px; text-align: right; font-weight: 600;">% ahorro</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ d.inf.filas }}" as="f" hint-placeholder-count="2">
+              <tr style="border-bottom: 1px solid #ece9e4;"><td style="padding: 8px 12px; font-weight: 600;">{{ f.n }}</td><td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ f.p }}</td><td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ f.e }}</td><td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; font-weight: 700; color: {{ f.c }};">{{ f.a }}</td><td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ f.c }};">{{ f.pc }}</td></tr>
+            </sc-for>
+            <tr style="border-top: 2px solid #1b1a18; font-weight: 700;"><td style="padding: 8px 12px;">Total costo de obra</td><td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ d.inf.tP }}</td><td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap;">{{ d.inf.tE }}</td><td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ d.inf.tC }};">{{ d.inf.tA }}</td><td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ d.inf.tC }};">{{ d.inf.tPc }}</td></tr>
+          </tbody>
+        </table>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;">
+          <sc-for list="{{ d.inf.rent }}" as="k" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; background: #faf9f7; border: 1px solid #ebe8e2; border-radius: 6px;"><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6f6b64;">{{ k.n }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 700; color: {{ k.c }};">{{ k.v }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #86817b;">{{ k.s }}</span></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Conclusión</span>
+          <sc-for list="{{ d.inf.cbox }}" as="b" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid #dedbd5; border-left: 4px solid {{ b.c }}; border-radius: 6px; background: #ffffff;">
+              <span style="font-size: 12.5px; font-weight: 700;">{{ b.n }}</span>
+              <div style="display: flex; flex-direction: column; gap: 1px;"><span style="font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">{{ b.l1 }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;">{{ b.v1 }}</span></div>
+              <div style="display: flex; flex-direction: column; gap: 1px;"><span style="font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">{{ b.l2 }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;">{{ b.v2 }}</span></div>
+              <div style="display: flex; flex-direction: column; gap: 1px; text-align: right;"><span style="font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #86817b;">{{ b.l3 }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 700; color: {{ b.c }};">{{ b.v3 }}</span></div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ d.inf.parcial }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: #b4570f;">{{ d.inf.notaP }}</span></sc-if>
+        </div>
+      </div>
+      </sc-if>
+
+      <div data-noprint="1" style="display: flex; align-items: center; gap: 8px;"><label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;"><input type="checkbox" checked="{{ verRub }}" onChange="{{ onVerRub }}" style="width: 15px; height: 15px; margin: 0; accent-color: #1b1a18;" />Ver el detalle por rubro</label></div>
+
+      <sc-if value="{{ verRub }}" hint-placeholder-val="{{ false }}">
+      <div style="overflow-x: auto; border: 1px solid #dedbd5; border-radius: 8px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px; min-width: 1150px;">
+          <thead>
+            <tr style="font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64; background: #f0eee9;">
+              <th rowspan="2" style="padding: 8px 10px; text-align: left; font-weight: 600;">Rubro</th>
+              <th colspan="4" style="padding: 6px 8px; font-weight: 700; color: #1a6fb0; border-left: 1px solid #dedbd5;">Presupuestado (costo)</th>
+              <th colspan="4" style="padding: 6px 8px; font-weight: 700; color: #b4570f; border-left: 1px solid #dedbd5;">Ejecutado</th>
+              <th rowspan="2" style="padding: 8px 8px; text-align: right; font-weight: 600; border-left: 1px solid #dedbd5;">Desvío</th>
+              <th rowspan="2" style="padding: 8px 8px; text-align: right; font-weight: 600;">Avance físico</th>
+              <th rowspan="2" style="padding: 8px 8px; text-align: right; font-weight: 600;">Proyección</th>
+            </tr>
+            <tr style="font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: #86817b; background: #f6f5f2;">
+              <th style="padding: 5px 8px; text-align: right; font-weight: 600; border-left: 1px solid #dedbd5;">Mat.</th><th style="padding: 5px 8px; text-align: right; font-weight: 600;">M. obra</th><th style="padding: 5px 8px; text-align: right; font-weight: 600;">Otros</th><th style="padding: 5px 8px; text-align: right; font-weight: 600;">Total</th>
+              <th style="padding: 5px 8px; text-align: right; font-weight: 600; border-left: 1px solid #dedbd5;">Mat.</th><th style="padding: 5px 8px; text-align: right; font-weight: 600;">M. obra</th><th style="padding: 5px 8px; text-align: right; font-weight: 600;">Otros</th><th style="padding: 5px 8px; text-align: right; font-weight: 600;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ d.rubros }}" as="r" hint-placeholder-count="3">
+              <tr style="border-top: 1px solid #ebe8e2;">
+                <td style="padding: 7px 10px; max-width: 300px; font-weight: 600; text-wrap: pretty;">{{ r.nombre }}</td>
+                <td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; border-left: 1px solid #ebe8e2;">{{ r.pm }}</td><td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.po }}</td><td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.px }}</td><td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700;">{{ r.pt }}</td>
+                <td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; border-left: 1px solid #ebe8e2;">{{ r.em }}</td><td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.eo }}</td><td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ r.ex }}</td><td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700;">{{ r.et }}</td>
+                <td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: {{ r.dvC }}; border-left: 1px solid #ebe8e2; white-space: nowrap;">{{ r.dv }}</td>
+                <td style="padding: 5px 8px; text-align: right;"><div style="display: inline-flex; align-items: center; gap: 3px;"><input value="{{ r.av }}" onChange="{{ r.onAv }}" inputmode="numeric" style="width: 46px; padding: 4px 5px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 5px; background: #ffffff;" /><span style="font-size: 11px; color: #86817b;">%</span></div></td>
+                <td style="padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ r.pyC }};">{{ r.py }}</td>
+              </tr>
+            </sc-for>
+            <tr style="border-top: 2px solid #1b1a18; background: #faf9f7; font-weight: 700;">
+              <td style="padding: 8px 10px;">Total obra</td>
+              <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.tpm }}</td><td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.tpo }}</td><td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.tpx }}</td><td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.tpt }}</td>
+              <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.tem }}</td><td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.teo }}</td><td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.tex }}</td><td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.tet }}</td>
+              <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; color: {{ d.tdvC }}; white-space: nowrap;">{{ d.tdv }}</td>
+              <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace;">{{ d.tav }}</td>
+              <td style="padding: 8px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; white-space: nowrap; color: {{ d.tpyC }};">{{ d.tpy }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 14px; font-weight: 700;">Gastos ejecutados · {{ d.nG }}</span>
+          <span style="font-size: 11.5px; color: #86817b;">Cargá los montos con IVA incluido, tal cual la factura</span>
+        </div>
+        <div data-noprint="1" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; align-items: center; padding: 10px; background: #f4f9fd; border: 1px solid #c6dcf0; border-radius: 8px;">
+          <input type="date" value="{{ nf.f }}" onChange="{{ nf.onF }}" style="padding: 7px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" />
+          <select value="{{ nf.rub }}" onChange="{{ nf.onRub }}" style="min-width: 0; padding: 7px 6px; font-family: inherit; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;"><sc-for list="{{ d.opRub }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}">{{ o.n }}</option></sc-for></select>
+          <select value="{{ nf.tipo }}" onChange="{{ nf.onTipo }}" style="padding: 7px 6px; font-family: inherit; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;"><option value="mat">Material</option><option value="mo">Mano de obra</option><option value="flete">Flete / movilidad</option><option value="equipo">Equipos / alquiler</option><option value="sub">Subcontrato</option><option value="viat">Viáticos</option><option value="comb">Combustible</option><option value="otro">Otros</option></select>
+          <input value="{{ nf.conc }}" onInput="{{ nf.onConc }}" placeholder="Concepto" style="min-width: 0; padding: 7px 8px; font-family: inherit; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" />
+          <input value="{{ nf.prov }}" onInput="{{ nf.onProv }}" placeholder="Proveedor / personal" style="min-width: 0; padding: 7px 8px; font-family: inherit; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" />
+          <input value="{{ nf.fac }}" onInput="{{ nf.onFac }}" placeholder="Factura / recibo" style="min-width: 0; padding: 7px 8px; font-family: inherit; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" />
+          <input value="{{ nf.mTxt }}" onInput="{{ nf.onM }}" placeholder="Monto Gs." inputmode="numeric" style="min-width: 0; padding: 7px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" />
+          <button onClick="{{ nf.onAdd }}" style="padding: 8px 12px; font-family: inherit; font-size: 12px; font-weight: 700; color: #ffffff; background: #1a9be0; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;">+ Cargar</button>
+        </div>
+        <div style="overflow-x: auto; border: 1px solid #dedbd5; border-radius: 8px;">
+          <div style="overflow-x: auto;"><table style="width: 100%; border-collapse: collapse; font-size: 12px; min-width: 980px;">
+            <thead><tr style="background: #f0eee9; text-align: left; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;"><th style="padding: 7px 8px; font-weight: 600;">Fecha</th><th style="padding: 7px 8px; font-weight: 600;">Rubro</th><th style="padding: 7px 8px; font-weight: 600;">Tipo</th><th style="padding: 7px 8px; font-weight: 600;">Concepto</th><th style="padding: 7px 8px; font-weight: 600;">Proveedor</th><th style="padding: 7px 8px; font-weight: 600;">Factura</th><th style="padding: 7px 8px; font-weight: 600; text-align: right;">Monto</th><th data-noprint="1" style="padding: 7px 8px;"></th></tr></thead>
+            <tbody>
+              <sc-for list="{{ d.gastos }}" as="g" hint-placeholder-count="3">
+                <tr style="border-top: 1px solid #ebe8e2;">
+                  <td style="padding: 4px 6px;"><input type="date" value="{{ g.f }}" onChange="{{ g.onF }}" style="padding: 3px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;" /></td>
+                  <td style="padding: 4px 6px;"><select value="{{ g.rub }}" onChange="{{ g.onRub }}" style="max-width: 200px; padding: 3px 4px; font-family: inherit; font-size: 11.5px; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;"><sc-for list="{{ d.opRub }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}">{{ o.n }}</option></sc-for></select></td>
+                  <td style="padding: 4px 6px;"><select value="{{ g.tipo }}" onChange="{{ g.onTipo }}" style="padding: 3px 4px; font-family: inherit; font-size: 11.5px; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;"><option value="mat">Material</option><option value="mo">Mano de obra</option><option value="flete">Flete / movilidad</option><option value="equipo">Equipos / alquiler</option><option value="sub">Subcontrato</option><option value="viat">Viáticos</option><option value="comb">Combustible</option><option value="otro">Otros</option></select></td>
+                  <td style="padding: 4px 6px;"><input value="{{ g.conc }}" onChange="{{ g.onConc }}" style="width: 100%; min-width: 170px; box-sizing: border-box; padding: 4px 5px; font-family: inherit; font-size: 12px; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+                  <td style="padding: 4px 6px;"><input value="{{ g.prov }}" onChange="{{ g.onProv }}" placeholder="—" style="width: 100%; min-width: 120px; box-sizing: border-box; padding: 4px 5px; font-family: inherit; font-size: 12px; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+                  <td style="padding: 4px 6px;"><input value="{{ g.fac }}" onChange="{{ g.onFac }}" placeholder="—" style="width: 110px; box-sizing: border-box; padding: 4px 5px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; border: 1px solid transparent; border-radius: 5px; background: transparent;" style-focus="border-color: #c9c5bd; background: #ffffff; outline: none;" /></td>
+                  <td style="padding: 4px 6px; text-align: right;"><input value="{{ g.mTxt }}" onChange="{{ g.onM }}" inputmode="numeric" style="width: 110px; box-sizing: border-box; padding: 4px 5px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; border: 1px solid #dedbd5; border-radius: 5px; background: #ffffff;" /></td>
+                  <td data-noprint="1" style="padding: 4px 6px;"><button onClick="{{ g.onDel }}" title="Borrar gasto" style="padding: 4px 8px; font-family: inherit; font-size: 12px; color: #a3261c; background: #ffffff; border: 1px solid #e3b5b0; border-radius: 5px; cursor: pointer;">✕</button></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table></div>
+          <sc-if value="{{ d.sinG }}" hint-placeholder-val="{{ false }}"><div style="padding: 18px; text-align: center; font-size: 12.5px; color: #86817b;">Sin gastos cargados. Cargalos arriba o traelos de la Agenda.</div></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ tabLibro }}" hint-placeholder-val="{{ false }}">
+    <div data-noprint="1" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <input value="{{ lf.q }}" onInput="{{ lf.onQ }}" placeholder="Buscar concepto, proveedor, factura, rubro…" style="flex: 1 1 240px; min-width: 0; padding: 9px 12px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff;" />
+      <select value="{{ lf.obra }}" onChange="{{ lf.onObra }}" style="padding: 9px 10px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff; max-width: 280px;"><sc-for list="{{ lObras }}" as="o" hint-placeholder-count="1"><option value="{{ o.v }}">{{ o.n }}</option></sc-for></select>
+      <select value="{{ lf.tipo }}" onChange="{{ lf.onTipo }}" style="padding: 9px 10px; font-family: inherit; font-size: 13px; border: 1px solid #c9c5bd; border-radius: 7px; background: #ffffff;"><option value="">Todos los tipos</option><option value="mat">Material</option><option value="mo">Mano de obra</option><option value="flete">Flete / movilidad</option><option value="equipo">Equipos / alquiler</option><option value="sub">Subcontrato</option><option value="viat">Viáticos</option><option value="comb">Combustible</option><option value="otro">Otros</option></select>
+      <label style="display: flex; align-items: center; gap: 5px; font-size: 12px; color: #6f6b64;">Desde<input type="date" value="{{ lf.desde }}" onChange="{{ lf.onDesde }}" style="padding: 7px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" /></label>
+      <label style="display: flex; align-items: center; gap: 5px; font-size: 12px; color: #6f6b64;">Hasta<input type="date" value="{{ lf.hasta }}" onChange="{{ lf.onHasta }}" style="padding: 7px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1px solid #c9c5bd; border-radius: 6px; background: #ffffff;" /></label>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <span style="padding: 7px 12px; font-size: 13px; font-weight: 700; color: #ffffff; background: #1b1a18; border-radius: 7px;">Total: <span style="font-family: 'IBM Plex Mono', monospace;">{{ lTot }}</span> · {{ lN }} gastos</span>
+      <sc-for list="{{ lChips }}" as="c" hint-placeholder-count="3"><span style="padding: 6px 10px; font-size: 12px; color: #1b1a18; background: #ffffff; border: 1px solid #dedbd5; border-radius: 7px; white-space: nowrap;">{{ c.n }}: <b style="font-family: 'IBM Plex Mono', monospace;">{{ c.v }}</b></span></sc-for>
+    </div>
+    <div style="background: #ffffff; border: 1px solid #dedbd5; border-radius: 10px; overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1100px;">
+        <thead><tr style="background: #f0eee9; text-align: left; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: #6f6b64;"><th style="padding: 8px 8px; font-weight: 600; padding-left: 10px;">Fecha</th><th style="padding: 8px 8px; font-weight: 600;">Obra</th><th style="padding: 8px 8px; font-weight: 600;">Rubro</th><th style="padding: 8px 8px; font-weight: 600;">Tipo</th><th style="padding: 8px 8px; font-weight: 600;">Concepto</th><th style="padding: 8px 8px; font-weight: 600;">Proveedor</th><th style="padding: 8px 8px; font-weight: 600;">Factura</th><th style="padding: 8px 8px; font-weight: 600; text-align: right;">Monto Gs.</th><th data-noprint="1" style="padding: 8px 8px; font-weight: 600;"></th></tr></thead>
+        <tbody>
+          <sc-for list="{{ lFilas }}" as="g" hint-placeholder-count="6">
+            <tr>
+              <td style="padding: 7px 8px; border-top: 1px solid #ebe8e2; padding-left: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap;">{{ g.f }}</td>
+              <td style="padding: 7px 8px; border-top: 1px solid #ebe8e2;"><div style="display: flex; flex-direction: column; gap: 1px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 600;">{{ g.nro }}</span><span style="font-size: 11.5px; color: #6f6b64;">{{ g.cli }}</span></div></td>
+              <td style="padding: 7px 8px; border-top: 1px solid #ebe8e2; font-size: 12px;">{{ g.rub }}</td>
+              <td style="padding: 7px 8px; border-top: 1px solid #ebe8e2; white-space: nowrap;">{{ g.tipo }}</td>
+              <td style="padding: 7px 8px; border-top: 1px solid #ebe8e2;"><div style="display: flex; flex-direction: column; gap: 1px;"><span>{{ g.conc }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #86817b;">{{ g.cantPu }}</span></div></td>
+              <td style="padding: 7px 8px; border-top: 1px solid #ebe8e2;">{{ g.prov }}</td>
+              <td style="padding: 7px 8px; border-top: 1px solid #ebe8e2; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px;">{{ g.fac }}</td>
+              <td style="padding: 7px 8px; border-top: 1px solid #ebe8e2; font-family: 'IBM Plex Mono', monospace; text-align: right; font-weight: 700; white-space: nowrap;">{{ g.m }}</td>
+              <td data-noprint="1" style="padding: 7px 8px; border-top: 1px solid #ebe8e2; white-space: nowrap;"><div style="display: flex; gap: 5px;"><button onClick="{{ g.onVer }}" title="Abrir la obra" style="padding: 4px 8px; font-family: inherit; font-size: 11.5px; font-weight: 600; color: #1a5fa0; background: #eef5fc; border: 1px solid #c6dcf0; border-radius: 5px; cursor: pointer;">Ver obra</button><button onClick="{{ g.onDel }}" title="Borrar gasto" style="padding: 4px 8px; font-family: inherit; font-size: 12px; color: #a3261c; background: #ffffff; border: 1px solid #e3b5b0; border-radius: 5px; cursor: pointer;">✕</button></div></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <sc-if value="{{ lVacio }}" hint-placeholder-val="{{ false }}"><div style="padding: 24px; text-align: center; font-size: 13px; color: #86817b;">No hay gastos con ese filtro. Cargalos en el recuadro naranja de arriba.</div></sc-if>
+    </div>
+  </sc-if>
+  <span data-noprint="1" style="font-size: 11.5px; color: #86817b; text-wrap: pretty;">Todos los montos con IVA incluido (10 %). Costo presupuestado = costo directo de los rubros incluidos (materiales con desperdicio, mano de obra, flete, equipos, subcontratos y varios). Proyección al cierre = ejecutado ÷ avance físico; si no hay avance cargado se toma el mayor entre ejecutado y presupuestado. Todo se guarda solo.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KC = 'twg-computo-v1';
+const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const N = (v) => { let s = String(v == null ? '' : v).replace(/Gs\.?/i, '').replace(/\s/g, ''); if (!s) return 0; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); const n = parseFloat(s); return isFinite(n) ? n : 0; };
+const GS = (n) => (n < 0 ? '−' : '') + 'Gs. ' + Math.round(Math.abs(n)).toLocaleString('es-PY').replace(/,/g, '.');
+const MIL = (n) => Math.round(n).toLocaleString('es-PY').replace(/,/g, '.');
+const PC = (n) => (isFinite(n) ? (Math.round(n * 10) / 10).toString().replace('.', ',') + ' %' : '—');
+const TIPOS = [['mat', 'Material'], ['mo', 'Mano de obra'], ['flete', 'Flete / movilidad'], ['equipo', 'Equipos / alquiler'], ['sub', 'Subcontrato'], ['viat', 'Viáticos'], ['comb', 'Combustible'], ['otro', 'Otros']]; const TN = Object.fromEntries(TIPOS);
+const ECOL = { 'EN EJECUCION': ['#1a5fa0', '#dcebf8'], 'APROBADO': ['#2e7d4f', '#ddf1e4'], 'FINALIZADO': ['#55524d', '#e6e3dd'], 'ENVIADO': ['#b4570f', '#fdecd9'], 'EN VERIFICACION': ['#7a4fb0', '#ece3f7'], 'BORRADOR': ['#6f6b64', '#f0eee9'] };
+class Component extends DCLogic {
+  state = { q: '', cli: '', est: { 'EN EJECUCION': true, 'APROBADO': true, 'FINALIZADO': true }, sel: '', data: leer(KC, {}), nf: { f: '', rub: '', tipo: 'mat', conc: '', prov: '', fac: '', m: '' }, tab: 'obras', qMsg: '', qf: { buscar: '', obra: '', rub: '', tipo: 'mat', f: '', conc: '', prov: '', fac: '', cant: '', pu: '', m: '' }, lf: { q: '', obra: '', tipo: '', desde: '', hasta: '' } };
+  componentDidMount() { let id = ''; try { id = new URLSearchParams(location.search).get('obra') || ''; } catch (e) {} if (!id) return;
+    const it = ((leer('twg-archivo-presupuestos-v1', { items: [] }).items) || []).find(i => i && i.id === id); if (!it) return;
+    const e = it.estado || (it.datos || {}).estado || 'BORRADOR';
+    this.setState({ sel: id, tab: 'obras', est: { ...this.state.est, [e]: true }, qf: { ...this.state.qf, obra: id, rub: '' } }); }
+  guardar(data) { this.setState({ data }); try { localStorage.setItem(KC, JSON.stringify(data)); } catch (e) {} }
+  hoy() { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  presu(it) { const d = it.datos || {}; const rs = (d.rubros || []).filter(r => r && r.incluir !== false).map(r => {
+      const m = (r.mats || []).reduce((s, x) => s + N(x.cant) * N(x.costo) * (1 + N(x.desp) / 100), 0);
+      const o = (r.mos || []).reduce((s, x) => s + (N(x.pers) || 1) * N(x.horas) * N(x.vh), 0);
+      const x = N(r.flete) + N(r.equipos) + N(r.subcontratos) + N(r.varios);
+      const F = 1.1; return { id: String(r.id), nombre: r.nombre || 'Rubro', m: m * F, o: o * F, x: x * F, t: (m + o + x) * F, raw: r }; });
+    const total = N(String(it.total || '').replace(/[^\d,]/g, '')); const iva = d.iva == null || d.iva === '' ? 10 : N(d.iva);
+    return { rs, venta: iva ? total : total * 1.1, costo: rs.reduce((s, r) => s + r.t, 0) }; }
+  ejec(pid, rs) { const o = this.state.data[pid] || {}, G = o.gastos || [], av = o.av || {};
+    const by = {}; rs.forEach(r => { by[r.id] = { m: 0, o: 0, x: 0 }; });
+    G.forEach(g => { const b = by[g.rub] || (by[g.rub] = { m: 0, o: 0, x: 0 }); b[g.tipo === 'mo' ? 'o' : (!g.tipo || g.tipo === 'mat') ? 'm' : 'x'] += N(g.m); });
+    const vc = G.reduce((s, g) => s + (g.tipo === 'viat' || g.tipo === 'comb' ? N(g.m) : 0), 0);
+    return { G, av, by, vc }; }
+  desdeAgenda(it, rs) { const ac = (leer('twg-agenda-costos-v1', {}) || {})[it.id]; if (!ac) return []; const out = [], f = this.hoy(); let k = 0;
+    Object.entries(ac).forEach(([key, v]) => { if (key === '__extra' || !v) return; const [rid, t, idx] = key.split('|'); const r = rs.find(x => x.id === rid); if (!r) return;
+      if (t === 'm') { const ln = (r.raw.mats || [])[(+idx || 1) - 1]; if (!ln) return; const c = v.cant != null && v.cant !== '' ? N(v.cant) : N(ln.cant), pu = v.pu != null && v.pu !== '' ? N(v.pu) : N(ln.costo); out.push({ f, rub: rid, tipo: 'mat', conc: ln.desc || 'Material', prov: v.prov || '', fac: '', m: String(Math.round(c * pu)), ag: key }); }
+      else if (t === 'x') { const val = N(v.m ?? v.monto ?? v.pu ?? r.raw[idx]); if (val) out.push({ f, rub: rid, tipo: 'otro', conc: idx === 'flete' ? 'Flete' : idx, prov: v.prov || '', fac: '', m: String(Math.round(val)), ag: key }); } });
+    Object.entries(ac.__extra || {}).forEach(([rid, arr]) => (arr || []).forEach(x => { const val = N(x.cant || 1) * N(x.pu); if (val) out.push({ f, rub: rid, tipo: x.tipo === 'mo' ? 'mo' : x.tipo === 'otro' ? 'otro' : 'mat', conc: x.desc || 'Gasto', prov: x.prov || '', fac: '', m: String(Math.round(val)), ag: 'x:' + x.id }); }));
+    return out.map(g => ({ ...g, id: 'g' + Date.now().toString(36) + (k++) })); }
+  importar(items, data) { let n = 0; const D = { ...data };
+    items.forEach(it => { const { rs } = this.presu(it); const nuevos = this.desdeAgenda(it, rs); if (!nuevos.length) return; const o = { ...(D[it.id] || {}) }; const ya = new Set((o.gastos || []).map(g => g.ag).filter(Boolean)); const add = nuevos.filter(g => !ya.has(g.ag)); if (!add.length) return; o.gastos = (o.gastos || []).concat(add); D[it.id] = o; n += add.length; });
+    this.guardar(D); alert(n ? 'Se cargaron ' + n + ' gastos desde la Agenda.' : 'No hay costos nuevos en la Agenda para traer.'); }
+  renderVals() {
+    const { q, cli, est, sel, data, nf } = this.state; const A = leer('twg-archivo-presupuestos-v1', { items: [] }); const items = (A.items || []).filter(i => i && i.datos);
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cnt = {}; items.forEach(i => { const e = i.estado || i.datos.estado || 'BORRADOR'; cnt[e] = (cnt[e] || 0) + 1; });
+    const ests = ['EN EJECUCION', 'APROBADO', 'FINALIZADO', 'EN VERIFICACION', 'ENVIADO', 'BORRADOR'];
+    const vis = items.filter(i => { const e = i.estado || i.datos.estado || 'BORRADOR'; return est[e] && (!cli || (i.datos.cliente || i.cliente) === cli) && (!q || (() => { const t = norm([i.nro, i.datos.cliente, i.datos.obra].join(' ')); return norm(q).split(/\s+/).filter(Boolean).every(w => t.includes(w)); })()); });
+    const calc = (it) => { const P = this.presu(it), E = this.ejec(it.id, P.rs); let ce = 0, cp = P.costo, ganado = 0, proy = 0;
+      const rows = P.rs.map(r => { const b = E.by[r.id] || { m: 0, o: 0, x: 0 }, et = b.m + b.o + b.x, avs = E.av[r.id], av = avs === '' || avs == null ? null : Math.max(0, Math.min(100, N(avs)));
+        const py = av ? et / (av / 100) : Math.max(et, r.t); ce += et; proy += py; ganado += r.t * (av || 0) / 100; return { r, b, et, av, py }; });
+      const gb = { m: 0, o: 0, x: 0 }; Object.keys(E.by).filter(k => !P.rs.some(r => r.id === k)).forEach(k => { const b = E.by[k]; gb.m += b.m; gb.o += b.o; gb.x += b.x; }); const gt = gb.m + gb.o + gb.x;
+      if (gt) { rows.push({ r: { id: 'gen', nombre: 'Gastos generales de la obra (sin rubro)', m: 0, o: 0, x: 0, t: 0 }, b: gb, et: gt, av: null, py: gt }); ce += gt; proy += gt; }
+      const avG = cp ? ganado / cp * 100 : 0; return { P, E, rows, ce, cp, proy, avG, mp: P.venta ? (P.venta - cp) / P.venta * 100 : NaN, mr: P.venta ? (P.venta - proy) / P.venta * 100 : NaN }; };
+    const C = vis.map(it => ({ it, c: calc(it) }));
+    const sum = (f) => C.reduce((s, x) => s + f(x.c), 0); const V = sum(c => c.P.venta), CP = sum(c => c.cp), CE = sum(c => c.ce), PR = sum(c => c.proy);
+    const mpG = V ? (V - CP) / V * 100 : NaN, mrG = V ? (V - PR) / V * 100 : NaN, sobre = C.filter(x => x.c.proy > x.c.cp * 1.0001).length;
+    const colM = (m, ref) => !isFinite(m) ? '#86817b' : m < 0 ? '#b3261e' : (isFinite(ref) && m < ref - 5) ? '#b4570f' : '#2e7d4f';
+    const kpis = [
+      { n: 'Obras en análisis', v: String(C.length), s: 'según los estados elegidos', c: '#1b1a18', vc: '#1b1a18' },
+      { n: 'Venta con IVA', v: GS(V), s: 'suma de las obras', c: '#1a9be0', vc: '#1b1a18' },
+      { n: 'Costo presupuestado', v: GS(CP), s: 'margen previsto ' + PC(mpG), c: '#1a6fb0', vc: '#1b1a18' },
+      { n: 'Costo ejecutado', v: GS(CE), s: CP ? PC(CE / CP * 100) + ' del presupuestado' : '—', c: '#f26b21', vc: '#1b1a18' },
+      { n: 'Proyección al cierre', v: GS(PR), s: 'desvío ' + GS(PR - CP), c: PR > CP ? '#b3261e' : '#2e7d4f', vc: PR > CP ? '#b3261e' : '#2e7d4f' },
+      { n: 'Margen real proyectado', v: PC(mrG), s: sobre + (sobre === 1 ? ' obra' : ' obras') + ' sobre el costo previsto', c: colM(mrG, mpG), vc: colM(mrG, mpG) } ];
+    const obras = C.sort((a, b) => (b.c.ce ? 1 : 0) - (a.c.ce ? 1 : 0) || (b.it.nro || '').localeCompare(a.it.nro || '')).map(({ it, c }) => { const e = it.estado || it.datos.estado || 'BORRADOR', ec = ECOL[e] || ECOL.BORRADOR, pct = c.cp ? c.ce / c.cp * 100 : 0;
+      const barC = pct > 100 ? '#b3261e' : pct > (c.avG || 0) + 10 && c.avG ? '#b4570f' : '#1a9be0';
+      return { nro: it.nro, cliente: it.datos.cliente || it.cliente || '—', obra: it.datos.obra || it.obra || '', estado: e, ec: ec[0], eb: ec[1], venta: GS(c.P.venta), cp: GS(c.cp), ce: c.ce ? GS(c.ce) : '—',
+        pct: c.ce ? PC(pct) : '—', barW: Math.min(100, pct) + '%', barC, av: c.avG ? PC(c.avG) : '—', proy: GS(c.proy), proyC: c.proy > c.cp * 1.0001 ? '#b3261e' : '#1b1a18', mp: PC(c.mp), mr: PC(c.mr), mrC: colM(c.mr, c.mp),
+        bg: sel === it.id ? '#eaf4fc' : '#ffffff', onSel: () => this.setState({ sel: sel === it.id ? '' : it.id, nf: { ...nf, rub: '' } }) }; });
+    let d = {}; const S = items.find(i => i.id === sel);
+    if (S) { const c = calc(S), P = c.P; const setD = (fn) => { const D = { ...this.state.data }, o = { ...(D[S.id] || {}) }; fn(o); D[S.id] = o; this.guardar(D); };
+      const opRub = P.rs.map((r, i) => ({ v: r.id, n: String(i + 1).padStart(2, '0') + ' · ' + (r.nombre.length > 60 ? r.nombre.slice(0, 58) + '…' : r.nombre) })).concat([{ v: 'gen', n: 'General de la obra (sin rubro)' }]);
+      const rub0 = nf.rub || 'gen';
+      const tot = (f) => c.rows.reduce((s, x) => s + f(x), 0); const tdv = c.ce - c.cp;
+      const setG = (id, k, val) => setD(o => { o.gastos = (o.gastos || []).map(g => g.id === id ? { ...g, [k]: val } : g); });
+      d = { nro: S.nro, estado: S.estado || S.datos.estado, cliente: S.datos.cliente || '—', obra: S.datos.obra || '',
+        ...(() => { const av = c.avG || 0, f = av / 100, mpG = P.venta - c.cp, vg = P.venta * f, cpG = c.cp * f, mrG = vg - c.ce, dif = cpG - c.ce, gc = (v) => v < 0 ? '#b3261e' : '#2e7d4f';
+          const tot = P.rs.reduce((s, r) => s + r.t, 0) || 1, avs = (this.state.data[S.id] || {}).av || {};
+          return { kpis: [
+            { n: 'Venta con IVA', v: GS(P.venta), vc: '#1b1a18', s: '', sc: '#86817b' },
+            { n: 'Costo presupuestado', v: GS(c.cp), vc: '#1a6fb0', s: '', sc: '#86817b' },
+            { n: 'Costo ejecutado', v: GS(c.ce), vc: '#b4570f', s: c.cp ? PC(c.ce / c.cp * 100) + ' del presupuestado' : '', sc: '#86817b' },
+            { n: 'Avance físico', v: av ? PC(av) : '0 %', vc: '#1b1a18', s: 'ponderado por rubro', sc: '#86817b' },
+            { n: 'Margen proyectado en la venta', v: GS(mpG), vc: '#1b1a18', s: P.venta ? PC(mpG / P.venta * 100) + ' de la venta' : '', sc: '#86817b' },
+            { n: 'Margen real conseguido', v: (c.cp - c.ce > 0 ? '+' : '') + GS(c.cp - c.ce), vc: gc(c.cp - c.ce), s: c.cp ? 'costo proyectado − ejecutado · ' + PC((c.cp - c.ce) / c.cp * 100) : '', sc: '#86817b' },
+            { n: 'Diferencia proyectado vs. ejecutado', v: av ? (dif > 0 ? '+' : '') + GS(dif) : '—', vc: av ? gc(dif) : '#86817b', s: av ? (dif >= 0 ? 'ahorro sobre lo avanzado' : 'sobrecosto sobre lo avanzado') : '', sc: '#86817b' } ],
+            avRows: P.rs.map(r => { const a = avs[r.id] == null || avs[r.id] === '' ? 0 : Math.max(0, Math.min(100, N(avs[r.id]))), w = r.t / tot * 100;
+              return { nombre: r.nombre, valor: MIL(r.t), peso: PC(w), av: avs[r.id] == null ? '' : String(avs[r.id]), barW: a + '%', aporte: PC(w * a / 100),
+                onAv: (e) => setD(o => { o.av = { ...(o.av || {}), [r.id]: e.target.value.replace(/[^\d,.]/g, '') }; }) }; }),
+            avTot: MIL(tot), avPct: PC(av), avBar: Math.min(100, av) + '%',
+            inf: (() => { const pO = c.rows.reduce((s, x) => s + x.r.o, 0), pM = c.cp - pO, eO = c.rows.reduce((s, x) => s + x.b.o, 0), eM = c.ce - eO;
+              const col = (v) => v < 0 ? '#b3261e' : '#2e7d4f', sg = (v) => (v > 0 ? '+' : '') + MIL(v), fl = (n, p, e) => ({ n, p: MIL(p), e: MIL(e), a: sg(p - e), pc: p ? PC((p - e) / p * 100) : '—', c: col(p - e) });
+              const uP = P.venta - c.cp, uR = P.venta - c.ce, mP = P.venta ? uP / P.venta * 100 : 0, mR = P.venta ? uR / P.venta * 100 : 0, aho = c.cp - c.ce;
+              const hoy = new Date(), fecha = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0') + '/' + hoy.getFullYear();
+              const mejor = (nm, p, e) => p - e > 0 ? nm + ' con un ahorro de Gs. ' + MIL(p - e) + ' (' + PC((p - e) / p * 100) + ')' : nm + ' con un sobrecosto de Gs. ' + MIL(e - p);
+              return { fecha: 'Fecha de emisión ' + fecha,
+                intro: 'Obra ' + S.nro + ' · ' + (S.datos.cliente || '') + (S.datos.obra ? ' · ' + S.datos.obra : '') + '. Avance físico ponderado: ' + PC(av) + '. Se compara el costo proyectado en el presupuesto con el costo efectivamente ejecutado, con IVA incluido.',
+                filas: [fl('Materiales e insumos', pM, eM), fl('Mano de obra', pO, eO)], tP: MIL(c.cp), tE: MIL(c.ce), tA: sg(aho), tPc: c.cp ? PC(aho / c.cp * 100) : '—', tC: col(aho),
+                rent: [{ n: 'Venta con IVA', v: GS(P.venta), s: '', c: '#1b1a18' }, { n: 'Utilidad proyectada', v: GS(uP), s: PC(mP) + ' de la venta', c: '#1a6fb0' }, { n: 'Utilidad final', v: GS(uR), s: PC(mR) + ' de la venta', c: col(uR) }, { n: 'Mejora de rentabilidad', v: sg(uR - uP), s: (mR - mP >= 0 ? '+' : '') + PC(mR - mP) + ' puntos de margen', c: col(uR - uP) }],
+                cbox: [
+                  { n: 'Materiales e insumos', l1: 'Proyectado', v1: MIL(pM), l2: 'Ejecutado', v2: MIL(eM), l3: pM - eM >= 0 ? 'Ahorro' : 'Sobrecosto', v3: sg(pM - eM) + (pM ? ' · ' + PC((pM - eM) / pM * 100) : ''), c: col(pM - eM) },
+                  { n: 'Mano de obra', l1: 'Proyectado', v1: MIL(pO), l2: 'Ejecutado', v2: MIL(eO), l3: pO - eO >= 0 ? 'Ahorro' : 'Sobrecosto', v3: sg(pO - eO) + (pO ? ' · ' + PC((pO - eO) / pO * 100) : ''), c: col(pO - eO) },
+                  { n: 'Costo total de obra', l1: 'Proyectado', v1: MIL(c.cp), l2: 'Ejecutado', v2: MIL(c.ce), l3: aho >= 0 ? 'Ahorro' : 'Sobrecosto', v3: sg(aho) + (c.cp ? ' · ' + PC(aho / c.cp * 100) : ''), c: col(aho) },
+                  { n: 'Rentabilidad', l1: 'Margen previsto', v1: PC(mP), l2: 'Margen final', v2: PC(mR), l3: 'Diferencia', v3: (mR - mP >= 0 ? '+' : '') + PC(mR - mP), c: col(mR - mP) } ],
+                parcial: av < 100, notaP: 'Resultado parcial: la obra registra ' + PC(av) + ' de avance y puede tener gastos pendientes de carga.',
+                concl: 'La gestión de la obra cerró ' + mejor('materiales e insumos', pM, eM) + ' y ' + mejor('mano de obra', pO, eO) + '. El costo total ejecutado fue Gs. ' + MIL(c.ce) + ' frente a Gs. ' + MIL(c.cp) + ' proyectados, lo que lleva la utilidad final a Gs. ' + MIL(uR) + ' (' + PC(mR) + ' sobre la venta), frente al ' + PC(mP) + ' previsto.' + (av < 100 ? ' Resultado parcial: la obra registra ' + PC(av) + ' de avance y puede tener gastos pendientes de carga.' : '') }; })() }; })(),
+        rubros: c.rows.map(({ r, b, et, av, py }) => { const dv = et - r.t; return { nombre: r.nombre, pm: MIL(r.m), po: MIL(r.o), px: MIL(r.x), pt: MIL(r.t), em: b.m ? MIL(b.m) : '—', eo: b.o ? MIL(b.o) : '—', ex: b.x ? MIL(b.x) : '—', et: et ? MIL(et) : '—',
+          dv: et ? (dv > 0 ? '+' : '') + MIL(dv) : '—', dvC: !et ? '#86817b' : dv > 0 ? '#b3261e' : '#2e7d4f', av: av == null ? '' : String(av), onAv: (e) => setD(o => { o.av = { ...(o.av || {}), [r.id]: e.target.value.replace(/[^\d,.]/g, '') }; }),
+          py: MIL(py), pyC: py > r.t * 1.0001 ? '#b3261e' : '#1b1a18' }; }),
+        tpm: MIL(tot(x => x.r.m)), tpo: MIL(tot(x => x.r.o)), tpx: MIL(tot(x => x.r.x)), tpt: MIL(c.cp), tem: MIL(tot(x => x.b.m)), teo: MIL(tot(x => x.b.o)), tex: MIL(tot(x => x.b.x)), tet: MIL(c.ce),
+        ...(() => { const pM = tot(x => x.r.m) + tot(x => x.r.x), pO = tot(x => x.r.o), eV = c.E.vc || 0, eM = tot(x => x.b.m) + tot(x => x.b.x) - eV, eO = tot(x => x.b.o);
+          const fila = (n, s, p, e) => { if (p == null) return { n, s, p: '—', e: e ? MIL(e) : '—', dv: '—', dvC: '#86817b', pct: '—', barW: '0%', barC: '#1a9be0', saldo: '—', saldoC: '#86817b' }; const dv = e - p, pc = p ? e / p * 100 : (e ? 100 : 0); return { n, s, p: MIL(p), e: e ? MIL(e) : '—', dv: e ? (dv > 0 ? '+' : '') + MIL(dv) : '—', dvC: !e ? '#86817b' : dv > 0 ? '#b3261e' : '#2e7d4f', pct: p ? PC(pc) : '—', barW: Math.min(100, pc) + '%', barC: pc > 100 ? '#b3261e' : pc > 85 ? '#b4570f' : '#1a9be0', saldo: (p - e < 0 ? '' : '') + MIL(p - e), saldoC: p - e < 0 ? '#b3261e' : '#2e7d4f' }; };
+          return { glob: [fila('Materiales e insumos', 'Materiales, insumos, flete, equipos y otros gastos (presupuesto incluye viáticos)', pM, eM), fila('Mano de obra', 'Jornales, contratistas y subcontratos de mano de obra', pO, eO), fila('Viáticos y combustible', 'Comidas, estadías y combustible · el presupuesto no los separa', null, eV)], gT: fila('Total', '', pM + pO, eM + eO + eV) }; })(),
+        tdv: (tdv > 0 ? '+' : '') + MIL(tdv), tdvC: tdv > 0 ? '#b3261e' : '#2e7d4f', tav: c.avG ? PC(c.avG) : '—', tpy: MIL(c.proy), tpyC: c.proy > c.cp * 1.0001 ? '#b3261e' : '#1b1a18',
+        opRub, nG: String(c.E.G.length), sinG: c.E.G.length === 0, onImportar: () => this.importar([S], this.state.data),
+        gastos: c.E.G.slice().sort((a, b) => (b.f || '').localeCompare(a.f || '')).map(g => ({ ...g, mTxt: MIL(N(g.m)), onF: (e) => setG(g.id, 'f', e.target.value), onRub: (e) => setG(g.id, 'rub', e.target.value), onTipo: (e) => setG(g.id, 'tipo', e.target.value), onConc: (e) => setG(g.id, 'conc', e.target.value), onProv: (e) => setG(g.id, 'prov', e.target.value), onFac: (e) => setG(g.id, 'fac', e.target.value), onM: (e) => setG(g.id, 'm', e.target.value.replace(/\D/g, '')), onDel: () => { if (confirm('¿Borrar este gasto?')) setD(o => { o.gastos = (o.gastos || []).filter(x => x.id !== g.id); }); } })) };
+      var nfv = { ...nf, f: nf.f || this.hoy(), rub: rub0, mTxt: nf.m ? MIL(N(nf.m)) : '',
+        onF: (e) => this.setState({ nf: { ...this.state.nf, f: e.target.value } }), onRub: (e) => this.setState({ nf: { ...this.state.nf, rub: e.target.value } }), onTipo: (e) => this.setState({ nf: { ...this.state.nf, tipo: e.target.value } }),
+        onConc: (e) => this.setState({ nf: { ...this.state.nf, conc: e.target.value } }), onProv: (e) => this.setState({ nf: { ...this.state.nf, prov: e.target.value } }), onFac: (e) => this.setState({ nf: { ...this.state.nf, fac: e.target.value } }), onM: (e) => this.setState({ nf: { ...this.state.nf, m: e.target.value.replace(/\D/g, '') } }),
+        onAdd: () => { const x = this.state.nf; if (!N(x.m)) { alert('Cargá el monto del gasto.'); return; } setD(o => { o.gastos = (o.gastos || []).concat([{ id: 'g' + Date.now().toString(36), f: x.f || this.hoy(), rub: x.rub || rub0, tipo: x.tipo || 'mat', conc: x.conc || '', prov: x.prov || '', fac: x.fac || '', m: x.m }]); }); this.setState({ nf: { ...x, conc: '', fac: '', m: '' } }); } }; }
+    const qf = this.state.qf, ordE = { 'EN EJECUCION': 0, 'APROBADO': 1, 'FINALIZADO': 2, 'EN VERIFICACION': 3, 'ENVIADO': 4 };
+    const corto = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+    const qWords = norm(qf.buscar).split(/\s+/).filter(Boolean), qHay = (i) => { const t = norm([i.nro, i.datos.cliente, i.datos.obra, i.estado || i.datos.estado].join(' ')); return qWords.every(w => t.includes(w)); };
+    const qItems = items.filter(qHay).sort((a, b) => ((ordE[a.estado || a.datos.estado] ?? 9) - (ordE[b.estado || b.datos.estado] ?? 9)) || (b.nro || '').localeCompare(a.nro || ''));
+    const qObra = items.find(i => i.id === qf.obra), qRs = qObra ? this.presu(qObra).rs : [];
+    const qRub = qf.rub && (qf.rub === 'gen' || qRs.some(r => r.id === qf.rub)) ? qf.rub : ((qRs[0] || {}).id || 'gen');
+    const setQ = (k, fn) => (e) => { const v = fn ? fn(e.target.value) : e.target.value; const n = { ...this.state.qf, [k]: v }; if ((k === 'cant' || k === 'pu') && N(n.cant) && N(n.pu)) n.m = String(Math.round(N(n.cant) * N(n.pu))); if (k === 'obra') n.rub = ''; this.setState({ qf: n }); };
+    const qv = { ...qf, f: qf.f || this.hoy(), rub: qRub, mTxt: qf.m ? MIL(N(qf.m)) : '', puTxt: qf.pu ? MIL(N(qf.pu)) : '',
+      obras: (qObra && qItems.indexOf(qObra) < 0 ? [qObra] : []).concat(qItems).slice(0, 300).reduce((acc, i) => acc.concat([{ v: i.id, n: i.nro + ' · ' + corto(i.datos.cliente, 22) + ' · ' + corto(i.datos.obra, 46) + ' · ' + (i.estado || i.datos.estado || '') }]), [{ v: '', n: qItems.length ? '— Elegí la obra (' + qItems.length + ') —' : 'Sin resultados' }]),
+      rubros: qRs.map((r, i) => ({ v: r.id, n: String(i + 1).padStart(2, '0') + ' · ' + corto(r.nombre, 60) })).concat([{ v: 'gen', n: '00 · Gastos generales de la obra (sin rubro)' }]),
+      ...(() => { const abierto = !!this.state.qOpen, pick = (id) => this.setState({ qf: { ...this.state.qf, obra: id, rub: '', buscar: '' }, qOpen: false });
+        const L = qItems.slice(0, 25);
+        return { abierto, hayObra: !!qObra && !abierto, obraTxt: abierto ? qf.buscar : (qObra ? qObra.nro + ' · ' + qObra.datos.obra : ''),
+          bordeObra: qObra && !abierto ? '#1a9be0' : '#c9c5bd', pesoObra: qObra && !abierto ? '600' : '400',
+          sugTit: qWords.length ? qItems.length + (qItems.length === 1 ? ' obra encontrada' : ' obras encontradas') + (qItems.length > 25 ? ' · mostrando 25, seguí escribiendo' : '') : 'Obras en ejecución y aprobadas primero · escribí para filtrar',
+          sinSug: qItems.length === 0,
+          sug: L.map((i, k) => { const e = i.estado || i.datos.estado || ''; return { obra: i.datos.obra || '(sin nombre de obra)', nro: i.nro, cli: corto(i.datos.cliente, 30), est: e, ec: (ECOL[e] || ECOL.BORRADOR)[0], bg: k === 0 && qWords.length ? '#f4f9fd' : (qObra && qObra.id === i.id ? '#eaf4fc' : '#ffffff'), onPick: (ev) => { ev.preventDefault(); pick(i.id); } }; }),
+          onFoco: () => this.setState({ qOpen: true, qf: { ...this.state.qf, buscar: '' } }),
+          onBlur: () => setTimeout(() => this.setState({ qOpen: false }), 120),
+          onBuscar: (e) => this.setState({ qOpen: true, qf: { ...this.state.qf, buscar: e.target.value } }),
+          onKey: (e) => { if (e.key === 'Enter' && L[0]) { e.preventDefault(); pick(L[0].id); e.target.blur(); } else if (e.key === 'Escape') { this.setState({ qOpen: false }); e.target.blur(); } },
+          onLimpiarObra: (ev) => { ev.preventDefault(); this.setState({ qf: { ...this.state.qf, obra: '', rub: '', buscar: '' } }); } }; })(),
+      onObra: setQ('obra'), onRub: setQ('rub'), onTipo: setQ('tipo'), onF: setQ('f'), onConc: setQ('conc'), onProv: setQ('prov'), onFac: setQ('fac'),
+      onCant: setQ('cant', v => v.replace(/[^\d,]/g, '')), onPu: setQ('pu', v => v.replace(/\D/g, '')), onM: setQ('m', v => v.replace(/\D/g, '')),
+      onAdd: () => { const x = this.state.qf; const it = items.find(i => i.id === x.obra); if (!it) { alert('Elegí la obra.'); return; } if (!N(x.m)) { alert('Cargá el monto (o cantidad × precio unitario).'); return; }
+        const D = { ...this.state.data }, o = { ...(D[it.id] || {}) }; o.gastos = (o.gastos || []).concat([{ id: 'g' + Date.now().toString(36), f: x.f || this.hoy(), rub: qRub, tipo: x.tipo || 'mat', conc: x.conc || '', prov: x.prov || '', fac: x.fac || '', cant: x.cant || '', pu: x.pu || '', m: x.m }]); D[it.id] = o; this.guardar(D);
+        this.setState({ qf: { ...x, conc: '', fac: '', cant: '', pu: '', m: '' }, qMsg: '✓ Cargado en ' + it.nro + ': ' + (x.conc || TN[x.tipo] || 'gasto') + ' · ' + GS(N(x.m)) }); } };
+    const lf = this.state.lf, LA = [];
+    items.forEach(it => { const g = (data[it.id] || {}).gastos || []; if (!g.length) return; const rs = this.presu(it).rs; g.forEach(x => LA.push({ it, x, rn: x.rub === 'gen' ? 'Gastos generales' : ((rs.find(r => r.id === x.rub) || {}).nombre || 'Gastos generales') })); });
+    const lv = LA.filter(({ it, x, rn }) => (!lf.obra || it.id === lf.obra) && (!lf.tipo || (x.tipo || 'mat') === lf.tipo) && (!lf.desde || (x.f || '') >= lf.desde) && (!lf.hasta || (x.f || '') <= lf.hasta) && (!lf.q || norm([x.conc, x.prov, x.fac, rn, it.nro, it.datos.cliente].join(' ')).includes(norm(lf.q)))).sort((a, b) => (b.x.f || '').localeCompare(a.x.f || ''));
+    const setL = (k) => (e) => this.setState({ lf: { ...this.state.lf, [k]: e.target.value } });
+    const txtF = (s) => { if (!s) return '—'; const [y, m, dd] = s.split('-'); return dd + '/' + m + '/' + y; };
+    const delG = (pid, gid) => { if (!confirm('¿Borrar este gasto?')) return; const D = { ...this.state.data }, o = { ...(D[pid] || {}) }; o.gastos = (o.gastos || []).filter(g => g.id !== gid); D[pid] = o; this.guardar(D); };
+    const tab = this.state.tab, libroOn = tab === 'libro';
+    const libro = { lf: { ...lf, onQ: setL('q'), onObra: setL('obra'), onTipo: setL('tipo'), onDesde: setL('desde'), onHasta: setL('hasta') },
+      lObras: [{ v: '', n: 'Todas las obras' }].concat(items.filter(it => ((data[it.id] || {}).gastos || []).length).map(it => ({ v: it.id, n: it.nro + ' · ' + corto(it.datos.cliente, 24) }))),
+      lFilas: lv.map(({ it, x, rn }) => ({ f: txtF(x.f), nro: it.nro, cli: corto(it.datos.cliente, 24), rub: corto(rn, 42), tipo: TN[x.tipo || 'mat'] || 'Material', conc: x.conc || '—', cantPu: N(x.cant) && N(x.pu) ? x.cant + ' × ' + MIL(N(x.pu)) : '', prov: x.prov || '—', fac: x.fac || '—', m: MIL(N(x.m)), onVer: () => this.setState({ tab: 'obras', sel: it.id, est: { ...this.state.est, [it.estado || it.datos.estado || 'BORRADOR']: true } }), onDel: () => delG(it.id, x.id) })),
+      lVacio: lv.length === 0, lTot: GS(lv.reduce((s, y) => s + N(y.x.m), 0)), lN: String(lv.length),
+      lChips: TIPOS.map(([k, n]) => ({ n, v: lv.filter(y => (y.x.tipo || 'mat') === k).reduce((s, y) => s + N(y.x.m), 0) })).filter(c => c.v).map(c => ({ n: c.n, v: GS(c.v) })),
+      tabObras: !libroOn, tabLibro: libroOn, nLibro: String(LA.length), tObC: libroOn ? '#86817b' : '#1b1a18', tObB: libroOn ? 'transparent' : '#1b1a18', tLiC: libroOn ? '#1b1a18' : '#86817b', tLiB: libroOn ? '#1b1a18' : 'transparent',
+      onTabObras: () => this.setState({ tab: 'obras' }), onTabLibro: () => this.setState({ tab: 'libro' }),
+      qv, qMsg: this.state.qMsg || 'Elegí la obra y el rubro, cargá el monto. Se guarda solo.', qOkC: this.state.qMsg ? '#2e7d4f' : '#86817b' };
+    const clis = [...new Set(items.map(i => i.datos.cliente || i.cliente).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    return { verInf: this.state.verInf !== false, onVerInf: (e) => this.setState({ verInf: e.target.checked }), verRub: !!this.state.verRub, onVerRub: (e) => this.setState({ verRub: e.target.checked }), subt: 'Venta, costo previsto, costo real y margen por obra · ' + items.length + ' presupuestos en el archivo', kpis, q, cli, obras, vacio: obras.length === 0,
+      clientes: [{ v: '', n: 'Todos los clientes' }].concat(clis.map(c => ({ v: c, n: c }))),
+      estados: ests.map(e => { const on = !!est[e], c = ECOL[e]; return { n: e, cnt: String(cnt[e] || 0), c: on ? '#ffffff' : c[0], b: on ? c[0] : '#ffffff', bd: c[0], on: () => this.setState({ est: { ...est, [e]: !on } }) }; }),
+      onQ: (e) => this.setState({ q: e.target.value }), onCli: (e) => this.setState({ cli: e.target.value }),
+      haySel: !!S, d,  nf: S ? nfv : {}, onCerrar: () => this.setState({ sel: '' }),
+      onImportarTodo: () => this.importar(items, this.state.data), onPrint: () => window.print(), onPrintObra: () => { const el = document.documentElement; el.setAttribute('data-print-obra', '1'); const off = () => { el.removeAttribute('data-print-obra'); window.removeEventListener('afterprint', off); }; window.addEventListener('afterprint', off); setTimeout(() => window.print(), 50); }, ...libro };
+  }
+}
+</script>
+</body>
+</html>

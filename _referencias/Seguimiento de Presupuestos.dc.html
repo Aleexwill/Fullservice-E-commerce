@@ -25,6 +25,16 @@
     @page { size: A4 landscape; margin: 10mm; }
   }
 </style>
+<script>
+  // Escape vuelve a la página anterior, salvo mientras se escribe en un campo.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented || window.__escBack === false || document.querySelector("image-slot[data-reframe]")) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) { t.blur(); return; }
+    if (typeof window.__escInterno === "function" && window.__escInterno()) { e.preventDefault(); return; }
+    if (history.length > 1) history.back();
+  });
+</script>
 </helmet>
 <div style="font-family: 'IBM Plex Sans', Helvetica, Arial, sans-serif; color: #1b1a18; background: #f4f3f0;">
 
